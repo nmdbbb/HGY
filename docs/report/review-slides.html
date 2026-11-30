@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review dự án — Hệ gợi ý truyện tranh IT4613</title>
+<style>
+:root{--page:#e9e9e7;--surface:#fff;--ink:#191919;--ink2:#5c5c5c;--grid:#e4e4e4;--s1:#257de0;--s2:#f47230;--good:#006c10;--bad:#b42323;--warn:#8a5a00;--badbg:#fdecec;--warnbg:#fff4db;--goodbg:#e7f5e9}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a6a6a6;--grid:#323232;--s1:#338ced;--s2:#e76624;--good:#53c556;--bad:#f07c7c;--warn:#fbb315;--badbg:#3a1c1c;--warnbg:#37290c;--goodbg:#15301a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.slide{display:none;background:var(--surface);width:min(1180px,96vw);height:calc(100vh - 78px);margin:12px auto 0;border-radius:12px;padding:28px 40px;overflow:auto}
+.slide{padding-top:18px;padding-bottom:14px}
+.slide.on{display:block}
+body.all .slide{display:block;height:auto;margin:16px auto}
+body.all .bar-nav{display:none}
+.q{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--s1)}
+h1{font-size:34px;line-height:1.25;margin:10px 0 14px}
+h2{font-size:25px;line-height:1.3;margin:4px 0 14px}
+h3{font-size:16px;margin:14px 0 6px}
+p{margin:8px 0}ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:13.8px;margin:8px 0}
+th,td{border-bottom:1px solid var(--grid);padding:5.5px 9px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--grid);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--s1)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{border:1px solid var(--grid);border-radius:9px;padding:10px 14px}
+.box h3{margin-top:0}
+.verdict{border-left:4px solid var(--s2);background:var(--page);border-radius:0 8px 8px 0;padding:9px 14px;margin:12px 0 0}
+.t{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--grid);border-radius:4px;padding:0 5px;color:var(--ink2);white-space:nowrap;vertical-align:1px}
+.ok,.no,.mid{display:inline-block;font-weight:700;font-size:12px;border-radius:4px;padding:0 7px;white-space:nowrap}
+.ok{color:var(--good);background:var(--goodbg)}.no{color:var(--bad);background:var(--badbg)}.mid{color:var(--warn);background:var(--warnbg)}
+.small{font-size:12.8px;color:var(--ink2)}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:8px 0}
+.flow>div{flex:1;min-width:150px;border:1.5px solid var(--s1);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.flow>span{align-self:center;color:var(--ink2)}
+.hbar{display:grid;grid-template-columns:210px 1fr;gap:8px;font-size:13px;align-items:center;margin:2px 0}
+.hbar div{display:flex;align-items:center;gap:6px;border-left:1px solid var(--grid)}
+.hbar i{display:block;height:13px;background:var(--s1);border-radius:0 4px 4px 0;width:calc(var(--v) / .12 * (100% - 60px))}
+.hbar.g i,.key.g::before{background:var(--s2)}
+.key::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s1);margin-right:5px}
+.bar-nav{position:fixed;bottom:0;left:0;right:0;height:52px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:nowrap;overflow-x:auto;font-size:13px;padding:0 10px}
+.bar-nav button{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.bar-nav button.cur{border-color:var(--s1);color:var(--s1);font-weight:700}
+#count{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:800px){.cols{grid-template-columns:1fr}.slide{padding:18px}.hbar{grid-template-columns:120px 1fr}}
+@page{size:A4 landscape;margin:8mm}
+@media print{body{background:#fff;font-size:12.5px}.slide{display:block!important;height:auto;width:auto;margin:0;border-radius:0;overflow:visible;page-break-after:always;padding:0}.bar-nav{display:none}table{font-size:11.5px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<!-- 0 -->
+<section class="slide" data-q="0">
+<div class="q">Review dự án · 29/11/2026</div>
+<p style="background:var(--badbg);color:var(--bad);border-radius:6px;padding:5px 10px;font-size:13px;margin:6px 0"><b>Cập nhật:</b> vòng tranh biện sau đó phát hiện thêm lỗi nặng; một số đánh giá độ tin cậy ở đây đã lỗi thời. Xem <a href="danh-gia-phan-bien.html#hieu-luc">danh-gia-phan-bien.html</a>.</p>
+<h1>Hệ gợi ý truyện tranh (IT4613):<br>đánh giá dưới góc nhìn reviewer</h1>
+<p><b>Kết luận chung:</b> <span class="mid">Chấp nhận có điều kiện</span> Quy trình thực nghiệm kỷ luật hơn mức thường thấy ở đồ án, nhưng bài toán nghiệp vụ mô tả mỏng và có lỗi trong code làm <b>một số kết luận chính chưa đứng được</b>.</p>
+<table>
+<tr><th>Câu hỏi</th><th>Trả lời ngắn</th><th>Mức</th></tr>
+<tr><td>1. Bối cảnh nghiệp vụ</td><td>Vấn đề có thật; tài liệu thiếu người dùng đích, KPI, giá trị kinh doanh</td><td><span class="mid">Yếu một phần</span></td></tr>
+<tr><td>2. Vấn đề đang giải</td><td>Khám phá <i>bộ truyện mới</i>; không làm đọc tiếp, tập kế, quay lại</td><td><span class="mid">Hẹp</span></td></tr>
+<tr><td>3. Dữ liệu</td><td>Giàu và đúng nguồn; có đặc trưng chết, đặc trưng dùng thông tin tương lai</td><td><span class="mid">Cần sửa</span></td></tr>
+<tr><td>4. Phương pháp theo bài toán</td><td>Có phân lát và định tuyến; giao thức không đồng nhất, chưa mô phỏng đúng vận hành</td><td><span class="mid">Một phần</span></td></tr>
+<tr><td>5. Cơ sở của kiến trúc</td><td>Có cơ sở văn liệu và đo đạc; vài chỗ trích dẫn quá tầm</td><td><span class="ok">Khá</span></td></tr>
+<tr><td>6. Kết quả, đóng góp</td><td>Đóng góp chính là phương pháp thực nghiệm; chưa chứng minh giá trị thực tế</td><td><span class="mid">Cần chạy lại</span></td></tr>
+</table>
+<p class="small">Nhãn nguồn: <span class="t">Docs</span> tài liệu repo · <span class="t">Code</span> đọc / chạy code · <span class="t">Ngoài</span> nguồn đã mở được · <span class="t">Reviewer</span> nhận định của người review. Số thực nghiệm lấy từ tài liệu, <b>không chạy lại</b> (thư mục <code>data/</code> trống). Điều khiển: ← → để chuyển slide, <b>A</b> xem tất cả.</p>
+</section>
+
+<!-- critical -->
+<section class="slide" data-q="0">
+<div class="q">Đọc trước tiên · 1/2</div>
+<h2>Hai lỗi ở đặc trưng <code>pace</code></h2>
+<table>
+<tr><th>#</th><th style="width:34%">Lỗi</th><th style="width:30%">Bằng chứng</th><th>Kết luận bị ảnh hưởng</th></tr>
+<tr><td><b>L1</b></td><td><b>Tín hiệu bỏ dở không vào mô hình.</b> Train chỉ giữ nhãn positive/weak nên không còn dòng DROPPED. <code>drop_rate</code>, <code>mean_drop_position</code> là hằng số.</td><td><span class="t">Code</span> <code>preprocess.py:156</code> → <code>train.py:149</code> → <code>build_pace</code>. Chạy thử dữ liệu giả: 1.213 dòng DROPPED, 0 vào train. <span class="t">Docs</span> bảng của chính dự án ghi AniList “2/13 cột nhịp bẹt”, khớp đúng hai cột này.</td><td>Mô tả mặt <code>pace</code>; lời giải thích “pace mạnh nhờ bỏ dở / tạm dừng” và phán quyết P4. Ở lát <code>new_item</code> (nơi đo +104%), mọi cột hành vi của truyện mới đều là trung vị, nên <b>sửa L1 xong thang ablation này vẫn không kiểm được lời giải thích đó</b>. P4 còn bị trộn: Goodreads bẹt 7/13 cột, gồm cả cột cấu trúc.</td></tr>
+<tr><td><b>L2</b></td><td><b>Độ phổ biến chụp sau kỳ test</b> nằm trong <code>pace</code> (<code>log_popularity</code>). <code>pub_status</code>, <code>chapters</code> cũng là trạng thái lúc thu thập.</td><td><span class="t">Code</span> <code>ingest.py:155</code>, <code>ingest_goodreads.py:345</code>, <code>build_features.py:110</code>.</td><td><code>new_item</code> 0,0165 / 0,0173 (<code>discover</code> tắt đầu thời điểm nên đây là kênh phổ biến của truyện mới); <code>pace</code> +104%; độ lớn của <code>art</code> +13,8%; thang Goodreads (creator +43,3%, P1, P4). <b>Rò rỉ có thật; phần nào của kết quả do nó thì chưa biết.</b> Goodreads cũng rò rỉ mà <code>pace</code> −3,1%.</td></tr>
+</table>
+<div class="verdict"><b>Yêu cầu của reviewer:</b> sửa cả hai, chạy lại thang ablation, đo <code>pace</code> thêm ở lát <code>warm</code> và bỏ từng cột để biết công thuộc cột nào.</div>
+</section>
+
+<section class="slide" data-q="0">
+<div class="q">Đọc trước tiên · 2/2</div>
+<h2>Hai lỗi ở phép so sánh</h2>
+<table>
+<tr><th>#</th><th style="width:34%">Lỗi</th><th style="width:30%">Bằng chứng</th><th>Kết luận bị ảnh hưởng</th></tr>
+<tr><td><b>L3</b></td><td><b>Nhánh “taste” so không cùng dữ liệu.</b> Hai tháp học trên phép chia ngẫu nhiên; ALS dùng lại trọng số học từ train theo thời gian.</td><td><span class="t">Code</span> <code>train_embedding.py:524-527, 555</code>. ALS đã thấy khoảng 80% mục test taste (lợi cho ALS) nhưng không học truyện chỉ xuất hiện sau mốc cắt (hại ALS). <code>log_pop_60d</code> ở nhánh này đếm cả mọi lượt sau mốc cắt (dòng 161).</td><td>+48% so ALS (0,2327 / 0,1570) và “chỉ gu thua ALS”. Tài liệu ghi phần thắng nằm ở đầu thời điểm, đúng chỗ bị ảnh hưởng. Chiều sai lệch chung chưa biết.</td></tr>
+<tr><td><b>L4</b></td><td><b>So hai bộ ở giao thức B khác định nghĩa “thích”.</b> AniList: trạng thái đọc, không cần điểm. Goodreads: rating ≥ 4. Item AniList vốn là bộ, nên khác biệt về loại cùng bộ chỉ còn ở phần tiếp / ngoại truyện.</td><td><span class="t">Code</span> <code>prepare_anilist_protocol.py:52-58</code> (<code>rule="signal"</code>) so <code>prepare_protocol.py</code> (mặc định <code>rating</code>).</td><td>“Trần nơ-ron đổi theo bộ dữ liệu”, đổi hạng theo họ mô hình, Spearman +0,52 / +0,56, “AniList hội tụ sớm vì tín hiệu rõ”: chưa tách được khỏi khác biệt nhãn.</td></tr>
+</table>
+<div class="verdict"><b>Mức chắc chắn:</b> L1 khớp với số dự án đã công bố; L4 được ghi trong docstring của script; L2 và L3 kết luận từ đọc code. Chưa chạy lại thí nghiệm nào; repo chỉ có một commit.</div>
+</section>
+
+<!-- Q1 -->
+<section class="slide" data-q="1">
+<div class="q">Câu 1 · Bối cảnh nghiệp vụ</div>
+<h2>Vì sao cần hệ gợi ý truyện tranh</h2>
+<div class="cols">
+<div class="box"><h3>Bài toán nghiệp vụ</h3>
+<ul>
+<li>Kho hàng chục nghìn đầu truyện (lõi dự án: 34.608), người đọc không tự duyệt hết. <span class="t">Docs</span></li>
+<li>Xếp theo độ phổ biến thì ai cũng thấy cùng một danh sách; truyện mới và đuôi dài khó được thấy. <span class="t">Reviewer</span></li>
+<li>Người đọc mới chưa có lịch sử; truyện mới chưa có lượt đọc. <span class="t">Docs</span></li>
+<li>Người đọc muốn biết <b>vì sao</b> được gợi ý. <span class="t">Docs</span></li>
+</ul></div>
+<div class="box"><h3>Giá trị thực tế đã được báo cáo</h3>
+<ul>
+<li>Naver Webtoon chuyển sang xếp bằng AI (cuối 6/2024). So với xếp theo phổ biến: lượt click +59,5%, tỉ lệ click +68,6%, lượt mua +62,7%. <span class="t">Ngoài</span> <a href="https://navercorp.com/media/pressReleasesDetail?seq=32183">Naver</a>, <a href="https://view.asiae.co.kr/en/article/2024121009240191746">Asiae</a></li>
+<li>Đây là số do công ty công bố, so sánh quan sát: đọc dè chừng.</li>
+<li>Kakao Webtoon, gắn nhãn lý do gợi ý: lượt xem +20%, chuyển đổi xem +19%. <span class="t">Ngoài</span> <a href="https://speakerdeck.com/kakao/ifkakao22-9">slide Kakao 2022</a></li>
+</ul></div>
+</div>
+<div class="verdict"><b>Reviewer:</b> <code>SPEC.md</code> chỉ có một câu bài toán và tự ghi rằng báo cáo đề xuất chưa viết phần mục tiêu. Còn thiếu: (a) ai là người dùng và ở nền tảng nào (đọc, bán chương, hay sổ theo dõi); (b) KPI nghiệp vụ (đọc tiếp, giữ chân, mua chương); (c) liên hệ giữa NDCG@10 offline và KPI đó. Ghi chú cũ của dự án về Naver còn sai tháng (6/2023, đúng là 6/2024) và gọi +59,5% là CTR (thực ra là lượt click).</div>
+</section>
+
+<section class="slide" data-q="1">
+<div class="q">Câu 1 · Khác gì gợi ý sách</div>
+<h2>Truyện tranh khác sách thông thường ở đâu</h2>
+<table>
+<tr><th>Khía cạnh</th><th>Sách (thường gặp)</th><th>Truyện tranh</th><th>Dự án xử lý?</th></tr>
+<tr><td>Đơn vị tiêu thụ</td><td>Một cuốn, đọc một lần</td><td>Bộ nhiều tập / hàng trăm chương, đang ra</td><td><span class="mid">Gộp ở mức bộ</span></td></tr>
+<tr><td>Nhịp thời gian</td><td>Ít phụ thuộc lịch phát hành</td><td>Đọc theo chương mới; 82,4% mục test AniList là “vừa bắt đầu đọc”, 63,5% lượt test rơi vào truyện đang ra <span class="t">Docs</span></td><td><span class="mid">Có đầu thời điểm, chủ yếu là độ phổ biến</span></td></tr>
+<tr><td>Bỏ giữa chừng</td><td>Khó quan sát</td><td>Biết bỏ ở chương nào (AniList)</td><td><span class="no">Thiết kế có, code làm mất (L1)</span></td></tr>
+<tr><td>Hình ảnh</td><td>Bìa ít quyết định</td><td>Nét vẽ là lý do chọn hoặc bỏ</td><td><span class="mid">15 thống kê từ bìa</span></td></tr>
+<tr><td>Người sáng tác</td><td>Chủ yếu tác giả</td><td>Người viết và người vẽ tách riêng</td><td><span class="ok">Có</span></td></tr>
+<tr><td>Định dạng theo nước</td><td>Ít khác về hình thức</td><td>Manga thường đen trắng, đọc theo trang; webtoon thường màu, cuộn dọc</td><td><span class="mid">Có trường nước, chưa đánh giá theo định dạng</span></td></tr>
+<tr><td>Gợi ý tầm thường</td><td>Sách cùng loạt</td><td>“Tập kế tiếp” chiếm hơn 1/3 điểm CF trên Goodreads <span class="t">Docs</span></td><td><span class="ok">Đo và loại (giao thức B)</span></td></tr>
+<tr><td>Mua / đọc lặp</td><td>Một lần mua</td><td>Chương miễn phí → trả phí, quay lại hằng tuần</td><td><span class="no">Không có dữ liệu</span></td></tr>
+</table>
+<p class="small">Cột “sách”, đặc điểm định dạng và dòng chương trả phí là <span class="t">Reviewer</span>. So sánh mang tính khái quát: sách nhiều tập (series) cũng có một phần các đặc điểm này.</p>
+</section>
+
+<!-- Q2 -->
+<section class="slide" data-q="2">
+<div class="q">Câu 2 · Vấn đề nghiệp vụ</div>
+<h2>Hệ đang giải bài toán nào</h2>
+<table>
+<tr><th>Tình huống nghiệp vụ</th><th>Dự án mô phỏng bằng</th><th>Trạng thái</th></tr>
+<tr><td>“Gợi ý bộ mới cho tôi” (đã có lịch sử)</td><td>Lát <code>warm</code>, <code>sparse_user</code> (&lt; 10 mục); engine <code>gated</code></td><td><span class="ok">Chính</span></td></tr>
+<tr><td>“Mới vào, chọn vài bìa”</td><td>10% người giữ riêng, lấy 3 mục đầu làm mồi; engine <code>feed</code></td><td><span class="mid">Mô phỏng</span></td></tr>
+<tr><td>“Quảng bá truyện mới ra”</td><td>Lát <code>new_item</code>; engine <code>discover</code></td><td><span class="mid">Yếu, nghi rò rỉ (L2)</span></td></tr>
+<tr><td>“10 tuần tới sẽ đọc gì”</td><td>Chia theo mốc thời gian (nhánh temporal)</td><td><span class="mid">Gần feed xu hướng</span></td></tr>
+<tr><td>“Bộ tiếp theo theo thói quen gần đây”</td><td>Session-KNN, mô hình chuỗi (giao thức B)</td><td><span class="mid">Chỉ offline, chưa vào API</span></td></tr>
+<tr><td>Đọc tiếp chương / tập kế, nhắc quay lại</td><td>Chủ động loại ở giao thức B</td><td><span class="no">Ngoài phạm vi</span></td></tr>
+<tr><td>Truyện tương tự trên trang chi tiết</td><td>Không có API riêng</td><td><span class="no">Chưa</span></td></tr>
+<tr><td>Doanh thu, giữ chân, thông báo đẩy</td><td>Không có tín hiệu</td><td><span class="no">Chưa</span></td></tr>
+</table>
+<div class="verdict"><b>Reviewer:</b> định vị đúng nhất là <b>công cụ khám phá bộ truyện mới cho người dùng sổ theo dõi</b>, không phải hệ gợi ý của nền tảng đọc. Nên nói đúng như vậy khi bảo vệ.</div>
+</section>
+
+<section class="slide" data-q="2">
+<div class="q">Câu 2 · Giả định ngầm</div>
+<h2>Các giả định về bối cảnh, và rủi ro nếu sai</h2>
+<table>
+<tr><th>Giả định</th><th>Nơi thể hiện</th><th>Rủi ro thực tế</th></tr>
+<tr><td>CURRENT / COMPLETED / REPEATING / PAUSED đều là thích</td><td><code>preprocess.py:12-27</code></td><td>Đọc xong mà chấm điểm thấp vẫn là mục dương (chỉ giảm trọng số)</td></tr>
+<tr><td>Đã bỏ hoặc “định đọc” không cần xử lý khi gợi ý</td><td>Lịch sử phục vụ lấy từ <code>train.parquet</code> chỉ có mục dương</td><td><span class="no">Đáng sửa</span> Có thể gợi lại truyện người đó <b>đã bỏ</b>; cũng không loại được truyện đã có trong danh sách định đọc <span class="t">Code</span> <code>service.py</code></td></tr>
+<tr><td><code>created_at</code> là thời điểm bắt đầu quan tâm</td><td>Chia theo thời gian</td><td>Dấu 0 (12,6% dòng AniList) phải thay bằng <code>updated_at</code>; dòng dùng dự phòng chiếm 14,9% train giao thức B <span class="t">Code</span> docstring</td></tr>
+<tr><td>Người dùng AniList đại diện người đọc</td><td>Lấy mẫu qua hoạt động công khai</td><td>Thiên về người đọc rất tích cực (trung vị 117 mục)</td></tr>
+<tr><td>Huấn luyện theo lô là đủ</td><td><code>SPEC.md</code></td><td>Truyện nhiều kỳ đổi độ nóng theo tuần</td></tr>
+<tr><td>Người mới chỉ cần vài lựa chọn</td><td>Onboarding bìa</td><td>Chưa thử với người thật. Mục mồi là 3 mục <b>cũ nhất</b>, không phải lựa chọn từ lưới bìa; mục cũ thường phổ biến hơn (đo trên Goodreads) nên lát người mới có thể thiên về mô hình dựa phổ biến</td></tr>
+<tr><td>Ngôn ngữ, bản quyền, truyện 18+ không ảnh hưởng</td><td>Không thấy xử lý khi phục vụ</td><td>Gợi ý truyện không đọc được hoặc không phù hợp độ tuổi <span class="t">Reviewer</span></td></tr>
+</table>
+</section>
+
+<!-- Q3 -->
+<section class="slide" data-q="3">
+<div class="q">Câu 3 · Bộ dữ liệu</div>
+<h2>Hai nguồn, nhiều cấu hình</h2>
+<table>
+<tr><th></th><th>AniList (chính)</th><th>Goodreads Comics &amp; Graphic (đối chứng)</th></tr>
+<tr><td>Cách có</td><td>Crawl GraphQL công khai; tên người dùng được băm (sha256 có salt)</td><td>Bộ học thuật McAuley Lab, thu cuối 2017; cấm phát hành lại, bắt buộc trích dẫn</td></tr>
+<tr><td>Một mục (item)</td><td>Một <b>bộ truyện</b></td><td>Một <b>tác phẩm / tập</b> (gộp ấn bản theo <code>work_id</code>; tuỳ chọn gộp bộ)</td></tr>
+<tr><td>Quy mô A (train khớp)</td><td>1,52 triệu tương tác · 6.535 người · 34.036 truyện</td><td>1,46 triệu · 40.855 người · 33.527 truyện</td></tr>
+<tr><td>Quy mô đầy đủ / mở rộng</td><td>Giao thức B: 33.754 người sau lọc</td><td>A: 3,15 triệu · 88.204 người</td></tr>
+<tr><td>Lịch sử trung vị</td><td class="n">117 (A) · 79 (B mở rộng)</td><td class="n">13 (A) · 16 (B)</td></tr>
+<tr><td>Giao thức B Goodreads</td><td>—</td><td>Không gộp: 58.413 người, 37.144 mục, 2,78 triệu dòng</td></tr>
+<tr><td>Tập dự đoán điểm</td><td>Không có</td><td>101.196 người, 4,13 triệu dòng, MAE/RMSE</td></tr>
+</table>
+<p class="small"><span class="t">Docs</span> goodreads-arm, protocol-arm. Lần đo đầu trên AniList: lõi 9.229 người, 34.608 truyện. Quy mô khác nhau giữa các bảng vì lọc lõi và phép chia khác nhau; khi trích số phải ghi kèm cấu hình.</p>
+<div class="verdict"><b>Reviewer:</b> <code>docs/data_dictionary.md</code> đang trống. Hai slide sau dựng lại schema từ code; nên đưa vào repo.</div>
+</section>
+
+<section class="slide" data-q="3">
+<div class="q">Câu 3 · Bảng tương tác</div>
+<h2>Người đọc × truyện (<code>interactions</code>)</h2>
+<table>
+<tr><th>Trường</th><th>Kiểu lưu</th><th>Loại dữ liệu</th><th>AniList</th><th>Goodreads</th></tr>
+<tr><td><code>user</code></td><td>chuỗi</td><td>định danh</td><td>băm 16 ký tự</td><td><code>user_id</code></td></tr>
+<tr><td><code>media_id</code></td><td>int</td><td>định danh</td><td>mediaId</td><td><code>work_id</code></td></tr>
+<tr><td><code>status</code></td><td>chuỗi / categorical</td><td>phân loại</td><td>6 giá trị: CURRENT, COMPLETED, PAUSED, DROPPED, PLANNING, REPEATING</td><td>chỉ COMPLETED / PLANNING (từ <code>is_read</code>)</td></tr>
+<tr><td><code>score</code></td><td>float, thiếu = NaN</td><td>thứ bậc 0–100</td><td>0 = chưa chấm → NaN</td><td>sao × 20; 0 → NaN</td></tr>
+<tr><td><code>progress</code>, <code>progress_volumes</code>, <code>repeat</code></td><td>int</td><td>đếm</td><td>chương / tập đã đọc, đọc lại</td><td>luôn 0</td></tr>
+<tr><td><code>started_at</code>, <code>completed_at</code></td><td>datetime</td><td>thời gian</td><td colspan="2">người dùng tự khai, hay thiếu</td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td>int (unix giây)</td><td>thời gian</td><td>0 nếu thiếu, không kiểm khoảng</td><td>date_added / date_updated; lọc 2007–2018</td></tr>
+<tr><td><code>recruit_country</code></td><td>chuỗi</td><td>phân loại</td><td>tầng lấy mẫu người dùng</td><td>rỗng</td></tr>
+<tr><td colspan="5"><b>Sinh thêm khi tiền xử lý:</b> <code>signal</code> (phân loại), <code>confidence</code> (trọng số liên tục), <code>catchup</code> (tỉ lệ 0–1), <code>event_time</code> (datetime)</td></tr>
+</table>
+<p><b>Trọng số tin cậy:</b> COMPLETED 3 · REPEATING 3,5 · CURRENT 1–3 theo tiến độ (thiếu tiến độ: 2) · PAUSED 0,5–1,5 theo tiến độ (thiếu: 1); cộng (score − 70)/30 nếu có điểm; chặn dưới 0,1.</p>
+<p class="small"><span class="t">Code</span> <code>ingest.py:65-92</code>, <code>ingest_goodreads.py:371-500</code>, <code>preprocess.py:12-88</code>.</p>
+</section>
+
+<section class="slide" data-q="3">
+<div class="q">Câu 3 · Truyện và đặc trưng</div>
+<h2>Metadata truyện (<code>media</code>) và bốn mặt đặc trưng</h2>
+<table>
+<tr><th>Nhóm</th><th>Trường</th><th>Loại dữ liệu</th></tr>
+<tr><td>Nhận diện</td><td><code>media_id</code>, <code>title</code>, <code>title_romaji</code>, <code>description</code></td><td>định danh, văn bản</td></tr>
+<tr><td>Phân loại</td><td><code>country</code>, <code>format</code>, <code>pub_status</code>, <code>is_adult</code></td><td>categorical, boolean</td></tr>
+<tr><td>Độ dài, thời gian</td><td><code>chapters</code> (Goodreads: số trang), <code>volumes</code>, <code>start_year</code>, <code>end_year</code></td><td>số</td></tr>
+<tr><td>Chủ đề</td><td><code>genres</code>, <code>tag_names</code>, <code>tag_ranks</code> (Goodreads: kệ sách)</td><td>danh sách + trọng số</td></tr>
+<tr><td>Người sáng tác</td><td><code>staff_story_ids/names</code>, <code>staff_art_ids/names</code></td><td>danh sách định danh</td></tr>
+<tr><td>Ảnh</td><td><code>cover_url</code></td><td>ảnh</td></tr>
+<tr><td>Thống kê chụp lúc thu thập</td><td><code>average_score</code>, <code>popularity</code>, <code>favourites</code></td><td>số — chỉ <code>popularity</code> vào đặc trưng, và nó <b>rò rỉ</b></td></tr>
+</table>
+<table>
+<tr><th>Mặt</th><th class="n">Chiều</th><th>Cách dựng</th></tr>
+<tr><td><code>theme</code></td><td class="n">128</td><td>TF-IDF trên tag (trọng số rank) và thể loại → SVD</td></tr>
+<tr><td><code>creator</code></td><td class="n">64</td><td>SVD 32 cho người viết + 32 cho người vẽ</td></tr>
+<tr><td><code>pace</code></td><td class="n">13</td><td>độ dài, thời gian ra, tuổi, <code>log_popularity</code>, tỉ lệ bỏ/dừng/xong, vị trí bỏ, điểm trung bình, độ phân tán</td></tr>
+<tr><td><code>art</code></td><td class="n">15</td><td>mực, biên, độ dày nét, screentone, tương phản, bão hoà, màu… từ bìa; thiếu bìa → vector 0</td></tr>
+<tr><td>thời điểm (tách riêng)</td><td class="n">5</td><td><code>log_pop_all</code>, <code>log_pop_60d</code>, <code>is_releasing</code>, <code>age_years</code>, <code>is_finished</code></td></tr>
+</table>
+</section>
+
+<section class="slide" data-q="3">
+<div class="q">Câu 3 · Chất lượng dữ liệu</div>
+<h2>Điểm mạnh và vấn đề của dữ liệu</h2>
+<div class="cols">
+<div class="box"><h3>Điểm mạnh</h3>
+<ul>
+<li>Tách được JP / KR / CN, tiến độ theo chương, vai vẽ/viết 97,2%.</li>
+<li>Có bảng đo chất lượng và xử lý bẫy: PLANNING, <code>rating = 0</code>, bìa placeholder, gộp ấn bản.</li>
+<li>Goodreads đối chứng dùng chung hợp đồng cột và pipeline.</li>
+</ul></div>
+<div class="box"><h3>Vấn đề</h3>
+<ul>
+<li>Manhua trong lõi 7,0% (&lt; ngưỡng 8%); phần lớn mục không có điểm (docs ghi khoảng 20–34% có điểm tuỳ lần đo).</li>
+<li>L1: DROPPED mất trước khi dựng đặc trưng.</li>
+<li>L2: <code>popularity</code> chứa thông tin kỳ test.</li>
+<li>Lọc k-core và tính “mốc chương” dùng cả dữ liệu kỳ test (ảnh hưởng nhỏ hơn, chưa đo).</li>
+<li>Dòng thiếu cả <code>created_at</code> và <code>updated_at</code> sẽ rơi về năm 1970, luôn vào train (suy từ code, chưa đếm).</li>
+<li>Goodreads: 7/13 cột nhịp bẹt, không có nước, chỉ 41,7% tách vai vẽ.</li>
+<li>Crawler và dữ liệu không đóng băng phiên bản: người khác không tái lập được đúng số.</li>
+</ul></div>
+</div>
+</section>
+
+<!-- Q4 -->
+<section class="slide" data-q="4">
+<div class="q">Câu 4 · Phương pháp theo bài toán</div>
+<h2>Mỗi bài toán dùng gì, dữ liệu nào</h2>
+<table>
+<tr><th>Bài toán</th><th>Phương pháp</th><th>Dữ liệu / nhãn</th><th>Chia &amp; chỉ số</th></tr>
+<tr><td>Sẽ đọc gì (temporal)</td><td>Hai tháp + đầu thời điểm; <code>auto</code></td><td>trạng thái đọc, 4 mặt, 5 cột thời điểm</td><td>mốc chung 80/20; NDCG@10 toàn danh mục</td></tr>
+<tr><td>Gu (taste)</td><td>cùng kiến trúc</td><td>như trên</td><td>giữ ngẫu nhiên 20% mỗi người <span class="no">L3</span></td></tr>
+<tr><td>Người mới</td><td><code>feed</code> / onboarding</td><td>3 mục cũ nhất làm mồi (A); k mục gần nhất (B)</td><td>lát <code>new_user</code></td></tr>
+<tr><td>Truyện mới</td><td><code>discover</code> (tắt logQ, tắt thời điểm)</td><td>chỉ nội dung</td><td>lát <code>new_item</code> <span class="no">L2</span></td></tr>
+<tr><td>Mục kế tiếp (giao thức B)</td><td>khoảng 24 phương pháp: KNN, MF, nội dung, lai ghép, nơ-ron</td><td>Goodreads: rating ≥ 4 · AniList: trạng thái <span class="no">L4</span></td><td>70/10/20 theo người; chọn trên val</td></tr>
+<tr><td>Dự đoán điểm</td><td>baseline chệch, MF, SVD++</td><td>chỉ dòng có điểm, Goodreads</td><td>MAE / RMSE</td></tr>
+</table>
+<div class="verdict"><b>Trả lời:</b> <b>không</b> áp một phương pháp cho tất cả. Có khác biệt theo lát người dùng (định tuyến), theo mục tiêu và theo giao thức. Nhưng khác biệt đến chủ yếu từ <i>thí nghiệm</i>, còn sản phẩm (API) chỉ có họ hai tháp và hệ lai hai tầng cũ.</div>
+</section>
+
+<section class="slide" data-q="4">
+<div class="q">Câu 4 · Đúng nghiệp vụ chưa</div>
+<h2>Đối chiếu với vận hành thực tế</h2>
+<table>
+<tr><th>Tiêu chí thực tế</th><th>Đánh giá</th><th>Chi tiết</th></tr>
+<tr><td>Chỉ dùng thông tin có tại thời điểm gợi ý</td><td><span class="no">Chưa</span></td><td>L2, L3; kỳ test của giao thức B nằm theo từng người nên mô hình có thể học từ tương lai của người khác</td></tr>
+<tr><td>Chia theo mốc thời gian chung</td><td><span class="mid">A có, B không</span></td><td><a href="https://arxiv.org/abs/2507.16289">Time to Split</a> ủng hộ mốc chung (nghiên cứu mô hình chuỗi); <a href="https://arxiv.org/abs/2503.21188">Sun 2025</a> cho rằng chia tương đối cũng rò rỉ. B chỉ nên biện minh là để so với HGN <span class="t">Ngoài</span></td></tr>
+<tr><td>Có tập validation để chọn mô hình</td><td><span class="mid">Chỉ B</span></td><td>Ở A, cấu hình và luật định tuyến <code>auto</code> được quyết định sau khi xem số test</td></tr>
+<tr><td>Cùng định nghĩa “thích” giữa các so sánh</td><td><span class="no">Chưa</span></td><td>L4</td></tr>
+<tr><td>Rổ ứng viên đúng nghiệp vụ</td><td><span class="mid">Một phần</span></td><td>Loại cùng bộ chỉ ở Goodreads·B; DROPPED, PLANNING, điểm thấp không bị loại</td></tr>
+<tr><td>Chỉ số phản ánh mục tiêu</td><td><span class="mid">Một phần</span></td><td>Có phủ danh mục, độ mới, hiệu chỉnh nước; chưa có đọc tiếp, giữ chân</td></tr>
+<tr><td>Chấm toàn danh mục</td><td><span class="ok">Tốt</span></td><td>Tránh được lỗi chỉ số lấy mẫu (<a href="https://research.google/pubs/on-sampled-metrics-for-item-recommendation/">Krichene &amp; Rendle 2020</a>)</td></tr>
+<tr><td>So sánh mô hình công bằng</td><td><span class="mid">Chưa</span></td><td>Nơ-ron chỉ chọn số epoch; SASRec/CL4SRec chấm trên mẫu người khác</td></tr>
+</table>
+</section>
+
+<!-- Q5 -->
+<section class="slide" data-q="5">
+<div class="q">Câu 5 · Vì sao chọn giải pháp này</div>
+<h2>Kiến trúc và cơ sở của từng quyết định</h2>
+<div class="flow">
+<div><b>4 mặt nội dung</b><br>art · pace · theme · creator</div><span>→</span>
+<div><b>Hai tháp 64 chiều</b><br>ID + chiếu nội dung; bỏ ID ngẫu nhiên</div><span>→</span>
+<div><b>+ đầu thời điểm</b><br>cổng theo người</div><span>→</span>
+<div><b>Định tuyến</b><br>chưa / đã có lịch sử</div><span>→</span>
+<div><b>Lý do hậu kiểm</b><br>FastAPI</div>
+</div>
+<table>
+<tr><th>Quyết định</th><th>Cơ sở</th><th>Reviewer</th></tr>
+<tr><td>Tách bốn mặt</td><td>Lập luận giải thích, thiếu dữ liệu từng mặt</td><td><span class="ok">Hợp lý</span> nhưng lời giải thích không phân rã từ điểm mô hình</td></tr>
+<tr><td>Hai tháp + softmax trong lô + logQ</td><td><a href="https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/">Yi 2019</a>; <a href="https://arxiv.org/abs/2507.09331">Khrylchenko 2025</a></td><td><span class="ok">Có cơ sở</span> mã trộn mẫu trong lô với mẫu đều, nên trích thêm công trình mixed negative sampling</td></tr>
+<tr><td>Bỏ ID cho truyện mới</td><td><a href="https://www.cs.toronto.edu/~mvolkovs/nips2017_deepcf.pdf">DropoutNet 2017</a></td><td><span class="mid">Phỏng theo</span> không phải tái hiện; dùng cho cổng là phép loại suy bài gốc không bàn</td></tr>
+<tr><td>Chấm toàn danh mục thay hai tầng</td><td>Chỉ 35,6% mục test vào top-400 ALS; 5–10 ms</td><td><span class="mid">Chỉ đúng trên AniList</span> Goodreads: hai tầng thắng (P3 bị bác bỏ)</td></tr>
+<tr><td>Đầu độ phổ biến và cổng</td><td>Chẩn đoán AUC 0,664; ghép cặp 4 seed</td><td><span class="mid">Lợi nhỏ</span> +1,9% ở <code>all</code>, −5,2% người mới, mất trên Goodreads</td></tr>
+<tr><td>Định tuyến <code>auto</code></td><td>Mỗi mô hình thắng một lát</td><td><span class="mid">Hợp lý</span> nhưng chọn dựa trên test</td></tr>
+<tr><td>Đặc trưng bìa thủ công</td><td>Rẻ, giải thích được; truy hồi cùng hoạ sĩ, khác bộ 7,6× (cận trên)</td><td><span class="mid">Thiếu mốc so</span> CNN/CLIP; ở tranh nghệ thuật, đặc trưng học được hơn đặc trưng thủ công (<a href="https://arxiv.org/abs/1706.05786">Messina</a>)</td></tr>
+</table>
+</section>
+
+<section class="slide" data-q="5">
+<div class="q">Câu 5 · Giải pháp thực tế</div>
+<h2>Doanh nghiệp làm thế nào</h2>
+<table>
+<tr><th>Nơi</th><th>Cách làm</th><th>Kết quả công bố</th><th>Bài học cho dự án</th></tr>
+<tr><td><a href="https://arxiv.org/abs/2608.06792">Naver Webtoon (RecSys ’26 industry)</a></td><td>Bộ mã hoá chuỗi, tinh chỉnh + học tăng cường theo độ sâu phễu, hiệu chỉnh thiên lệch hiển thị</td><td>Rank NDCG 0,437 → 0,463; <a href="https://about.webtoon.com/press-release/262">A/B</a>: click +16,2%, tới chương miễn phí cuối +17,2%, tới chương trả phí +13,4%</td><td>Mục tiêu nhiều tầng, không chỉ click</td></tr>
+<tr><td><a href="https://speakerdeck.com/kakao/sequential-recommendation-system-kakao-seobiseu-jeogyonggi">Kakao Webtoon (2022)</a></td><td>BERT4Rec, SMLP; A/B với bandit</td><td>Một cấu hình CTR +55,83% nhưng CVR −12,73%; huấn luyện toàn dịch vụ: +140,23% / +36,97%</td><td>Theo dõi nhiều chỉ số</td></tr>
+<tr><td><a href="https://speakerdeck.com/kakao/ifkakao22-9">Kakao Webtoon giải thích</a></td><td>Nhãn lý do hậu kiểm</td><td>Xem +20%, chuyển đổi +19%</td><td>Giải thích hậu kiểm là cách làm được dùng thật</td></tr>
+<tr><td><a href="https://www.kakaocorp.com/page/detail/10722?lang=ENG">Kakao Page Helix</a></td><td>Mô hình vòng đời, thời lượng, sở thích (chữ + ảnh), 7 ngày đầu</td><td>Bài này không nêu số</td><td>Nhiều mô hình cho nhiều khoảnh khắc</td></tr>
+<tr><td><a href="https://about.webtoon.com/press-release/183">WEBTOON app</a></td><td>Onboarding thể loại + lịch sử + nét vẽ ưa thích</td><td>Không nêu số</td><td>Ủng hộ hướng nét vẽ</td></tr>
+<tr><td><a href="https://www.braze.com/customers/naver-webtoon-case-study-completion-rates">Naver CRM</a></td><td>Gợi truyện tương tự khi bộ tạm nghỉ hoặc sắp hết</td><td>Case study của nhà cung cấp, không số</td><td>Tình huống dự án chưa làm</td></tr>
+</table>
+<p class="small"><span class="t">Ngoài</span> Phần lớn là công bố của chính doanh nghiệp; số từ slide được đọc qua công cụ tóm tắt, nên kiểm lại trước khi trích. Với Shonen Jump+, Manga Plus, Comico, Tapas, Bilibili, LINE Manga: tìm hạn chế, <b>không thấy</b> tài liệu kỹ thuật.</p>
+</section>
+
+<section class="slide" data-q="5">
+<div class="q">Câu 5 · Nghiên cứu liên quan</div>
+<h2>Văn liệu nói gì, và dự án đối chiếu ra sao</h2>
+<table>
+<tr><th>Công trình</th><th>Ý chính</th><th>Với dự án</th></tr>
+<tr><td><a href="https://arxiv.org/abs/1803.09587">Ludewig &amp; Jannach 2018</a>, <a href="https://arxiv.org/abs/1910.12781">và cộng sự</a></td><td>Láng giềng theo phiên thường ngang hoặc hơn mô hình nơ-ron</td><td>Khớp kết quả Goodreads; nhưng thêm-vào-kệ không phải “phiên” thật</td></tr>
+<tr><td><a href="https://arxiv.org/abs/1907.06902">Dacrema và cộng sự 2019</a></td><td>7/18 phương pháp nơ-ron tái lập được; 6 trong đó thường thua baseline đơn giản</td><td>Cùng chiều, nhưng dự án tinh chỉnh không đều nên chưa là phép lặp lại</td></tr>
+<tr><td><a href="https://arxiv.org/abs/1906.09217">HGN, KDD 2019</a></td><td>Goodreads-Comics: Recall@10 0,1743, NDCG@10 0,1927</td><td>Số khớp bài báo. Tiền xử lý và rổ ứng viên khác; code công bố cũng lệch mô tả. “71% HGN” chỉ là tham chiếu lỏng</td></tr>
+<tr><td><a href="https://arxiv.org/abs/1709.01584">BALSE 2017</a> (manga/anime)</td><td>Tag từ poster trộn ALS theo số lượt; truyện lạnh RMSE 1,500 → 1,345</td><td>Gần nhất với định tuyến + nét vẽ; nên trích</td></tr>
+<tr><td><a href="https://arxiv.org/abs/1510.01784">VBPR</a>, <a href="https://arxiv.org/abs/1711.02231">DVBPR</a>, <a href="https://arxiv.org/abs/2508.04571">VLM 2025</a></td><td>Đặc trưng ảnh học sẵn / đầu-cuối giúp xếp hạng và cold-start</td><td>Cần ablation embedding ảnh</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2209.01963">NovelNet 2022</a></td><td>Gợi truyện kế gồm cả đọc tiếp; phải so với luật “truyện gần nhất”</td><td>Nên đo riêng bài toán đọc tiếp</td></tr>
+<tr><td><a href="https://salanghei.github.io/download/paper/CalibratedRecommendations.pdf">Steck 2018</a></td><td>Hiệu chỉnh bằng KL, xếp lại tham lam</td><td><span class="mid">Trích lệch</span> code dùng khoảng cách biến phân toàn phần trên nước; nên ghi “lấy ý tưởng từ Steck”</td></tr>
+</table>
+<p class="small">Trong phạm vi tìm kiếm: chưa thấy hệ gợi ý manga dùng người sáng tác hay LLM làm trọng tâm. Đây không phải khẳng định rằng chưa ai làm.</p>
+</section>
+
+<section class="slide" data-q="5">
+<div class="q">Câu 5 · Đánh giá các phương pháp</div>
+<h2>Phương pháp nào hợp với dữ liệu hiện có</h2>
+<table>
+<tr><th>Hướng</th><th>Mạnh</th><th>Yếu</th><th>Độ hợp</th></tr>
+<tr><td>Item-KNN / Session-KNN có trọng số gần đây</td><td>Rẻ, mạnh trên Goodreads</td><td>Không gợi được truyện mới; yếu hơn ALS trên AniList (A)</td><td><span class="ok">Cao</span> baseline bắt buộc</td></tr>
+<tr><td>ALS</td><td>Ổn định cho người cũ</td><td>Không nội dung, không thứ tự</td><td><span class="ok">Cao</span></td></tr>
+<tr><td>Mặt nội dung</td><td>Truyện mới, giải thích</td><td>Dễ trùng bộ / franchise</td><td><span class="ok">Cao</span> sau khi sửa L1, L2</td></tr>
+<tr><td>Hai tháp + bỏ ID</td><td>Một mô hình cho nóng và lạnh</td><td>Nhạy tinh chỉnh; thua Session-KNN trên Goodreads</td><td><span class="mid">Trung bình–cao</span></td></tr>
+<tr><td>Chuỗi / đồ thị nơ-ron</td><td>Nắm thứ tự và quan hệ bậc cao</td><td>Cần timestamp tốt, tinh chỉnh công bằng</td><td><span class="mid">Trung bình</span></td></tr>
+<tr><td>Phễu / đa mục tiêu / RL</td><td>Sát mục tiêu doanh nghiệp</td><td>Cần log hiển thị, mua</td><td><span class="no">Thấp</span> không có dữ liệu</td></tr>
+<tr><td>Embedding LLM / thị giác</td><td>Đặc trưng ngữ nghĩa cho truyện lạnh</td><td>Tốn; chưa có bằng chứng riêng cho truyện tranh</td><td><span class="mid">Ablation tuỳ chọn</span></td></tr>
+</table>
+<h3>Kiến trúc reviewer đề xuất <span class="t">Reviewer</span> (chưa kiểm chứng)</h3>
+<div class="flow">
+<div><b>Sinh ứng viên theo tình huống</b><br>đọc tiếp (luật) · Session-KNN · nội dung cho truyện mới · phổ biến theo cửa sổ</div><span>→</span>
+<div><b>Xếp hạng</b><br>một mô hình nhẹ, đặc trưng đúng thời điểm</div><span>→</span>
+<div><b>Luật nghiệp vụ</b><br>loại đã bỏ, độ tuổi, ngôn ngữ, đa dạng</div>
+</div>
+</section>
+
+<!-- Q6 -->
+<section class="slide" data-q="6">
+<div class="q">Câu 6 · Kết quả nổi bật</div>
+<h2>Kết quả đáng chú ý nhất: thứ tự mô hình đổi theo bộ dữ liệu</h2>
+<p class="small">NDCG@10, giao thức A, lát all. <span class="key">AniList (≈233 quan sát/người)</span> &nbsp; <span class="key g">Goodreads khớp quy mô (≈36)</span> · hai tháp AniList trung bình 4 seed, Goodreads 1 seed · Session-KNN L=10 / L=5; giao thức A không có validation, nhưng khoảng cách 59% lớn</p>
+<div class="hbar"><span>ALS · AniList</span><div><i style="--v:.1098"></i>0,1098</div></div>
+<div class="hbar g"><span>ALS · Goodreads</span><div><i style="--v:.0734"></i>0,0734</div></div>
+<div class="hbar"><span>Hai tháp · AniList</span><div><i style="--v:.1175"></i>0,1175</div></div>
+<div class="hbar g"><span>Hai tháp · Goodreads</span><div><i style="--v:.0625"></i>0,0625</div></div>
+<div class="hbar"><span>Session-KNN · AniList</span><div><i style="--v:.0957"></i>0,0957</div></div>
+<div class="hbar g"><span>Session-KNN · Goodreads</span><div><i style="--v:.0996"></i>0,0996</div></div>
+<ul>
+<li>Goodreads: Session-KNN hơn hai tháp 59%. AniList: ngược lại.</li>
+<li>Dự án giải thích bằng số quan sát mỗi người; chính tài liệu ghi cơ chế này <b>chỉ đúng một phần</b>.</li>
+</ul>
+<div class="verdict"><b>Reviewer:</b> đây là quan sát có giá trị và ít bị L1–L4 đe doạ về phía KNN và ALS (chúng không dùng đặc trưng nội dung). Nhưng hai tháp có dùng <code>pace</code>, và chỉ có hai bộ dữ liệu khác nhau ở nhiều mặt (nền tảng, đơn vị item, ý nghĩa timestamp), và cả định nghĩa “thích” (AniList tính cả “đang đọc”; Goodreads chỉ “đã đọc”), nên chưa kết luận được nguyên nhân.</div>
+</section>
+
+<section class="slide" data-q="6">
+<div class="q">Câu 6 · Độ tin cậy</div>
+<h2>Kết quả nào dùng được ngay</h2>
+<table>
+<tr><th>Kết quả <span class="t">Docs</span></th><th>Độ tin cậy <span class="t">Reviewer</span></th><th>Lý do</th></tr>
+<tr><td>Gợi ý p95 khoảng 7,5–9,6 ms, 100% có lý do</td><td><span class="ok">Dùng được</span></td><td>Đo trực tiếp. “Có lý do” không nói lý do thuyết phục; “giống nhịp truyện” có thể chỉ là giống độ phổ biến vì <code>pace</code> chứa <code>log_popularity</code></td></tr>
+<tr><td>Bỏ ngẫu nhiên phần cổng riêng: người mới +99% (AniList), +102,8% (Goodreads)</td><td><span class="ok">Khá chắc</span></td><td>Lặp lại hai bộ, hiệu ứng lớn; mỗi bộ một seed, chỉ so với bản không bỏ; nền có L2</td></tr>
+<tr><td>Session-KNN thắng trên Goodreads ở cả hai giao thức</td><td><span class="ok">Khá chắc</span></td><td>Khoảng cách lớn; tham số chọn trên val ở B</td></tr>
+<tr><td>Cổng: +1,9% all, −5,2% người mới (4 seed)</td><td><span class="mid">Chắc nhưng nhỏ</span></td><td>Không lặp trên Goodreads; nền có L2</td></tr>
+<tr><td>Mục gần đây tốt hơn: 0,1240 so 0,0574 (2 mục gần so 2 mục cũ)</td><td><span class="mid">Gợi ý, chưa chắc</span></td><td>Thứ tự gần &gt; ngẫu nhiên &gt; cũ vẫn khớp giả thuyết “do kỳ test nằm sát train” của giao thức B. Chỉ một bộ; rổ loại vẫn dùng cả lịch sử nên không chứng minh “onboarding tốt hơn”</td></tr>
+<tr><td>Chỉ tiêu “≥ 2 nước” đặt sai (người thật 1,94)</td><td><span class="ok">Insight tốt</span></td><td>Bài học đo lường rõ ràng</td></tr>
+<tr><td><code>art</code> +13,8%, 5 seed, t = 4,10</td><td><span class="mid">Khá chắc về dấu</span></td><td>Phép kiểm ghép cặp tốt; độ lớn cần đo lại trên nền đã bỏ L2</td></tr>
+<tr><td>4 mặt gấp 3 lần chỉ theme; <code>pace</code> +104%</td><td><span class="no">Chưa dùng</span></td><td>L2; lời giải thích bỏ dở sai (L1)</td></tr>
+<tr><td>Hai tháp +48% so ALS (taste)</td><td><span class="no">Chưa dùng</span></td><td>L3; tài liệu cũng cho thấy phần thắng từ đầu phổ biến</td></tr>
+<tr><td>Trần nơ-ron 62% (Goodreads) → khoảng 99–100% (AniList)</td><td><span class="no">Chưa tách</span></td><td>L4; mức 100% còn dựa vào SASRec chấm trên mẫu 1.281 người, cùng mẫu 2.000 thì LightGCN 0,1186 so User-KNN 0,1195</td></tr>
+</table>
+</section>
+
+<section class="slide" data-q="6">
+<div class="q">Câu 6 · Đóng góp và tính thực tế</div>
+<h2>Dự án đóng góp gì, có thực tế không</h2>
+<div class="cols">
+<div class="box"><h3>Đóng góp nên nhận</h3>
+<ol>
+<li>Quy trình: chốt ngưỡng và dự đoán trước, ghi nhận bị bác bỏ, kiểm ghép cặp theo seed, tự đính chính.</li>
+<li>Pipeline hai bộ dữ liệu có khớp quy mô.</li>
+<li>Đo được cái giá của “gợi tập kế tiếp” (35–38%) và đánh đổi độ chính xác ↔ độ phủ.</li>
+<li>Nguyên mẫu chạy được: API, demo, onboarding bằng bìa.</li>
+</ol>
+<p class="small">Không nên nhận: thuật toán mới (các thành phần đều đã có trong văn liệu); “chốt trước” chưa kiểm toán được vì repo chỉ một commit.</p></div>
+<div class="box"><h3>Tính thực tế</h3>
+<ul>
+<li><span class="ok">Kỹ thuật</span> Quy mô nhỏ, nhanh, dễ triển khai.</li>
+<li><span class="no">Sản phẩm</span> Chưa đánh giá người dùng; chưa A/B.</li>
+<li><span class="no">Chất lượng tuyệt đối</span> NDCG truyện mới ≈ 0,017; Recall warm 0,0738 so ngưỡng 0,15.</li>
+<li><span class="no">Công bằng nội dung</span> manhua bị dìm 6,3 lần ở <code>feed</code>.</li>
+<li><span class="no">Tái lập</span> không có dữ liệu, không có file kết quả; <code>torch</code> không khai trong <code>pyproject.toml</code> trong khi API và test import nó ở đầu module, nên cài mới thì CI sẽ lỗi và API không khởi động (đọc chuỗi import, chưa chạy).</li>
+<li><span class="mid">Pháp lý</span> Goodreads chỉ cho mục đích học thuật; điều khoản AniList cần kiểm nếu thương mại hoá.</li>
+</ul></div>
+</div>
+</section>
+
+<section class="slide" data-q="7">
+<div class="q">Kết luận</div>
+<h2>Việc cần làm trước khi bảo vệ</h2>
+<table>
+<tr><th>Ưu tiên</th><th>Việc</th><th>Xong khi</th></tr>
+<tr><td><span class="no">P0</span></td><td>Truyền cả dòng DROPPED (trước mốc cắt) vào <code>build_pace</code></td><td>Hai cột bỏ dở không còn hằng số; có test; đo <code>pace</code> ở lát <code>warm</code> và bỏ từng cột</td></tr>
+<tr><td><span class="no">P0</span></td><td>Bỏ <code>popularity</code> chụp lúc thu thập, thay bằng số đếm trước mốc cắt (cả AniList và Goodreads)</td><td>Chạy lại thang ablation và <code>art</code> 5 seed</td></tr>
+<tr><td><span class="no">P0</span></td><td>Huấn luyện lại ALS trên đúng train của nhánh taste, hoặc bỏ nhánh taste</td><td>Bảng taste mới</td></tr>
+<tr><td><span class="mid">P1</span></td><td>AniList và Goodreads cùng định nghĩa dương và cùng luật loại</td><td>Bảng so hai bộ mới</td></tr>
+<tr><td><span class="mid">P1</span></td><td>Thêm validation theo thời gian cho giao thức A; chọn <code>auto</code> trên val</td><td>Test đọc một lần</td></tr>
+<tr><td><span class="mid">P1</span></td><td>Loại truyện đã bỏ khi phục vụ; khai <code>torch</code>; viết data dictionary</td><td>CI xanh</td></tr>
+<tr><td><span class="mid">P1</span></td><td>Viết lại phần nghiệp vụ: người dùng, tình huống, KPI, phạm vi</td><td>Phản ánh vào báo cáo</td></tr>
+<tr><td>P2</td><td>Mốc CLIP/CNN cho bìa; tinh chỉnh công bằng; khảo sát 10–20 người về lời giải thích</td><td>Có ablation và nhận xét người dùng</td></tr>
+</table>
+</section>
+
+<section class="slide" data-q="7">
+<div class="q">Chuẩn bị bảo vệ</div>
+<h2>Câu hỏi reviewer sẽ hỏi</h2>
+<ol>
+<li>Người dùng cụ thể là ai, và NDCG@10 tăng thì họ được gì?</li>
+<li><code>drop_rate</code> trên AniList nhận bao nhiêu giá trị khác nhau? Nếu một, vì sao <code>pace</code> mạnh?</li>
+<li>Truyện thật sự mới có <code>popularity</code> bằng bao nhiêu? Mô hình đang nhìn thấy số nào?</li>
+<li>Trong nhánh taste, ALS và hai tháp có được học cùng một train không?</li>
+<li>Vì sao không dùng Session-KNN làm sản phẩm khi nó thắng trên Goodreads? Trên AniList thì sao?</li>
+<li>Luật định tuyến <code>auto</code> được chọn trên tập nào?</li>
+<li>Lời giải thích “giống về nét vẽ” có phải lý do mô hình thật sự chọn truyện đó không?</li>
+<li>Vì sao đề tài ba loại truyện mà manhua chỉ 7% và gần như không được gợi?</li>
+</ol>
+<p class="small">Cách làm bộ review: schema trích từ code và khảo sát nguồn ngoài do agent phụ thực hiện; L1 được chạy thử trên dữ liệu giả; L2–L4 kiểm bằng đọc code; một agent phản biện độc lập đã soát bản nháp. Chưa chạy lại thí nghiệm nào.</p>
+</section>
+
+<div class="bar-nav">
+  <button id="prev" aria-label="Slide trước">←</button><span id="count"></span><button id="next" aria-label="Slide sau">→</button>
+  <button data-go="0">Tổng quan</button><button data-go="1">C1</button><button data-go="2">C2</button><button data-go="3">C3</button><button data-go="4">C4</button><button data-go="5">C5</button><button data-go="6">C6</button><button data-go="7">Kết luận</button>
+  <button id="all">Xem tất cả (A)</button>
+</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));S[i].scrollTop=0;
+document.getElementById('count').textContent=(i+1)+' / '+S.length;
+document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('cur',b.dataset.go===S[i].dataset.q));
+history.replaceState(null,'','#'+(i+1));}
+prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(S.findIndex(s=>s.dataset.q===b.dataset.go)));
+const toggle=()=>{document.body.classList.toggle('all');if(!document.body.classList.contains('all'))show(i)};
+document.getElementById('all').onclick=toggle;
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+if(e.key==='a'||e.key==='A')return toggle();
+if(document.body.classList.contains('all'))return;
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+if(e.key==='Home')show(0);if(e.key==='End')show(S.length-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
