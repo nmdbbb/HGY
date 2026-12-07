@@ -50,6 +50,28 @@ def score_logits(cosine, bias=None, gate=1.0, temperature=TEMPERATURE):
     return cosine / temperature
 
 
+def training_logits(positive, negative, positive_bias=None, negative_bias=None,
+                    gate=1.0, correction=None, blocked=None):
+    """Logit của softmax lấy mẫu; cột 0 là mẫu dương, các cột sau là mẫu âm.
+
+    `correction` là `log q` của từng ứng viên âm (Yi et al. 2019) và được trừ
+    SAU khi chia nhiệt độ: nó là hiệu chỉnh xác suất lấy mẫu nên nằm ở thang
+    logit. Bản cũ trừ trước khi chia, tức mạnh gấp 1/T ≈ 14 lần.
+
+    Chỉ cột âm được hiệu chỉnh. Công thức trong bài Yi 2019 hiệu chỉnh cả mẫu
+    dương; chỗ khác này được giữ nguyên và ghi ở mục Phương pháp.
+
+    `blocked` đánh dấu mẫu âm trùng mục dương của chính dòng đó (âm giả).
+    """
+    positive = score_logits(positive, positive_bias, gate)
+    negative = score_logits(negative, negative_bias, gate)
+    if correction is not None:
+        negative = negative - correction
+    if blocked is not None:
+        negative = negative.masked_fill(blocked, -1e4)
+    return torch.cat([positive, negative], dim=1)
+
+
 def unit(vectors, eps=1e-8):
     """Chuẩn hoá L2 để tích trong là cosine.
 

@@ -34,7 +34,7 @@ torch.set_num_threads(min(4, torch.get_num_threads()))
 from truyen_reco.evaluation import metrics  # noqa: E402
 from truyen_reco.models.two_tower import (  # noqa: E402
     ServedTwoTower, TwoTower, build_history_tensors, log_q, pack_for_serving,
-    pool_history, unit)
+    pool_history, training_logits, unit)
 
 TIME_COLUMNS = ["log_pop_all", "log_pop_60d", "is_releasing", "age_years",
                 "is_finished"]
@@ -105,6 +105,13 @@ VARIANTS = {
     "feed_gated": ("gu + phổ biến, cổng hai phần + bỏ ngẫu nhiên",
                    dict(use_time=True, trend_gate=True, trend_dropout=0.3)),
 }
+
+
+def blob_path(out_dir, name, split):
+    """Đường dẫn trọng số. Chia khác `temporal` thì thêm hậu tố, để hai mục
+    tiêu không ghi đè nhau (`temporal` giữ tên cũ vì API đang đọc tên đó)."""
+    suffix = "" if split == "temporal" else f"_{split}"
+    return Path(out_dir) / f"two_tower_{name}{suffix}.pt"
 
 
 # ---------------------------------------------------------------- dữ liệu
@@ -322,13 +329,13 @@ def train_model(train, item_index, content, times, cutoff, train_counts,
             logits_negative = user_vectors @ vectors.T
             # Mẫu âm trùng mục dương của chính dòng đó là âm giả, phải chặn.
             same = all_items.unsqueeze(0) == batch_items.unsqueeze(1)
-            logits_negative = logits_negative.masked_fill(same, -1e4)
 
+            positive_bias, negative_bias, gate = None, None, 1.0
             if use_time:
                 bias = model.time_bias(time_tensor[all_items])
                 # Cổng theo người đọc: `gate` là (B,1) nên nó nhân đúng theo
                 # hàng, tức mỗi người có mức thích-truyện-phổ-biến riêng. Không
-                # cổng thì `gate` là 1.0 và hai dòng dưới trùng bản cũ từng chữ.
+                # cổng thì `gate` là 1.0.
                 #
                 # `drop_delta=True` bỏ ngẫu nhiên phần riêng của từng người.
                 # Những bước đó mô hình chỉ còn phần chung — đúng cảnh người đọc
@@ -341,16 +348,17 @@ def train_model(train, item_index, content, times, cutoff, train_counts,
                                            n_history=hist_len[batch_users],
                                            drop_delta=True)
                         if model.trend is not None else 1.0)
-                logits_positive = logits_positive + gate * bias[:len(batch_items)].unsqueeze(1)
-                logits_negative = logits_negative + gate * bias.unsqueeze(0)
+                positive_bias = bias[:len(batch_items)].unsqueeze(1)
+                negative_bias = bias.unsqueeze(0)
 
-            if correction is not None:
-                # Trừ log q khỏi vế mẫu âm: bù việc truyện phổ biến hay bị rút
-                # làm mẫu âm. Vế mẫu dương không trừ, vì nó được đưa vào xác
-                # định chứ không phải rút theo q.
-                logits_negative = logits_negative - correction[all_items].unsqueeze(0)
-
-            logits = torch.cat([logits_positive, logits_negative], dim=1) / 0.07
+            # Trừ log q ở vế mẫu âm: bù việc truyện phổ biến hay bị rút làm mẫu
+            # âm. Trừ sau khi chia nhiệt độ (xem `training_logits`).
+            logits = training_logits(
+                logits_positive, logits_negative, positive_bias, negative_bias,
+                gate,
+                correction=(None if correction is None
+                            else correction[all_items].unsqueeze(0)),
+                blocked=same)
             target = torch.zeros(len(logits), dtype=torch.long)
             losses = torch.nn.functional.cross_entropy(
                 logits, target, reduction="none")
@@ -612,7 +620,7 @@ def main():
             # Chỉ lưu trọng số ở seed đầu: quét seed là để đo nhiễu, không phải
             # để chọn seed may mắn rồi phát bản đó.
             if args.save and label in SAVE_AS and seed == (args.seeds or [0])[0]:
-                path = args.out_dir / f"two_tower_{SAVE_AS[label]}.pt"
+                path = blob_path(args.out_dir, SAVE_AS[label], args.split)
                 torch.save(blob, path)
                 print(f"  -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
             del state, raw, units, bias, blob
