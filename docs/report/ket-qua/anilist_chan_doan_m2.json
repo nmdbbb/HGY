@@ -1,0 +1,43 @@
+{
+ "feed": {
+  "sha256_16": "88e2cc9bfafaea0c",
+  "sau": {
+   "trung_top10_voi_pho_bien": 0.8273333333333334,
+   "so_truyen_khac_nhau_trong_top10_300_nguoi": 66
+  },
+  "trước": {
+   "trung_top10_voi_pho_bien": 0.46866666666666673,
+   "so_truyen_khac_nhau_trong_top10_300_nguoi": 582
+  },
+  "abs_cos": 1.9280992505677723,
+  "abs_bias": 10.557648658752441,
+  "sd_cos": 2.321259144281396,
+  "sd_bias": 13.282317161560059,
+  "gate_mean": 1.0
+ },
+ "gated": {
+  "sha256_16": "39141a1e6cc652f0",
+  "sau": {
+   "trung_top10_voi_pho_bien": 0.8303333333333334,
+   "so_truyen_khac_nhau_trong_top10_300_nguoi": 62
+  },
+  "trước": {
+   "trung_top10_voi_pho_bien": 0.4503333333333333,
+   "so_truyen_khac_nhau_trong_top10_300_nguoi": 595
+  },
+  "abs_cos": 1.8833952955774158,
+  "abs_bias": 11.245110511779785,
+  "sd_cos": 2.246353488710546,
+  "sd_bias": 14.144922256469727,
+  "gate_mean": 2.127547549009323
+ },
+ "feed_vs_gated_sau": {
+  "trung_top10": 0.9563333333333335,
+  "ty_le_danh_sach_y_het": 0.22
+ },
+ "feed_vs_gated_trước": {
+  "trung_top10": 0.7609999999999999,
+  "ty_le_danh_sach_y_het": 0.19333333333333333
+ },
+ "_note": "chẩn đoán thăm dò, 300 người ngẫu nhiên (seed 0) của lát all; không thuộc họ phép so"
+}

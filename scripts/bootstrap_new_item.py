@@ -60,7 +60,9 @@ def main():
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--k", type=int, default=10)
-    parser.add_argument("--blob", default="two_tower_discover.pt")
+    parser.add_argument("--blobs", nargs="+", default=["two_tower_discover.pt"],
+                        help="nhiều tệp = nhiều seed của cùng một mô hình: lấy "
+                             "trung bình NDCG theo người rồi mới bootstrap")
     parser.add_argument("--baskets", nargs="+", choices=base.BASKETS,
                         default=list(base.BASKETS),
                         help="rổ phụ `all` chấm chậm hơn nhiều")
@@ -69,17 +71,21 @@ def main():
     data = base.load_data(args.out_dir)
     frame, history = data["new_item"], data["history"]
     n_items = len(data["counts"])
-    scorers = base.make_scorers(data, args.blob)
-    ours = Path(args.blob).stem.removeprefix("two_tower_")
-
-    served = ServedTwoTower.load(args.out_dir / args.blob)
+    scorers = base.make_scorers(data, args.blobs[0])
+    first = Path(args.blobs[0]).stem.removeprefix("two_tower_")
+    ours = "discover"
+    del scorers[first]
+    served = [ServedTwoTower.load(args.out_dir / b) for b in args.blobs]
+    # Mỗi mục của `variants` là một danh sách hàm chấm, một hàm cho mỗi seed.
     diagnostics = {
         "discover, bỏ log_popularity": [PACE_COLUMNS.index("log_popularity")],
         "discover, bỏ cả mặt pace": list(range(len(PACE_COLUMNS))),
     }
+    variants = {name: [scorer] for name, scorer in scorers.items()}
+    variants[ours] = [m.scores for m in served]
     for name, columns in diagnostics.items():
-        changed = without_columns(served, data, columns)
-        scorers[name] = lambda u, h, m=changed: m.scores(u, h)
+        variants[name] = [without_columns(m, data, columns).scores
+                          for m in served]
 
     def run(scorer, basket, seed=0, max_users=10**9):
         got = metrics.evaluate(
@@ -90,24 +96,31 @@ def main():
         return got, np.array([values[u][0] for u in sorted(values)])
 
     report = {"commit": commit(), "out_dir": args.out_dir.name,
+              "blobs": [Path(b).name for b in args.blobs],
               "new_items": int((data["counts"] == 0).sum()),
               "catalog": n_items, "baskets": {}, "comparisons": {}}
     per_user = {}
     for basket in args.baskets:
         rows = report["baskets"][basket] = {}
-        for name, scorer in scorers.items():
-            seeds = range(5) if name == base.RANDOM else (0,)
-            runs = [run(scorer, basket, seed) for seed in seeds]
+        for name, per_seed in variants.items():
+            # Dòng ngẫu nhiên lấy trung bình 5 seed xếp hạng; mô hình lấy trung
+            # bình qua các seed huấn luyện.
+            if name == base.RANDOM:
+                runs = [run(per_seed[0], basket, seed) for seed in range(5)]
+            else:
+                runs = [run(scorer, basket) for scorer in per_seed]
             row = {key: float(np.mean([r[0][key] for r in runs]))
                    for key in ("ndcg", "recall", "hit_rate", "coverage")}
             per_user[f"{name}|{basket}"] = np.mean([r[1] for r in runs], axis=0)
             row["n_users"] = len(per_user[f"{name}|{basket}"])
+            if name == ours and len(runs) > 1:
+                row["ndcg_by_seed"] = [r[0]["ndcg"] for r in runs]
             rows[name] = row
             print(f"{basket:<5}{name:<34}{row['ndcg']:.4f}", flush=True)
 
         # Họ phép so: discover với từng baseline (không tính hai dòng chẩn đoán).
         compared = []
-        for name in scorers:
+        for name in variants:
             if name == ours or name in diagnostics:
                 continue
             got = bootstrap.paired_bootstrap(per_user[f"{ours}|{basket}"],
@@ -121,7 +134,7 @@ def main():
 
     report["sample_size"] = {}
     for size in (*SIZES, 10**9) if "all" in args.baskets else ():
-        got, values = run(scorers[ours], "all", max_users=size)
+        got, values = run(variants[ours][0], "all", max_users=size)
         report["sample_size"][str(len(values))] = {
             "ndcg": got["ndcg"], "coverage": got["coverage"]}
         print(f"cỡ mẫu {len(values):>5}: {got['ndcg']:.4f} "

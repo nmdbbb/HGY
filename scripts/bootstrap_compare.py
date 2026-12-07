@@ -45,12 +45,18 @@ def main():
     parser.add_argument("--dataset", required=True,
                         choices=("anilist", "goodreads"))
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--after-dir", type=Path,
+                        help="thư mục chứa bản huấn luyện lại (vd processed_v3)")
+    parser.add_argument("--after", default="sau",
+                        help="tên tệp per_user của bản được chấm")
     args = parser.parse_args()
 
     folder = args.out_dir / "per_user"
     base = np.load(folder / "nen.npz")
     before = np.load(folder / "truoc.npz")
-    after = np.load(folder / "sau.npz")
+    after = np.load((args.after_dir or args.out_dir) / "per_user"
+                    / f"{args.after}.npz")
+    retrained = args.after != "sau"
 
     main_pairs = []
     for slice_name in SLICES:
@@ -61,16 +67,23 @@ def main():
         main_pairs += [
             (ours, "feed", slice_name, after[f"{ours}|{slice_name}"],
              after[f"feed|{slice_name}"]) for ours in ("gated", "auto")]
-    report = {"main": family(main_pairs)}
+    report = {"after": args.after, "main": family(main_pairs)}
 
-    report["m2"] = family([
-        (f"{name} sau", f"{name} trước", s, after[f"{name}|{s}"],
-         before[f"{name}|{s}"]) for s in SLICES for name in OURS])
-
-    # Kiểm chéo ghi trước: discover không có đầu thời điểm nên không được đổi.
-    keys = [k for k in before.files if k.startswith("discover")]
-    report["discover_unchanged"] = all(
-        np.array_equal(before[k], after[k]) for k in keys)
+    if retrained:
+        # Bản huấn luyện lại so với hai bản trọng số cũ (ngoài tiêu chí, mô tả).
+        old = np.load(folder / "sau.npz")
+        for label, other in (("vs_old_fixed", old), ("vs_old_before", before)):
+            report[label] = family([
+                (f"{name} mới", f"{name} cũ", s, after[f"{name}|{s}"],
+                 other[f"{name}|{s}"]) for s in SLICES for name in OURS])
+    else:
+        report["m2"] = family([
+            (f"{name} sau", f"{name} trước", s, after[f"{name}|{s}"],
+             before[f"{name}|{s}"]) for s in SLICES for name in OURS])
+        # Kiểm chéo ghi trước: discover không có đầu thời điểm, không được đổi.
+        keys = [k for k in before.files if k.startswith("discover")]
+        report["discover_unchanged"] = all(
+            np.array_equal(before[k], after[k]) for k in keys)
 
     hybrid_path = folder / "hybrid.npz"
     if hybrid_path.exists():
@@ -110,7 +123,8 @@ def main():
                         encoding="utf-8")
     for name, value in verdicts.items():
         print(name, value)
-    print("discover không đổi sau M2:", report["discover_unchanged"])
+    if not retrained:
+        print("discover không đổi sau M2:", report["discover_unchanged"])
     print(f"-> {args.out}")
 
 
