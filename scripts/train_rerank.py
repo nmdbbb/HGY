@@ -193,6 +193,8 @@ def main():
     parser.add_argument("--work", required=True, type=Path,
                         help="thư mục ghi mô hình và kết quả (ngoài git)")
     parser.add_argument("--ease-items", type=int, default=6000)
+    parser.add_argument("--shuffle-art", action="store_true",
+                        help="đối chứng: xáo vector bìa giữa các truyện CÓ bìa")
     parser.add_argument("--seed", type=int, default=0,
                         help="seed lấy mẫu và học bộ xếp hạng")
     args = parser.parse_args()
@@ -203,6 +205,11 @@ def main():
     train, test, cold = state["train"], state["test"], state["cold_users"]
     content = item_content(state["facets"], state["media"], item_index,
                            state["cutoff"].year)
+    if args.shuffle_art:
+        art = content["art"].copy()
+        has = np.flatnonzero(np.abs(art).sum(axis=1) > 0)
+        art[has] = art[np.random.default_rng(0).permutation(has)]
+        content["art"] = art
 
     fit, cutoff_v, cases, fresh = validation_split(train, item_index)
     log(f"validation: mốc {cutoff_v:%Y-%m-%d}, fit {len(fit):,} dòng, "
