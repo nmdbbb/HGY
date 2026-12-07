@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import pickle
+import warnings
 from functools import lru_cache
 from pathlib import Path
 
@@ -68,6 +69,16 @@ def masked_top_k(scores, allowed, blocked, k):
     return candidates[top[np.argsort(-values[top], kind="stable")]]
 
 
+def matches_train(sources, train, item_index):
+    """Mô hình có học đúng trên tập train này không: cùng danh mục, và mỗi
+    truyện có đúng số người đọc đó. Lệch chỉ số thì gợi ý sai mà không lỗi."""
+    pairs = train[["user", "media_id"]].drop_duplicates()
+    positions = pairs["media_id"].map(item_index).dropna().astype(int)
+    counts = np.bincount(positions, minlength=len(item_index))
+    return (len(sources.counts) == len(counts)
+            and bool(np.array_equal(sources.counts, counts)))
+
+
 class RecommenderService:
     def __init__(self, out_dir=DEFAULT_DIR, auto_engine=AUTO_ENGINE):
         if auto_engine is not None and auto_engine not in AUTO_ENGINES:
@@ -127,7 +138,14 @@ class RecommenderService:
                                          out_dir / "rerank" / "model.pkl"))
         if model_path.exists():
             with open(model_path, "rb") as handle:
-                self.rerank = pickle.load(handle)
+                blob = pickle.load(handle)
+            if matches_train(blob["sources"], train, self.item_index):
+                self.rerank = blob
+            else:
+                warnings.warn(
+                    f"{model_path} học trên dữ liệu khác thư mục đang phục vụ; "
+                    "bỏ qua. Chạy lại scripts/train_rerank.py.", stacklevel=2)
+        if self.rerank:
             self.rerank_history = build_histories_with_confidence(
                 train, self.item_index)
             # Làn truyện mới: chỉ những truyện chưa có lượt đọc nào trong train

@@ -132,3 +132,22 @@ def test_auto_can_be_switched_back_to_two_towers(service):
     assert service.recommend(picked_ids=[101])["engine"] == "auto"
     del service.towers["auto"]
     assert service.recommend(picked_ids=[101])["engine"] == "feed"
+
+
+def test_rerank_model_from_other_data_is_rejected():
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pandas as pd
+
+    from truyen_reco.api.service import matches_train
+
+    train = pd.DataFrame({"user": ["a", "a", "b", "b"],
+                          "media_id": [10, 11, 10, 10]})
+    index = {10: 0, 11: 1, 12: 2}
+    same = SimpleNamespace(counts=np.array([2, 1, 0]))
+    reordered = SimpleNamespace(counts=np.array([1, 2, 0]))
+    smaller = SimpleNamespace(counts=np.array([2, 1]))
+    assert matches_train(same, train, index)
+    assert not matches_train(reordered, train, index)
+    assert not matches_train(smaller, train, index)
