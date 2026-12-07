@@ -61,6 +61,9 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--blob", default="two_tower_discover.pt")
+    parser.add_argument("--baskets", nargs="+", choices=base.BASKETS,
+                        default=list(base.BASKETS),
+                        help="rổ phụ `all` chấm chậm hơn nhiều")
     args = parser.parse_args()
 
     data = base.load_data(args.out_dir)
@@ -90,7 +93,7 @@ def main():
               "new_items": int((data["counts"] == 0).sum()),
               "catalog": n_items, "baskets": {}, "comparisons": {}}
     per_user = {}
-    for basket in base.BASKETS:
+    for basket in args.baskets:
         rows = report["baskets"][basket] = {}
         for name, scorer in scorers.items():
             seeds = range(5) if name == base.RANDOM else (0,)
@@ -117,7 +120,7 @@ def main():
         report["comparisons"][basket] = compared
 
     report["sample_size"] = {}
-    for size in (*SIZES, 10**9):
+    for size in (*SIZES, 10**9) if "all" in args.baskets else ():
         got, values = run(scorers[ours], "all", max_users=size)
         report["sample_size"][str(len(values))] = {
             "ndcg": got["ndcg"], "coverage": got["coverage"]}

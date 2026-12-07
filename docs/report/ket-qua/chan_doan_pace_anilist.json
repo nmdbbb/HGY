@@ -1,0 +1,19 @@
+{
+ "_note": "tham do, khong thuoc ho phep so dong bang",
+ "rebuild_max_abs_error": 0.0,
+ "pace cũ (như đã lưu)": {
+  "ndcg": 0.1863913808251723,
+  "recall": 0.24253690806685252,
+  "users_evaluated": 3331
+ },
+ "pace của truyện mới = 0": {
+  "ndcg": 0.09100889836710715,
+  "recall": 0.11759378084157104,
+  "users_evaluated": 3331
+ },
+ "pace của truyện mới = bản v3": {
+  "ndcg": 0.09242868335075541,
+  "recall": 0.11880384090638776,
+  "users_evaluated": 3331
+ }
+}
