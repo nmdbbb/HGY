@@ -14,7 +14,11 @@ def onboarding_grid(facet_model, media, index, n_options=12, pool=600, seed=42):
 
     Lấy từ nhóm phổ biến để người mới nhận ra truyện, nhưng trải khắp không
     gian nét vẽ để câu trả lời của họ phân biệt được nhiều gu khác nhau.
+
+    Truyện 18+ bị loại TRƯỚC khi chọn, nên lưới không bao giờ hiện bìa 18+.
     """
+    if "is_adult" in media:
+        media = media[~media["is_adult"].fillna(False).astype(bool)]
     if "art" not in facet_model.facets:
         popular = media.sort_values("popularity", ascending=False).head(n_options)
         return [index[m] for m in popular["media_id"] if m in index]
@@ -38,26 +42,9 @@ def onboarding_grid(facet_model, media, index, n_options=12, pool=600, seed=42):
     return picks
 
 
-def profile_from_picks(facet_model, picked, pace_preference=None, pace_table=None):
-    """Hồ sơ từ vài lựa chọn ban đầu.
-
-    pace_preference: 'short' thích bộ ngắn gọn đã hoàn, 'long' thích bộ dài.
-    """
-    profile = facet_model.profile(picked)
-    if pace_preference and pace_table is not None and "pace" in facet_model.facets:
-        columns = list(pace_table.columns)
-        if "log_chapters" in columns:
-            axis = np.zeros(facet_model.facets["pace"].shape[1])
-            # Hồ sơ nhịp dựng thẳng từ lựa chọn, không cần lịch sử đọc
-            direction = 1.0 if pace_preference == "long" else -1.0
-            axis[0] = direction
-            norm = np.linalg.norm(axis)
-            if norm > 1e-9:
-                existing = profile.get("pace")
-                blended = axis / norm if existing is None else 0.5 * (existing + axis / norm)
-                blended_norm = np.linalg.norm(blended)
-                profile["pace"] = blended / blended_norm if blended_norm > 1e-9 else None
-    return profile
+def profile_from_picks(facet_model, picked):
+    """Hồ sơ nội dung từ vài lựa chọn ban đầu."""
+    return facet_model.profile(picked)
 
 
 def item_cold_start_vector(facet_model, media_row, index, creator_lookup):

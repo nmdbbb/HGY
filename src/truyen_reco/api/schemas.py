@@ -17,31 +17,27 @@ class OnboardingResponse(BaseModel):
 
 
 class RecommendRequest(BaseModel):
-    user_id: str | None = None
-    picked_ids: list[int] = Field(default_factory=list,
+    user_id: str | None = Field(default=None, max_length=64)
+    picked_ids: list[int] = Field(default_factory=list, max_length=100,
                                   description="Truyện người mới chọn ở màn onboarding")
-    pace_preference: Literal["short", "long"] | None = None
     countries: list[Literal["JP", "KR", "CN"]] | None = Field(
-        default=None, description="Lọc manga (JP), manhwa (KR), manhua (CN)")
-    top_k: int = 10
+        default=None, max_length=3,
+        description="Lọc manga (JP), manhwa (KR), manhua (CN)")
+    top_k: int = Field(default=10, ge=1, le=50)
     engine: Literal["auto", "feed", "discover", "gated", "hybrid"] = Field(
         default="auto",
-        description="auto (mặc định): định tuyến — feed cho người chưa có lịch "
-                    "sử đọc, gated cho người đã có. Đo được nó lấy max ở mọi "
-                    "lát, không kém feed ở đâu (mục 9.9 docs/research-notes.md). "
-                    "Ba engine dưới là ba điểm trên cùng một núm: phục vụ bao "
-                    "nhiêu phần của đầu độ phổ biến (mục 9.7). "
-                    "feed: chính xác nhất với người đọc mới, không gợi truyện mới. "
-                    "discover: phủ danh mục gấp 3,3×, chấm được truyện mới, "
-                    "nhiều manhua hơn (0,11 vs 0,01), đổi bằng 6% độ chính xác. "
-                    "gated: mỗi người một mức thích-truyện-phổ-biến riêng — hơn "
-                    "feed 1,9% ở lát all (đã lập được, t=4,27 với 4 seed ghép "
-                    "cặp) nhưng kém 5,2% ở người đọc mới hoàn toàn (t=-5,79). "
-                    "hybrid: hệ hai tầng cũ, để so sánh.")
+        description="auto (mặc định): feed cho người chưa có lịch sử đọc, "
+                    "gated cho người đã có. feed: thiên về truyện đang được "
+                    "đọc. discover: không dùng đầu độ phổ biến, chấm được cả "
+                    "truyện mới. gated: mức thích truyện phổ biến riêng cho "
+                    "mỗi người. hybrid: hệ hai tầng cũ, để so sánh. Số đo xem "
+                    "docs/report/muc-danh-gia.md.")
 
 
 class RecommendResponse(BaseModel):
     items: list[ComicCard]
-    facet_weights: dict[str, float]
+    facet_weights: dict[str, float] = Field(
+        description="Trọng số mặt của hệ hai tầng; rỗng với các engine hai "
+                    "tháp vì chúng không chấm theo mặt")
     engine: str = Field(description="Mô hình thực sự đã dùng — rơi về 'hybrid' "
                                     "nếu chưa có trọng số hai tháp")
