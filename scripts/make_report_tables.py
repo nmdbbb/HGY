@@ -197,13 +197,19 @@ def discover_table():
 
 
 def discovery_table():
-    data = load("anilist_kham_pha")
-    rows = [[num(r["lambda"], 1), num(r["ndcg"]), pct(r["hit_rate"]),
-             pct(r["coverage"]), pct(r["tail_share"])] for r in data["rows"]]
+    rows = []
+    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        if rows:
+            rows.append(None)
+        for index, r in enumerate(load(f"{ds}_kham_pha")["rows"]):
+            rows.append([title if not index else "", num(r["lambda"], 1),
+                         num(r["ndcg"]), pct(r["hit_rate"]),
+                         pct(r["coverage"]), pct(r["tail_share"])])
     table("kham_pha", "Đánh đổi giữa độ chính xác và khám phá khi tăng mức ưu "
-          r"tiên truyện ít người đọc $\lambda$ (AniList, lát all, $7.510$ người)",
-          "tab:discovery", "Y C{2.3cm} C{2.3cm} C{2.3cm} C{3.2cm}",
-          [r"$\lambda$", "NDCG@10", "HR@10", "Độ phủ", "Tỉ lệ đuôi dài"], rows)
+          r"tiên truyện ít người đọc $\lambda$ (lát all)", "tab:discovery",
+          "L{2.2cm} C{1.1cm} Y Y Y C{2.6cm}",
+          ["Dữ liệu", r"$\lambda$", "NDCG@10", "HR@10", "Độ phủ",
+           "Tỉ lệ đuôi dài"], rows)
 
 
 def content_table():

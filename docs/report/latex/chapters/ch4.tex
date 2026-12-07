@@ -84,7 +84,7 @@
 \noindent Đánh đổi này điều chỉnh được mà không phải học lại mô hình: trộn điểm xếp hạng (chuẩn hóa theo từng người) với trừ đi $\lambda$ lần độ phổ biến đã chuẩn hóa. Bảng~\ref{tab:discovery} đo vài mức, trong đó ``đuôi dài'' là các truyện nằm ngoài nhóm đầu chiếm một nửa tổng lượt đọc.
 \input{chapters/gen/kham_pha}
 
-\noindent Ở $\lambda = 0{,}2$, tỉ lệ người có gợi ý trúng gần như giữ nguyên ($53{,}5\%$ so với $53{,}7\%$) và NDCG giảm khoảng $5\%$, trong khi độ phủ tăng từ $7{,}4\%$ lên $10{,}6\%$ và tỉ lệ truyện đuôi dài trong danh sách tăng từ $12\%$ lên $21\%$. Từ $\lambda = 0{,}4$ trở lên, độ chính xác giảm nhanh. Bảng này mô tả đánh đổi trên tập kiểm tra; nhóm không dùng nó để chọn $\lambda$ cho các số kết quả, và demo để người dùng tự chỉnh.
+\noindent Ở $\lambda = 0{,}2$, tỉ lệ người có gợi ý trúng gần như giữ nguyên ($53{,}5\%$ so với $53{,}7\%$) và NDCG giảm khoảng $5\%$, trong khi độ phủ tăng từ $7{,}4\%$ lên $10{,}6\%$ và tỉ lệ truyện đuôi dài trong danh sách tăng từ $12\%$ lên $21\%$. Trên Goodreads đánh đổi còn rẻ hơn: ở cùng mức này NDCG không giảm ($0{,}1376$ so với $0{,}1374$), độ phủ tăng từ $26{,}5\%$ lên $32{,}4\%$ và tỉ lệ đuôi dài từ $19\%$ lên $27\%$. Ở cả hai bộ, độ chính xác giảm nhanh khi $\lambda$ lớn. Bảng này mô tả đánh đổi trên tập kiểm tra; nhóm không dùng nó để chọn $\lambda$ cho các số kết quả, và demo để người dùng tự chỉnh.
 
 \section{Truyện mới}
 \subsection{Rò rỉ qua việc có hay không có ảnh bìa}
@@ -102,7 +102,7 @@
 \noindent Bảng~\ref{tab:content} so bộ xếp hạng đầy đủ với bản bỏ các đặc trưng chủ đề, người sáng tác, nét vẽ, nước và tuổi truyện.
 \input{chapters/gen/noi_dung}
 
-\noindent Trên AniList, nội dung không thêm được gì khi đã có nhiều tín hiệu hành vi, và điều này cũng cho thấy rò rỉ qua bìa không thổi phồng kết quả chính. Trên Goodreads, nội dung giúp thêm từ khoảng $4\%$ đến $10\%$ tùy lát. Phép so này bỏ cả nhóm đặc trưng cùng lúc nên không quy được phần tăng cho riêng nét vẽ bìa.
+\noindent Trên AniList, nội dung không thêm được gì khi đã có nhiều tín hiệu hành vi, và điều này cũng cho thấy rò rỉ qua bìa không thổi phồng kết quả chính. Trên Goodreads, nội dung giúp thêm từ khoảng $4\%$ đến $10\%$ tùy lát. Phép so này bỏ cả nhóm đặc trưng cùng lúc, nên nhóm chạy thêm một đối chứng cho riêng nét vẽ trên Goodreads: xáo vector bìa giữa các truyện có bìa rồi học lại toàn bộ bộ xếp hạng. Điểm giữ nguyên ở cả bốn lát (lát all $0{,}1375$ so với $0{,}1374$ khi dùng bìa thật, chưa khác biệt). Như vậy nét vẽ bìa không đóng góp gì khi xếp truyện đã có người đọc; phần tăng đến từ các đặc trưng nội dung còn lại.
 
 \section{Mô hình hai tháp sau khi huấn luyện lại}
 \noindent Mô hình hai tháp được huấn luyện lại trên AniList sau khi sửa hiệu chỉnh logQ (M1), công thức phục vụ (M2) và đặc trưng nhịp (L2); số trong Bảng~\ref{tab:anilist-main} là của một seed. Điểm lát all tăng từ $0{,}0892$ lên $0{,}1227$, hơn ALS, Item-KNN và Session-KNN, tức đạt T1 và T2 theo đúng danh sách đối thủ đã chốt.

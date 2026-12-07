@@ -12,7 +12,7 @@ Mô hình hai tháp của đồ án thua các phương pháp đơn giản. Thay 
 | Đối thủ đơn lẻ tốt nhất | 0,137 (EASE) | 0,102 (Session-KNN) |
 | **Hệ nhiều nguồn** | **0,150** | **0,137** |
 
-Nói theo người đọc (AniList): tỉ lệ người có ít nhất một gợi ý trúng trong 10 tăng từ 41,9% (ALS) lên 53,7%. Cái giá là độ phủ danh mục giảm từ 18,6% xuống 7,4%; núm `discovery` = 0,2 kéo truyện ít người biết từ 12% lên 21% danh sách mà gần như không mất người có gợi ý trúng.
+Nói theo người đọc (AniList): tỉ lệ người có ít nhất một gợi ý trúng trong 10 tăng từ 41,9% (ALS) lên 53,7%. Cái giá là độ phủ danh mục giảm từ 18,6% xuống 7,4%; núm `discovery` = 0,2 kéo truyện ít người biết từ 12% lên 21% danh sách mà gần như không mất người có gợi ý trúng. Trên Goodreads mức này còn không làm giảm NDCG.
 
 ## Phán quyết theo tiêu chí đã chốt
 
@@ -27,7 +27,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 ## Những điều phải biết trước khi bảo vệ
 
 1. **Rò rỉ qua ảnh bìa (mới phát hiện).** Bìa AniList chỉ được tải cho truyện phổ biến lúc crawl, nên việc *có bìa* đã lộ độ phổ biến sau mốc cắt. Con số truyện mới 0,166 đã bị rút; bản sạch là 0,105. Hai tháp trên truyện cũ vẫn còn đầu vào bìa, chưa tách được phần này.
-2. **Nét vẽ bìa chỉ giúp rất ít**: khoảng 5% ở truyện mới trên Goodreads (so bìa thật với bìa xáo).
+2. **Nét vẽ bìa chỉ giúp rất ít, và chỉ ở truyện mới**: khoảng 5% ở truyện mới trên Goodreads (so bìa thật với bìa xáo). Với truyện đã có người đọc, bìa thật và bìa xáo cho điểm như nhau.
 3. **Test AniList được chấm hai lần cho hệ mới**: lần đầu mô hình dừng sau một cây do lỗi thứ tự mẫu (0,126), sửa rồi chấm lại (0,150). Cả hai tệp được giữ.
 4. **Người mới trên Goodreads không thắng** (0,348 so với 0,352).
 5. Mọi số là offline, chưa nói được gì về giữ chân hay doanh thu.
