@@ -1,7 +1,9 @@
 """Sinh lý do cho từng gợi ý.
 
-Lý do rút thẳng từ mặt nào đóng góp nhiều nhất vào điểm số, nên nó mô tả đúng
-cơ chế đã chọn truyện đó, không phải một câu dán thêm cho đẹp.
+Đây là giải thích HẬU KIỂM: sau khi mô hình đã chọn truyện, ta so truyện đó với
+những gì người đọc đã chọn trên từng mặt nội dung và nêu mặt giống nổi nhất. Câu
+chữ chỉ được nói "giống ở đâu", không được nói mô hình chọn VÌ mặt đó — hai tháp
+không chấm điểm theo từng mặt.
 """
 
 import numpy as np
@@ -76,59 +78,60 @@ class Explainer:
         scores = vectors[usable] @ vectors[item_position]
         return usable[int(np.argmax(scores))]
 
-    def explain(self, media_id, history_ids, facet_scores, weights):
-        """facet_scores: {mặt: điểm cosine của chính truyện này}."""
-        item_position = self.index.get(media_id)
-        if item_position is None:
-            return "Gợi ý theo độ phổ biến."
+    def explain(self, media_id, history_ids, facet_scores, weights,
+                verb="đã chọn"):
+        """facet_scores: {mặt: điểm cosine của chính truyện này}.
 
-        contributions = {
+        `weights` chỉ dùng để chọn mặt đem ra nói.
+        """
+        item_position = self.index.get(media_id)
+        row = self.media.loc[media_id] if media_id in self.media.index else {}
+        similar = {
             name: weights.get(name, 0.0) * value
             for name, value in facet_scores.items()
-            if value is not None and np.isfinite(value)
+            if value is not None and np.isfinite(value) and value > 0
         }
+        if item_position is None or not similar:
+            return (f"Chưa tìm được điểm giống rõ với những gì bạn {verb} "
+                    f"({describe_pace(row)}).")
+
+        facet = max(similar, key=similar.get)
         history_positions = [self.index[m] for m in history_ids if m in self.index]
-
-        if not contributions:
-            row = self.media.loc[media_id] if media_id in self.media.index else {}
-            return f"Phổ biến trong nhóm bạn đang đọc ({describe_pace(row)})."
-
-        facet = max(contributions, key=contributions.get)
         anchor = self._nearest_in_history(facet, item_position, history_positions)
         anchor_title = self._title(self.reverse[anchor]) if anchor is not None else None
-        row = self.media.loc[media_id] if media_id in self.media.index else {}
+        lead = f"Giống những gì bạn {verb} ở {FACET_LABEL.get(facet, facet)}"
+        near = f"gần với {anchor_title}" if anchor_title else ""
 
-        if facet == "creator" and anchor_title:
-            return f"Cùng ê-kíp sáng tác với {anchor_title} mà bạn đã đọc."
-
-        if facet == "art":
-            style = describe_art(self.art_lookup.get(media_id, []), self.art_names)
-            detail = f" ({style})" if style else ""
-            if anchor_title:
-                return f"Nét vẽ gần với {anchor_title}{detail}."
-            return f"Nét vẽ hợp gu bạn đã chọn{detail}."
-
-        if facet == "pace":
-            base = describe_pace(row)
-            if anchor_title:
-                return f"Nhịp tương tự {anchor_title} — {base}."
-            return f"Nhịp hợp gu bạn chọn — {base}."
-
-        shared = []
-        if anchor is not None and media_id in self.media.index:
+        detail = ""
+        if facet == "creator" and anchor is not None:
+            # Gần nhau trong không gian SVD chưa chắc là chung người
+            if self._shares_staff(media_id, self.reverse[anchor]):
+                near = f"chung người sáng tác với {anchor_title}"
+        elif facet == "art":
+            detail = describe_art(self.art_lookup.get(media_id, []), self.art_names)
+        elif facet == "pace":
+            detail = describe_pace(row)
+        elif facet == "theme" and anchor is not None:
             anchor_id = self.reverse[anchor]
-            if anchor_id in self.media.index:
-                tags_a = set(self.media.loc[media_id, "tag_names"][:12])
-                tags_b = set(self.media.loc[anchor_id, "tag_names"][:12])
-                shared = sorted(tags_a & tags_b)[:3]
-        if shared and anchor_title:
-            return f"Cùng {', '.join(shared)} như {anchor_title}."
-        if anchor_title:
-            return f"Chủ đề gần với {anchor_title}."
-        return "Chủ đề khớp với sở thích của bạn."
+            if anchor_id in self.media.index and media_id in self.media.index:
+                shared = sorted(set(self.media.loc[media_id, "tag_names"][:12])
+                                & set(self.media.loc[anchor_id, "tag_names"][:12]))
+                detail = ", ".join(shared[:3])
+
+        text = f"{lead}: {near}" if near else lead
+        return f"{text} ({detail})." if detail else f"{text}."
+
+    def _shares_staff(self, left, right):
+        def staff(media_id):
+            if media_id not in self.media.index:
+                return set()
+            row = self.media.loc[media_id]
+            return {i for field in ("staff_story_ids", "staff_art_ids")
+                    if field in row for i in row[field]}
+        return bool(staff(left) & staff(right))
 
     def facet_breakdown(self, facet_scores, weights):
-        """Dòng phụ cho giao diện: mỗi mặt giống bao nhiêu phần trăm."""
+        """Dòng phụ cho giao diện: độ giống cosine từng mặt, đổi ra phần trăm."""
         parts = []
         for name, value in facet_scores.items():
             if value is None or not np.isfinite(value) or weights.get(name, 0) <= 0:

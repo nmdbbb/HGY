@@ -1,4 +1,4 @@
-"""Demo: chọn vài ảnh bìa, nhận gợi ý kèm lý do.
+"""Demo: chọn vài ảnh bìa (hoặc một người đọc mẫu), nhận gợi ý kèm lý do.
 
     streamlit run frontend/app.py
 """
@@ -24,12 +24,13 @@ def load_service():
 
 st.set_page_config(page_title="Gợi ý truyện tranh", layout="wide")
 st.title("Gợi ý truyện tranh")
-st.caption("Manga · Manhwa · Manhua — chọn theo nét vẽ, nhịp truyện và người sáng tác")
+st.caption("Manga · Manhwa · Manhua — gợi ý kèm điểm giống về nét vẽ, nhịp "
+           "truyện, chủ đề và người sáng tác")
 
 try:
     service = load_service()
 except FileNotFoundError:
-    st.error("Chưa có artifact. Chạy `python scripts/train.py` trước.")
+    st.error("Chưa có artifact trong thư mục dữ liệu (mặc định data/processed).")
     st.stop()
 
 if "picked" not in st.session_state:
@@ -37,96 +38,112 @@ if "picked" not in st.session_state:
 
 with st.sidebar:
     st.header("Tuỳ chọn")
+    mode = st.radio("Bạn là ai?", options=["new", "sample"],
+                    format_func=lambda v: {"new": "Người đọc mới (chọn bìa)",
+                                           "sample": "Người đọc mẫu có lịch sử"}[v])
     wanted = st.multiselect(
         "Loại truyện", options=list(COUNTRY_LABEL),
         format_func=lambda c: COUNTRY_LABEL[c], default=list(COUNTRY_LABEL))
-    pace = st.radio("Thích bộ như thế nào?",
-                    options=[None, "short", "long"],
-                    format_func=lambda v: {None: "Không quan trọng",
-                                           "short": "Ngắn gọn, đã hoàn",
-                                           "long": "Dài, nhiều chương"}[v])
     top_k = st.slider("Số gợi ý", 5, 30, 10)
-    # Các lựa chọn là những đánh đổi đo được, không phải mức "chất lượng":
-    # feed chính xác hơn 48% so với ALS nhưng không bao giờ gợi truyện mới;
-    # discover gợi được truyện mới và nhiều manhua hơn, đổi bằng 6% độ chính xác;
-    # gated hơn ở người đã có lịch sử và kém ở người mới, nên mặc định là bản
-    # định tuyến giữa hai cái.
     engine = st.radio(
         "Kiểu gợi ý",
         options=["auto", "feed", "discover", "gated", "hybrid"],
         format_func=lambda v: {
-            "auto": "Tự chọn theo lịch sử của bạn (mặc định)",
-            "feed": "Sát gu nhất (bỏ truyện mới)",
-            "discover": "Khám phá (có truyện mới, nhiều manhua)",
-            "gated": "Theo mức thích truyện phổ biến của bạn",
-            "hybrid": "Hai tầng cũ (để so sánh)"}[v])
-    CAPTION = {
-        "auto": "Người chưa có lịch sử đọc dùng 'sát gu nhất', người đã có dùng "
-                "'theo mức thích truyện phổ biến'. Đo được bản này lấy kết quả "
-                "tốt nhất ở mọi nhóm người đọc, không kém ở nhóm nào.",
-        "gated": "Học riêng cho mỗi người mức thích truyện phổ biến. Đo trên 4 "
-                 "lần huấn luyện ghép cặp: hơn 'sát gu' 1,9% trên tổng, nhưng "
-                 "kém 5,2% với người mới hoàn toàn. Giá trị nằm ở người đã có "
-                 "lịch sử đọc — vì vậy mặc định là bản tự chọn ở trên.",
-    }
-    if engine in CAPTION:
-        st.caption(CAPTION[engine])
+            "auto": "Mặc định",
+            "feed": "Hai tháp: thiên về truyện đang được đọc",
+            "discover": "Hai tháp: khám phá (không ưu tiên truyện phổ biến)",
+            "gated": "Hai tháp: theo mức thích truyện phổ biến của bạn",
+            "hybrid": "Hai tầng: ALS + nội dung"}[v])
+    if engine == "auto" and service.auto_engine == "hybrid":
+        st.caption("Mặc định hiện dùng hệ hai tầng (ALS + nội dung), trong lúc "
+                   "chờ huấn luyện lại mô hình hai tháp.")
     if st.button("Chọn lại từ đầu"):
         st.session_state.picked = []
         st.rerun()
+    st.caption("Truyện gắn nhãn 18+ đã được lọc. Dữ liệu và ảnh bìa lấy từ "
+               "AniList; bản quyền ảnh bìa thuộc tác giả và nhà phát hành. "
+               "Đồ án học tập, phi thương mại.")
 
-st.subheader("1. Chọn vài bìa truyện bạn thấy hợp mắt")
-st.caption("Lưới này trải đều các cụm nét vẽ khác nhau, nên vài lựa chọn đã đủ "
-           "để đoán gu — không cần lịch sử đọc.")
 
-grid = service.onboarding(n_options=12)
-columns = st.columns(6)
-for position, card in enumerate(grid):
-    with columns[position % 6]:
-        if card["cover_url"]:
-            st.image(card["cover_url"], use_container_width=True)
-        label = COUNTRY_LABEL.get(card["country"], "?")
-        chosen = card["media_id"] in st.session_state.picked
-        if st.button(("✓ " if chosen else "") + f"{card['title'][:28]}",
-                     key=f"pick-{card['media_id']}", use_container_width=True):
-            if chosen:
-                st.session_state.picked.remove(card["media_id"])
-            else:
-                st.session_state.picked.append(card["media_id"])
-            st.rerun()
-        st.caption(label)
+def show_cards(cards, per_row=6):
+    columns = st.columns(per_row)
+    for position, card in enumerate(cards):
+        with columns[position % per_row]:
+            if card["cover_url"]:
+                st.image(card["cover_url"], width="stretch")
+            st.caption(f"{card['title'][:40]} · "
+                       f"{COUNTRY_LABEL.get(card['country'], '?')}")
 
-if not st.session_state.picked:
-    st.info("Chọn ít nhất một truyện để nhận gợi ý.")
-    st.stop()
+
+user_id, picked = None, []
+if mode == "sample":
+    samples = service.sample_users()
+    if not samples:
+        st.info("Không có người đọc mẫu trong dữ liệu.")
+        st.stop()
+    # Chỉ hiện số thứ tự, không hiện mã: demo có thể được quay lại
+    chosen_user = st.selectbox(
+        "Chọn người đọc mẫu", range(len(samples)),
+        format_func=lambda i: f"Người đọc mẫu {i + 1} "
+                              f"({len(service.history[samples[i]])} truyện đã đọc)")
+    user_id = samples[chosen_user]
+    st.subheader("1. Một phần truyện người này đã đọc")
+    show_cards(service.history_cards(user_id, n=6))
+else:
+    st.subheader("1. Chọn vài bìa truyện bạn thấy hợp mắt")
+    st.caption("Lưới này trải đều các cụm nét vẽ khác nhau, không cần lịch sử đọc.")
+
+    columns = st.columns(6)
+    for position, card in enumerate(service.onboarding(n_options=12)):
+        with columns[position % 6]:
+            if card["cover_url"]:
+                st.image(card["cover_url"], width="stretch")
+            label = COUNTRY_LABEL.get(card["country"], "?")
+            chosen = card["media_id"] in st.session_state.picked
+            if st.button(("✓ " if chosen else "") + f"{card['title'][:28]}",
+                         key=f"pick-{card['media_id']}", width="stretch"):
+                if chosen:
+                    st.session_state.picked.remove(card["media_id"])
+                else:
+                    st.session_state.picked.append(card["media_id"])
+                st.rerun()
+            st.caption(label)
+
+    if not st.session_state.picked:
+        st.info("Chọn ít nhất một truyện để nhận gợi ý.")
+        st.stop()
+    picked = st.session_state.picked
 
 st.divider()
-st.subheader(f"2. Gợi ý cho bạn ({len(st.session_state.picked)} truyện đã chọn)")
+st.subheader("2. Gợi ý cho bạn")
 
-result = service.recommend(picked_ids=st.session_state.picked,
-                           pace_preference=pace, top_k=top_k,
+result = service.recommend(user_id=user_id, picked_ids=picked, top_k=top_k,
                            countries=wanted or None, engine=engine)
 
-if result["engine"] != engine:
+if result["engine"] != engine and engine != "auto":
     st.warning(f"Chưa có trọng số hai tháp cho **{engine}** — đang dùng "
-               f"`{result['engine']}`. Chạy "
-               "`python scripts/train_embedding.py --save` để có.")
+               f"`{result['engine']}`.")
 
 weights = result["facet_weights"]
 if weights:
     ranked = sorted(weights.items(), key=lambda kv: -kv[1])
-    top_facet = FACET_LABEL.get(ranked[0][0], ranked[0][0])
-    st.caption("Hệ đang ưu tiên **" + top_facet + "** cho lựa chọn của bạn — "
+    st.caption("Trọng số mặt của hệ hai tầng: "
                + " · ".join(f"{FACET_LABEL.get(k, k)} {v:.2f}" for k, v in ranked))
+else:
+    st.caption("Lý do dưới mỗi truyện là so khớp nội dung sau khi mô hình đã "
+               "chọn, không phải cách mô hình tính điểm.")
+
+if not result["items"]:
+    st.info("Không còn truyện nào khớp bộ lọc.")
 
 for card in result["items"]:
     left, right = st.columns([1, 5])
     with left:
         if card["cover_url"]:
-            st.image(card["cover_url"], use_container_width=True)
+            st.image(card["cover_url"], width="stretch")
     with right:
         st.markdown(f"**{card['title']}**  ·  {COUNTRY_LABEL.get(card['country'], '')}")
         st.write(card["reason"])
         if card["breakdown"]:
-            st.caption(card["breakdown"])
+            st.caption("Độ giống nội dung: " + card["breakdown"])
     st.divider()
