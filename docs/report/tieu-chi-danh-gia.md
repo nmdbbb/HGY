@@ -70,3 +70,8 @@ Không đạt thì ghi "không đạt" kèm nguyên nhân đã biết hoặc "ch
 ## 5. Điều kiện để một con số được trích
 
 Có file JSON nguồn, mã commit, số người chấm, và (nếu là phép so) KTC. Số phụ thuộc nhánh `taste` chỉ được trích sau khi ALS học lại đúng train của nhánh đó (L3); chưa làm thì rút "+48% so ALS". So AniList với Goodreads ở giao thức B phải ghi chú hai bộ khác định nghĩa "thích" (L4).
+
+## Bổ sung (07/12, **sau** khi đã xem số truyện mới; không đổi ngưỡng hay phép so)
+
+- Phát hiện: `discover` đã lưu dùng mặt `pace` có `log_popularity` chụp lúc crawl (L2), còn các baseline truyện mới thì không. Người dùng quyết định huấn luyện lại riêng `discover` trên `data/processed_v3` (pace đã sửa), seed 0, 1, 2.
+- Phán quyết T4, T5 **chờ** bản huấn luyện lại. Khi chấm lại giữ nguyên: rổ chính chỉ gồm truyện không có trong train (AniList: 572 truyện), toàn bộ 3.331 người, cùng 5 baseline và họ phép so B; NDCG từng người lấy trung bình qua 3 seed rồi mới bootstrap.
