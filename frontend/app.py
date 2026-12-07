@@ -47,7 +47,8 @@ with st.sidebar:
     top_k = st.slider("Số gợi ý", 5, 30, 10)
     engine = st.radio(
         "Kiểu gợi ý",
-        options=["auto", "feed", "discover", "gated", "hybrid"],
+        options=["auto", "feed", "discover", "gated", "hybrid"]
+        if service.towers else ["auto", "hybrid"],
         format_func=lambda v: {
             "auto": "Mặc định",
             "feed": "Hai tháp: thiên về truyện đang được đọc",
@@ -138,14 +139,34 @@ else:
 if not result["items"]:
     st.info("Không còn truyện nào khớp bộ lọc.")
 
-for card in result["items"]:
-    left, right = st.columns([1, 5])
-    with left:
-        if card["cover_url"]:
-            st.image(card["cover_url"], width="stretch")
-    with right:
-        st.markdown(f"**{card['title']}**  ·  {COUNTRY_LABEL.get(card['country'], '')}")
-        st.write(card["reason"])
-        if card["breakdown"]:
-            st.caption("Độ giống nội dung: " + card["breakdown"])
-    st.divider()
+fresh = service.recommend_new(user_id=user_id, picked_ids=picked, top_k=6,
+                              countries=wanted or None)
+main_list, new_lane = st.tabs(["Dành cho bạn", "Truyện mới, chưa ai đọc"])
+with new_lane:
+    if fresh:
+        st.caption("Những truyện chưa có lượt đọc nào trong dữ liệu huấn luyện, "
+                   "xếp theo nội dung (chủ đề, người sáng tác). Kém chính xác "
+                   "hơn danh sách chính, nhưng là đường duy nhất để truyện mới "
+                   "được nhìn thấy.")
+        columns = st.columns(6)
+        for position, card in enumerate(fresh):
+            with columns[position % 6]:
+                if card["cover_url"]:
+                    st.image(card["cover_url"], width="stretch")
+                st.markdown(f"**{card['title'][:40]}**")
+                st.caption(card["reason"])
+    else:
+        st.info("Chưa có làn truyện mới cho lựa chọn này.")
+
+with main_list:
+    for card in result["items"]:
+        left, right = st.columns([1, 5])
+        with left:
+            if card["cover_url"]:
+                st.image(card["cover_url"], width="stretch")
+        with right:
+            st.markdown(f"**{card['title']}**  ·  {COUNTRY_LABEL.get(card['country'], '')}")
+            st.write(card["reason"])
+            if card["breakdown"]:
+                st.caption("Độ giống nội dung: " + card["breakdown"])
+        st.divider()

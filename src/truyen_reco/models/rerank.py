@@ -193,12 +193,16 @@ class MultiSource:
         return self
 
     # ------------------------------------------------------------ chấm điểm
-    def _als_scores(self, history):
+    def als_user(self, history):
+        """Vector người gấp từ lịch sử, giữ nguyên vector truyện của ALS."""
         factors = self.als_items[history.positions]
         confidence = 1.0 + self.als.alpha * history.confidence
         left = self.als_gram + factors.T @ ((confidence - 1)[:, None] * factors)
         user = np.linalg.solve(left, factors.T @ confidence)
-        return (self.als_items @ user).astype(np.float32)
+        return user
+
+    def _als_scores(self, history):
+        return (self.als_items @ self.als_user(history)).astype(np.float32)
 
     def _knn_scores(self, positions, weights=None):
         block = self.knn[positions]

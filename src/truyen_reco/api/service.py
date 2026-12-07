@@ -16,6 +16,7 @@ from truyen_reco.models.cold_start import onboarding_grid, profile_from_picks
 from truyen_reco.models.collaborative import ALS, PopularityModel
 from truyen_reco.models.content_based import FacetModel
 from truyen_reco.models.hybrid import HybridRecommender
+from truyen_reco.models.new_titles import ContentToALS
 from truyen_reco.models.rerank import History, build_histories_with_confidence
 from truyen_reco.models.two_tower import RoutedTwoTower, ServedTwoTower
 
@@ -125,6 +126,13 @@ class RecommenderService:
                 self.rerank = pickle.load(handle)
             self.rerank_history = build_histories_with_confidence(
                 train, self.item_index)
+            # Làn truyện mới: chỉ những truyện chưa có lượt đọc nào trong train
+            known = np.zeros(len(self.item_index), dtype=bool)
+            known[train["media_id"].map(self.item_index).dropna().astype(int)] = True
+            content = np.hstack([self.facet_vectors["theme"],
+                                 self.facet_vectors["creator"]])
+            self.new_titles = ContentToALS(
+                content, self.rerank["sources"].als_items, known)
         self.auto_engine = auto_engine or ("rerank" if self.rerank else "hybrid")
 
         self.titles = dict(zip(self.media["media_id"], self.media["title"]))
@@ -256,6 +264,43 @@ class RecommenderService:
                    else dict(self.model.base_weights))
         return items, {"facet_scores": facet_scores, "weights": weights,
                        "anchors": anchors}
+
+    def recommend_new(self, user_id=None, picked_ids=None, top_k=6,
+                      countries=None):
+        """Làn riêng cho truyện chưa ai đọc: không thể so với truyện cũ bằng
+        cùng một điểm, nên hiển thị tách khỏi danh sách chính."""
+        if not self.rerank:
+            return []
+        picked = [self.item_index[m] for m in (picked_ids or [])
+                  if m in self.item_index]
+        stored = self.history.get(user_id, []) if user_id else []
+        history = stored or picked
+        if not history:
+            return []
+        past = self.rerank_history.get(user_id) if stored else None
+        if past is None:
+            past = History(np.asarray(history, dtype=np.int64),
+                           np.ones(len(history)))
+        scores = self.new_titles.scores(self.rerank["sources"].als_user(past))
+        allowed = self.allowed(countries) & self.new_titles.new
+        positions = masked_top_k(scores, allowed, set(history), top_k)
+
+        theme = self.facet_vectors["theme"]
+        theme = theme / np.maximum(np.linalg.norm(theme, axis=1), 1e-9)[:, None]
+        safe_history = [p for p in history if self.safe[p]]
+        verb = "đã đọc" if stored else "đã chọn"
+        cards = []
+        for position in positions:
+            card = self._card(self.reverse_item[int(position)])
+            if safe_history:
+                anchor = safe_history[int(np.argmax(theme[safe_history]
+                                                    @ theme[position]))]
+                title = self.titles.get(self.reverse_item[anchor])
+                card["reason"] = f"Chủ đề gần với “{title}” (bạn {verb})."
+            else:
+                card["reason"] = "Hợp với gu đọc của bạn."
+            cards.append(card)
+        return cards
 
     def _hybrid_items(self, user_id, history, profile, allowed, blocked, k):
         """Hệ hai tầng: coi truyện bị lọc như đã xem NGAY ở bước lấy ứng viên,
