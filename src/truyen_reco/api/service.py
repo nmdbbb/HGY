@@ -283,6 +283,12 @@ class RecommenderService:
                            np.ones(len(history)))
         scores = self.new_titles.scores(self.rerank["sources"].als_user(past))
         allowed = self.allowed(countries) & self.new_titles.new
+        # Truyện mới chưa được người đọc nào sàng lọc: loại thêm Ecchi, vì
+        # nhãn 18+ của nguồn không bắt hết bìa gợi cảm
+        for row in self.media.itertuples(index=False):
+            position = self.item_index.get(row.media_id)
+            if position is not None and allowed[position] and "Ecchi" in row.genres:
+                allowed[position] = False
         positions = masked_top_k(scores, allowed, set(history), top_k)
 
         theme = self.facet_vectors["theme"]

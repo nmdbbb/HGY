@@ -35,3 +35,6 @@ data/external/*
 # Tệp rỗng sinh ra do một lệnh shell ghi nhầm tên (dấu phẩy là một phần tên
 # tệp); không xoá tự động, chỉ không theo dõi.
 /học,
+
+# Ảnh chụp demo chứa bìa truyện có bản quyền: chỉ để cục bộ, repo public
+docs/report/latex/assets/demo-*.png

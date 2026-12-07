@@ -51,10 +51,10 @@ with st.sidebar:
         if service.towers else ["auto", "hybrid"],
         format_func=lambda v: {
             "auto": "Mặc định",
-            "feed": "Hai tháp: thiên về truyện đang được đọc",
-            "discover": "Hai tháp: khám phá (không ưu tiên truyện phổ biến)",
-            "gated": "Hai tháp: theo mức thích truyện phổ biến của bạn",
-            "hybrid": "Hai tầng: ALS + nội dung"}[v])
+            "feed": "So sánh · hai tháp: truyện đang được đọc",
+            "discover": "So sánh · hai tháp: khám phá",
+            "gated": "So sánh · hai tháp: theo gu phổ biến của bạn",
+            "hybrid": "So sánh · ALS + nội dung"}[v])
     if engine == "auto":
         st.caption({"rerank": "Mặc định: gom ứng viên từ nhiều nguồn rồi học "
                               "cách xếp hạng.",
@@ -128,7 +128,11 @@ if result["engine"] != engine and engine != "auto":
                f"`{result['engine']}`.")
 
 weights = result["facet_weights"]
-if weights:
+if result["engine"] == "rerank":
+    st.caption("Mỗi lý do nêu truyện bạn đã đọc hoặc chọn có nhiều người đọc "
+               "chung nhất với truyện được gợi: một trong nhiều tín hiệu mô "
+               "hình dùng, không phải toàn bộ phép tính.")
+elif weights:
     ranked = sorted(weights.items(), key=lambda kv: -kv[1])
     st.caption("Trọng số mặt của hệ hai tầng: "
                + " · ".join(f"{FACET_LABEL.get(k, k)} {v:.2f}" for k, v in ranked))
