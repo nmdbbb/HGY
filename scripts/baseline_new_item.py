@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
+import torch
 from sklearn.feature_extraction.text import TfidfTransformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -45,7 +46,7 @@ from train_embedding import (
 )
 
 from truyen_reco.evaluation import metrics
-from truyen_reco.models.two_tower import ServedTwoTower
+from truyen_reco.models.two_tower import ServedTwoTower, unit
 
 BASKETS = ("new", "all")
 RANDOM = "ngẫu nhiên"
@@ -229,6 +230,52 @@ def build_recommenders(data, basket="new", k=10, seed=0,
             for name, scorer in scorers.items()}
 
 
+# ------------------------------------------------- chẩn đoán khối pace
+@torch.no_grad()
+def pace_diagnostic(data, blob, clean_facets, k=10, max_users=1_000_000):
+    """THĂM DÒ: mô hình đã lưu dựa bao nhiêu vào khối `pace` của truyện mới.
+
+    Khối đó chứa độ phổ biến lúc crawl (L2). Giữ nguyên trọng số, chỉ thay khối
+    `pace` của truyện mới ở phía ứng viên rồi chấm lại rổ `new`. Đây KHÔNG phải
+    mô hình huấn luyện trên đặc trưng sạch và không thuộc họ phép so đã chốt.
+    """
+    served = ServedTwoTower.load(data["out_dir"] / blob)
+    facets, counts = data["facets"], data["counts"]
+    names = [n for n in ("theme", "creator", "pace", "art") if n in facets]
+    start = sum(facets[n].shape[1] for n in names[:names.index("pace")])
+    block = slice(start, start + facets["pace"].shape[1])
+    ids = torch.arange(len(counts))
+    new = counts == 0
+    cold = torch.from_numpy(new.astype(np.float32)).unsqueeze(1)
+
+    def vectors(content):
+        raw = served.model.item_vectors(torch.from_numpy(content), ids)
+        return raw - cold * served.model.item_id(ids)
+
+    base = content_matrix(facets)
+    # Phải dựng lại đúng bảng đã lưu, nếu không thì dữ liệu và trọng số lệch nhau
+    error = float((vectors(base) - served.item_raw).abs().max())
+    clean = content_matrix({"pace": np.load(clean_facets)["facet_pace"]},
+                           names=("pace",))
+    report = {"rebuild_max_abs_error": error}
+    for label, values in (("pace như đã lưu", base[:, block]),
+                          ("pace truyện mới = 0", np.zeros_like(base[:, block])),
+                          ("pace truyện mới = bản sạch", clean)):
+        content = base.copy()
+        content[new, block] = values[new]
+        served.item_unit = unit(vectors(content))
+        scored = metrics.evaluate(
+            make_recommender(served.scores, data, "new", k), data["new_item"],
+            data["history"], k=k, max_users=max_users,
+            catalog_size=len(counts))
+        report[label] = {key: scored[key]
+                         for key in ("ndcg", "recall", "users_evaluated")}
+        print(f"{label:<30} NDCG {scored['ndcg']:.4f}  Recall "
+              f"{scored['recall']:.4f}  người {scored['users_evaluated']:,}",
+              flush=True)
+    return report
+
+
 # ------------------------------------------------------------------ chạy
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
@@ -243,6 +290,9 @@ def main():
     parser.add_argument("--random-seeds", type=int, default=5,
                         help="số seed lấy trung bình cho dòng ngẫu nhiên")
     parser.add_argument("--blob", default="two_tower_discover.pt")
+    parser.add_argument("--pace-diag", type=Path, metavar="FACETS_NPZ",
+                        help="chỉ chạy chẩn đoán khối pace, với facets.npz đã "
+                             "dựng pace sạch (data/processed_v3/facets.npz)")
     args = parser.parse_args()
 
     started = time.monotonic()
@@ -251,6 +301,14 @@ def main():
     n_new = int((data["counts"] == 0).sum())
     print(f"lát new_item: {frame['user'].nunique():,} người, {len(frame):,} "
           f"tương tác | truyện ngoài train: {n_new:,} / {len(data['counts']):,}")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.pace_diag:
+        report = pace_diagnostic(data, args.blob, args.pace_diag, args.k,
+                                 args.max_users)
+        args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1),
+                            encoding="utf-8")
+        print(f"-> {args.out}")
+        return
     scorers = make_scorers(data, args.blob)
 
     report = {"_meta": {
@@ -276,7 +334,6 @@ def main():
             print(f"{name:<28}{row['ndcg']:>9.4f}{row['recall']:>9.4f}"
                   f"{row['hit_rate']:>9.4f}{row['coverage']:>9.4f}"
                   f"{row['users_evaluated']:>8,}", flush=True)
-            args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1),
                                 encoding="utf-8")
     print(f"\n-> {args.out}   ({(time.monotonic() - started) / 60:.1f} phút)")

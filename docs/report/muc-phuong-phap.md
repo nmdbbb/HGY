@@ -69,8 +69,9 @@ Khi thiếu tệp trọng số, API dùng hệ hai tầng cũ (ALS lấy ứng v
 | M2 | Phục vụ tính `cos/T + g·b`, huấn luyện tính `(cos + g·b)/T` | Số hạng độ phổ biến lúc phục vụ yếu đi khoảng 14 lần; mọi số `feed`, `gated`, `auto` cũ đo một hệ khác với hệ đã học | **Đã sửa** (838096e), có test. Không cần huấn luyện lại |
 | M1 | log q bị trừ trước khi chia T | Hiệu chỉnh mạnh gấp khoảng 14 lần công thức dự định | **Đã sửa trong code** (fff011c), có test. **Trọng số đã lưu vẫn học bằng công thức cũ** cho tới khi huấn luyện lại |
 | B1 | Chạy `--split taste --save` ghi đè trọng số của `temporal` | Có thể phục vụ nhầm mô hình | **Đã sửa** (fff011c): tệp taste có hậu tố `_taste` |
-| L1 | Train không còn dòng DROPPED nên hai cột bỏ dở của khối nhịp là hằng số | Mặt `pace` không chứa tín hiệu bỏ dở như đã mô tả | Đặc trưng đã dựng lại (O3, `data/processed_v3`); **chưa huấn luyện lại** |
-| L2 | Khối nhịp chứa độ phổ biến lấy lúc thu thập | Thông tin sau mốc cắt lọt vào nội dung, kể cả của truyện mới; ảnh hưởng đến `discover` | Như L1 |
+| L1 | Train không còn dòng DROPPED nên hai cột bỏ dở của khối nhịp là hằng số | Mặt `pace` không chứa tín hiệu bỏ dở như đã mô tả | Đặc trưng đã dựng lại (`data/processed_v3`); `discover` **chờ huấn luyện lại**, `feed`/`gated` vẫn dùng đặc trưng cũ |
+| L2 | Khối nhịp chứa độ phổ biến lấy lúc thu thập | Thông tin sau mốc cắt lọt vào nội dung, kể cả của truyện mới; ảnh hưởng đến `discover` (xem mục 6) | Đặc trưng đã dựng lại; `discover` **chờ huấn luyện lại**, `feed`/`gated` vẫn dùng đặc trưng cũ |
+| L3 | Nhánh `taste` so với ALS học trên tập chia khác; "60 ngày gần" đếm cả lượt sau mốc cắt | Số "+48% so ALS" không dùng được | **Đã sửa** (e1e13e2); chưa huấn luyện lại hai tháp ở nhánh này |
 | M7 | Độ tin cậy và trạng thái dùng giá trị lúc thu thập | Một phần thông tin tương lai trong trọng số mẫu | Chưa sửa |
 | M6 | Biến thể, cổng, luật định tuyến chọn sau khi xem test | Số có thể lạc quan | Không sửa được trong kỳ này; ghi là hạn chế |
 
@@ -92,7 +93,25 @@ Lọc cộng tác thuần cho truyện chưa ai đọc điểm bằng 0 do cấu
 | Tag TF-IDF | cosine giữa trung bình TF-IDF (tag, thể loại) của lịch sử và của truyện |
 | Hồi quy nội dung → ALS | ridge từ chủ đề, người sáng tác, nét vẽ sang vector truyện của ALS; λ chọn trên 20% truyện train giữ lại |
 
-Không baseline nào dùng độ phổ biến lúc thu thập; vì vậy hồi quy bỏ khối nhịp, trong khi `discover` (trọng số đã lưu) vẫn dùng khối đó. Chênh lệch này nghiêng về phía `discover`. Hai rổ ứng viên được chấm: chỉ truyện không có trong train (rổ chính) và toàn danh mục. Điểm bằng nhau xếp ngẫu nhiên.
+Không baseline nào dùng độ phổ biến lúc thu thập; vì vậy hồi quy bỏ khối nhịp. Hai rổ ứng viên được chấm: chỉ truyện không có trong train (rổ chính) và toàn danh mục. Điểm bằng nhau xếp ngẫu nhiên. Số của năm baseline: `ket-qua/baseline_new_item_anilist.json` (commit script 1e94cfa) và mục *Đánh giá*.
+
+### Kết quả `discover` trên truyện mới
+
+**Chờ huấn luyện lại.** `discover` sẽ được huấn luyện lại trên đặc trưng nhịp đã sạch (`data/processed_v3`, 30 epoch, seed 0, 1, 2) rồi chấm trên đúng rổ chính. Chỗ này để trống cho tới khi có số đó.
+
+| Cấu hình | NDCG@10, rổ chỉ truyện mới |
+|---|---|
+| `discover` huấn luyện lại, trung bình 3 seed | *chờ huấn luyện lại* |
+
+**Chẩn đoán thăm dò** (không thuộc các phép so đã chốt, không phải kết quả của hệ). Trọng số `discover` cũ học trên khối nhịp có độ phổ biến lúc thu thập (L2). Giữ nguyên trọng số, chỉ thay khối nhịp của 572 truyện mới, 3.331 người, rổ chỉ truyện mới:
+
+| Khối nhịp của truyện mới | NDCG@10 |
+|---|---|
+| như đã lưu | 0,1864 |
+| đặt bằng 0 | 0,0910 |
+| bản sạch (`processed_v3`) | 0,0924 |
+
+Tức khoảng một nửa điểm cũ dựa vào khối chứa thông tin rò rỉ, nên số 0,1864 không dùng để so với baseline. Phép thay này không tương đương huấn luyện lại, vì trọng số vẫn học trên đặc trưng cũ, và việc đặt bằng 0 bỏ luôn cả phần cấu trúc hợp lệ của khối nhịp. Nguồn: `ket-qua/chan_doan_pace_anilist.json`; tái lập bằng `scripts/baseline_new_item.py --pace-diag data/processed_v3/facets.npz`.
 
 ## 7. Giới hạn của mô hình
 
