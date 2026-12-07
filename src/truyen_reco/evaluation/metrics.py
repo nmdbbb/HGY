@@ -123,8 +123,13 @@ def evaluate(recommend_fn, test_frame, train_by_user, k=10, max_users=2000,
              facet_vectors=None, index=None, creator_map=None,
              country_map=None, catalog_size=None, seed=42,
              popularity=None, n_users=None, pop_percentile=None,
-             head_items=None):
-    """Chạy đánh giá trên một lát. recommend_fn(user, history) -> list media_id."""
+             head_items=None, return_per_user=False):
+    """Chạy đánh giá trên một lát. recommend_fn(user, history) -> list media_id.
+
+    `return_per_user=True` thêm khoá `per_user` (user -> NDCG/recall/hit) để
+    bootstrap ghép cặp. Người nhận danh sách rỗng được ghi 0 ở đó, để mọi
+    phương pháp có cùng tập người. Chứa mã người đọc: không ghi vào git.
+    """
     grouped = test_frame.groupby("user")["media_id"].apply(set)
     users = list(grouped.index)
     if len(users) > max_users:
@@ -144,12 +149,15 @@ def evaluate(recommend_fn, test_frame, train_by_user, k=10, max_users=2000,
                             "mrr", "hit_rate", "novelty", "arp", "tail")}
     recommended_items = set()
     mixes = []
+    per_user = {}
 
     for user in users:
         relevant = grouped[user]
         history = train_by_user.get(user, [])
         recommended = recommend_fn(user, history)
         if not recommended:
+            if return_per_user:
+                per_user[user] = (0.0, 0.0, 0.0)
             continue
         recommended_items.update(recommended)
 
@@ -159,6 +167,9 @@ def evaluate(recommend_fn, test_frame, train_by_user, k=10, max_users=2000,
         rows["map"].append(average_precision(recommended, relevant, k))
         rows["mrr"].append(mrr_at_k(recommended, relevant, k))
         rows["hit_rate"].append(hit_rate_at_k(recommended, relevant, k))
+        if return_per_user:
+            per_user[user] = (rows["ndcg"][-1], rows["recall"][-1],
+                              rows["hit_rate"][-1])
         # Ba chỉ số ngoài độ chính xác chỉ tính khi người gọi đưa bảng độ phổ
         # biến; không có bảng thì để trống để chúng ra nan, không ra 0.
         if popularity is not None and n_users:
@@ -189,4 +200,6 @@ def evaluate(recommend_fn, test_frame, train_by_user, k=10, max_users=2000,
         # .get() nên khoá trống sẽ thành số mặc định, còn nan thì in ra "nan".
         for country in ("JP", "KR", "CN"):
             result[f"mix_{country}"] = float("nan")
+    if return_per_user:
+        result["per_user"] = per_user
     return result
