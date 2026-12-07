@@ -1,4 +1,7 @@
-# Tóm tắt tiến độ (tối 07/12/2026)
+# Tóm tắt tiến độ (cập nhật 00:35 ngày 08/12/2026)
+
+> **Cập nhật 08/12:** đã viết `muc-danh-gia.md` (O2.10), thêm ghi chú trạng thái vào `hien-trang-du-an.html`, đọc lại `api/service.py` và bộ lọc L1 (không thấy lỗi), chạy thử API (5 engine, lọc 18+ và nước đúng) và giao diện Streamlit (nạp được, không lỗi).
+> Huấn luyện **chậm vì máy chạy pin và ngủ**: 00:34 mới tới epoch 4/30 của lượt đầu.
 
 Nhánh: `feat/sua-loi-o1-o2-o3` (đã gộp O1, O2, O3). Kiểm sau gộp: 128 test qua, ruff sạch. CI trên GitHub: chưa kiểm.
 **Chưa duyệt:** supervisor mới duyệt M1 và M2. Phần còn lại gộp thẳng vì hết usage, cần đọc lại trước khi mở PR.
@@ -69,10 +72,10 @@ Giả thuyết có bằng chứng: M1 và M2 bù trừ nhau. Sau sửa, top-10 t
    ```
    Truyện mới của discover: đọc `new_item_discover_seed*.json`. Muốn có khoảng tin cậy thì chạy `scripts/bootstrap_compare.py` và `bootstrap_new_item.py` (xem `--help`).
 2. Điền các chỗ "chờ huấn luyện lại" trong `muc-phuong-phap.md`, `tieu-chi-danh-gia.md`.
-3. **O2.10: viết `muc-danh-gia.md` và bảng số chuẩn (chưa có file).** Nguồn: `docs/report/ket-qua/*.json` (chưa duyệt).
-4. Cập nhật `hien-trang-du-an.html` và đánh dấu việc xong trong `phan-cong-O1-O2-O3.md` (chưa làm).
-5. Chạy thử API và demo thật (O3 chưa chạy được vì máy bận).
-6. Duyệt diff của O2 và O3 (đặc biệt: lọc rò rỉ L1, `api/service.py`).
+3. Bổ sung mục 9 của `muc-danh-gia.md` bằng số sau huấn luyện lại.
+4. Đánh dấu việc xong trong `phan-cong-O1-O2-O3.md`.
+5. Bấm thử demo bằng tay trên trình duyệt (mới kiểm tự động).
+6. Duyệt diff phần đánh giá của O2 (bootstrap, M3a); M1, M2, L1, `api/service.py` đã đọc.
 7. Slide thuyết trình.
 8. Nếu muốn dùng trọng số mới cho demo: chép vào thư mục demo đọc, rồi đặt `TRUYEN_RECO_AUTO_ENGINE=routed`, chỉ khi điểm thắng ALS.
 
