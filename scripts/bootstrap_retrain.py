@@ -1,6 +1,6 @@
 """So hai tháp huấn luyện lại (M1+M2 đã sửa, pace sạch) với baseline và hệ mới.
 
-    python scripts/bootstrap_retrain.py
+    python scripts/bootstrap_retrain.py [anilist|goodreads]
 
 Đọc NDCG từng người (ngoài git), ghi số tổng hợp vào docs/report/ket-qua/.
 Nhiều seed thì lấy trung bình NDCG theo người trước khi bootstrap (tiêu chí đã
@@ -21,6 +21,14 @@ from truyen_reco.evaluation.bootstrap import holm, paired_bootstrap, verdict
 SLICES = ("all", "warm", "sparse_user", "new_user")
 BASELINES = ("popularity", "als", "itemknn", "sessionknn10")
 DATA = ROOT / "data"
+# (NDCG từng người của đối thủ, của hệ nhiều nguồn, thư mục hai tháp huấn luyện lại)
+SOURCES = {
+    "anilist": ("processed_v2/per_user/nen.npz",
+                "processed_v3/rerank/per_user.npz", "processed_v3/per_user"),
+    "goodreads": ("processed_gr_v2/per_user/nen.npz",
+                  "processed_v3/rerank_gr/per_user.npz",
+                  "processed_v3/gr/per_user"),
+}
 
 
 def family(pairs):
@@ -34,9 +42,14 @@ def family(pairs):
 
 
 def main():
-    base = np.load(DATA / "processed_v2/per_user/nen.npz")
-    ours = np.load(DATA / "processed_v3/rerank/per_user.npz")
-    runs = sorted((DATA / "processed_v3/per_user").glob("retrain*.npz"))
+    dataset = sys.argv[1] if len(sys.argv) > 1 else "anilist"
+    baselines, reranked, towers = SOURCES[dataset]
+    base = np.load(DATA / baselines)
+    ours = np.load(DATA / reranked)
+    # hai hệ phải được chấm trên cùng người, cùng thứ tự
+    for name in SLICES:
+        assert np.allclose(base[f"popularity|{name}"], ours[f"pop|{name}"])
+    runs = sorted((DATA / towers).glob("retrain*.npz"))
     seeds = [np.load(path) for path in runs]
 
     def values(model, name):
@@ -85,7 +98,7 @@ def main():
                          "pass": bool(relative >= 0.2 and row["ci_low"] > 0)}
     report["criteria"] = criteria
 
-    out = ROOT / "docs/report/ket-qua/anilist_retrain.json"
+    out = ROOT / f"docs/report/ket-qua/{dataset}_retrain.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     print("seed:", report["n_seeds"])

@@ -268,12 +268,17 @@ def criteria_table():
     old1 = old_a["khong_kem_all"]["pass"] and old_a["khong_kem_warm"]["pass"]
     old2 = all(old_a[k]["pass"] for k in old_a if k.startswith("hon_"))
     old3 = old_g["khong_kem_all"]["pass"] and old_g["khong_kem_warm"]["pass"]
+    retrain_g = load("goodreads_retrain")
+    t3_new = "chưa huấn luyện lại"
+    if retrain_g:
+        t3_new = word(retrain_g["criteria"]["T1_all"]["pass"]
+                      and retrain_g["criteria"]["T1_warm"]["pass"])
     rows = [
         ["T1", word(old1),
          word(retrain["T1_all"]["pass"] and retrain["T1_warm"]["pass"]),
          word(a[0])],
         ["T2", word(old2), word(t2_new), word(a[1])],
-        ["T3", word(old3), "chưa huấn luyện lại", word(g[0])],
+        ["T3", word(old3), t3_new, word(g[0])],
         ["T4", "---", word(load("anilist_discover")["criteria"]["T4"]), "---"],
         ["T5", "---", word(load("anilist_discover")["criteria"]["T5"]), "---"],
         ["T6", word(old_a["nguoi_moi_vs_popularity"]["pass"]),
@@ -299,7 +304,7 @@ def figure():
                   in (("pop", "Phổ biến"), ("als", "ALS"),
                       ("recent", "Láng giềng gần nhất"),
                       ("rp3", "RP3beta"), ("ease", "EASE"))]
-        values.insert(1, ("Hai tháp" + ("" if ds == "anilist"
+        values.insert(1, ("Hai tháp" + ("" if load(f"{ds}_retrain")
                                         else " (trọng số cũ)"),
                           two["methods"]["auto"]["all"]["ndcg"], "black!35"))
         values.sort(key=lambda v: v[1])
