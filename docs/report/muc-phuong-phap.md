@@ -55,10 +55,10 @@ Tối ưu: Adam, tốc độ học 5·10⁻³ giảm theo cosine, lô 2.048.
 |---|---|---|---|---|
 | `feed` | có | có | không | gợi ý theo gu và độ phổ biến |
 | `gated` | có | có | có | mỗi người một mức thích truyện phổ biến |
-| `auto` (mặc định) | — | — | — | không phải mô hình riêng: `feed` cho người chưa có lịch sử, `gated` cho người đã có |
+| `auto` (mặc định) | — | — | — | không phải mô hình riêng, xem dưới |
 | `discover` | không | không | không | khám phá, truyện mới |
 
-Luật định tuyến của `auto` được chọn sau khi đã xem điểm trên test (lỗi M6), và dựa trên số đo trước khi sửa M2. Phải đọc nó như một lựa chọn thiết kế, không phải kết quả đã kiểm chứng.
+`auto` được thiết kế là bộ định tuyến: `feed` cho người chưa có lịch sử, `gated` cho người đã có. Luật này được chọn sau khi đã xem điểm trên test (lỗi M6) và dựa trên số đo trước khi sửa M2. Vì trọng số cũ của `feed`/`gated` kém đi sau khi sửa M2, demo **tạm cho `auto` đi hệ hai tầng** cho tới khi huấn luyện lại và chấm lại.
 
 Khi thiếu tệp trọng số, API dùng hệ hai tầng cũ (ALS lấy ứng viên rồi xếp lại).
 
@@ -66,7 +66,7 @@ Khi thiếu tệp trọng số, API dùng hệ hai tầng cũ (ALS lấy ứng v
 
 | Mã | Lỗi | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
-| M2 | Phục vụ tính `cos/T + g·b`, huấn luyện tính `(cos + g·b)/T` | Số hạng độ phổ biến lúc phục vụ yếu đi khoảng 14 lần; mọi số `feed`, `gated`, `auto` cũ đo một hệ khác với hệ đã học | **Đã sửa** (838096e), có test. Không cần huấn luyện lại |
+| M2 | Phục vụ tính `cos/T + g·b`, huấn luyện tính `(cos + g·b)/T` | Số hạng độ phổ biến lúc phục vụ yếu đi khoảng 14 lần; mọi số `feed`, `gated`, `auto` cũ đo một hệ khác với hệ đã học | **Đã sửa** (838096e), có test. Với trọng số cũ, sửa xong thì `feed`/`gated` **kém đi** (mục *Đánh giá*); `feed`/`gated` chờ huấn luyện lại |
 | M1 | log q bị trừ trước khi chia T | Hiệu chỉnh mạnh gấp khoảng 14 lần công thức dự định | **Đã sửa trong code** (fff011c), có test. **Trọng số đã lưu vẫn học bằng công thức cũ** cho tới khi huấn luyện lại |
 | B1 | Chạy `--split taste --save` ghi đè trọng số của `temporal` | Có thể phục vụ nhầm mô hình | **Đã sửa** (fff011c): tệp taste có hậu tố `_taste` |
 | L1 | Train không còn dòng DROPPED nên hai cột bỏ dở của khối nhịp là hằng số | Mặt `pace` không chứa tín hiệu bỏ dở như đã mô tả | Đặc trưng đã dựng lại (`data/processed_v3`); `discover` **chờ huấn luyện lại**, `feed`/`gated` vẫn dùng đặc trưng cũ |
@@ -76,6 +76,8 @@ Khi thiếu tệp trọng số, API dùng hệ hai tầng cũ (ALS lấy ứng v
 | M6 | Biến thể, cổng, luật định tuyến chọn sau khi xem test | Số có thể lạc quan | Không sửa được trong kỳ này; ghi là hạn chế |
 
 Hệ quả cần nói rõ:
+
+- Sửa M2 không "cải thiện" mô hình cũ. Giả thuyết, chưa kiểm chứng: M1 và M2 bù trừ nhau, vì trọng số cũ học với hiệu chỉnh logQ quá mạnh còn công thức phục vụ cũ lại thu nhỏ số hạng phổ biến. Kế hoạch: huấn luyện lại `feed`, `gated` (1 seed, 15 epoch) và `discover` (3 seed, 30 epoch) trên `data/processed_v3` với code đã sửa.
 
 - Kết luận "logQ làm hỏng cold-start, là núm đánh đổi đầu–đuôi" (`docs/research-notes.md` mục 6) được đo với logQ mạnh gấp 14 lần. **Đã rút**; chưa biết nó còn đúng sau khi sửa M1 hay không.
 - Các số về cổng và quét cổng đo trên thang trước khi sửa M2. **Đã rút**; chỉ dùng số chấm lại.
