@@ -20,16 +20,25 @@ from truyen_reco.models.two_tower import RoutedTwoTower, ServedTwoTower
 DEFAULT_DIR = Path(os.environ.get("TRUYEN_RECO_ARTIFACTS", "data/processed"))
 
 # Các engine là những đánh đổi khác nhau, không phải mức "chất lượng":
-#   feed      có đầu độ phổ biến theo thời điểm; thiên về truyện đang được đọc.
-#   discover  không có đầu độ phổ biến, nên chấm được cả truyện chưa ai đọc.
-#   gated     mỗi người một mức thích-truyện-phổ-biến riêng.
-#   auto      định tuyến (mặc định): `feed` cho người chưa có lịch sử đọc,
-#             `gated` cho người đã có. Dùng lại đúng hai blob trên.
-#   hybrid    hệ hai tầng cũ, giữ để so sánh.
-# Không ghi số đo ở đây: số cũ đo trước khi sửa công thức chấm lúc phục vụ (M2).
-# Số hiện hành và nguồn của chúng nằm ở docs/report/muc-danh-gia.md.
+#   feed      hai tháp có đầu độ phổ biến theo thời điểm.
+#   discover  hai tháp không có đầu đó, nên chấm được cả truyện chưa ai đọc.
+#   gated     hai tháp, mỗi người một mức thích-truyện-phổ-biến riêng.
+#   hybrid    hai tầng: ứng viên từ ALS (người mới: độ phổ biến) rồi xếp lại
+#             theo bốn mặt nội dung.
+#   auto      mặc định, đi theo AUTO_ENGINE bên dưới.
+# Không ghi số đo ở đây: số và nguồn của chúng nằm ở docs/report/muc-danh-gia.md.
 ENGINES = ("auto", "feed", "discover", "gated", "hybrid")
 TOWER_ENGINES = ("feed", "discover", "gated")
+
+# MỘT CHỖ DUY NHẤT quyết định `auto` đi đâu.
+#   "hybrid"  (hiện tại) hệ hai tầng. Trọng số feed/gated đã lưu được học theo
+#             công thức cũ; sau khi sửa cách chấm lúc phục vụ (M2) chúng kém đi,
+#             nên chưa dùng làm mặc định.
+#   "routed"  `feed` cho người chưa có lịch sử, `gated` cho người đã có. Đổi sang
+#             giá trị này khi đã có trọng số huấn luyện lại và O2 chấm đạt.
+# Đổi mà không sửa code: biến môi trường TRUYEN_RECO_AUTO_ENGINE.
+AUTO_ENGINES = ("hybrid", "routed")
+AUTO_ENGINE = os.environ.get("TRUYEN_RECO_AUTO_ENGINE", "hybrid")
 
 
 def masked_top_k(scores, allowed, blocked, k):
@@ -50,7 +59,10 @@ def masked_top_k(scores, allowed, blocked, k):
 
 
 class RecommenderService:
-    def __init__(self, out_dir=DEFAULT_DIR):
+    def __init__(self, out_dir=DEFAULT_DIR, auto_engine=AUTO_ENGINE):
+        if auto_engine not in AUTO_ENGINES:
+            raise ValueError(f"auto_engine phải là một trong {AUTO_ENGINES}")
+        self.auto_engine = auto_engine
         out_dir = Path(out_dir)
         blob = np.load(out_dir / "facets.npz", allow_pickle=False)
         meta = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
@@ -93,8 +105,8 @@ class RecommenderService:
             path = out_dir / f"two_tower_{engine}.pt"
             if path.exists():
                 self.towers[engine] = ServedTwoTower.load(path)
-        # `auto` không phải mô hình thứ tư — nó dùng lại đúng hai blob đã nạp,
-        # nên không tốn thêm bộ nhớ và không thêm độ trễ nào ngoài một phép tra.
+        # Bản định tuyến dùng lại đúng hai blob đã nạp; chỉ được phục vụ khi
+        # auto_engine = "routed".
         if "feed" in self.towers and "gated" in self.towers:
             self.towers["auto"] = RoutedTwoTower(self.towers["feed"],
                                                  self.towers["gated"])
@@ -121,6 +133,14 @@ class RecommenderService:
         if not countries:
             return self.safe
         return self.safe & np.isin(self.country_at, list(countries))
+
+    def resolve_engine(self, engine):
+        """Đổi `auto` thành engine thật; engine chọn tường minh giữ nguyên."""
+        if engine != "auto" or self.auto_engine == "hybrid":
+            return "hybrid" if engine == "auto" else engine
+        if "auto" in self.towers:
+            return "auto"
+        return "feed" if "feed" in self.towers else "hybrid"
 
     def sample_users(self, n=5, min_history=20, max_history=200):
         """Vài người đọc có sẵn trong train (mã đã băm), cho chế độ demo."""
@@ -204,9 +224,7 @@ class RecommenderService:
         allowed = self.allowed(countries)
         blocked = set(history) | set(picked)
 
-        # `auto` cần cả hai blob; thiếu `gated` thì dùng `feed`.
-        if engine == "auto" and engine not in self.towers and "feed" in self.towers:
-            engine = "feed"
+        engine = self.resolve_engine(engine)
         if engine in self.towers:
             items, detail = self._tower_items(engine, user_id, history,
                                               allowed, blocked, top_k)

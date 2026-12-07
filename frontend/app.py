@@ -49,14 +49,14 @@ with st.sidebar:
         "Kiểu gợi ý",
         options=["auto", "feed", "discover", "gated", "hybrid"],
         format_func=lambda v: {
-            "auto": "Tự chọn theo lịch sử của bạn (mặc định)",
-            "feed": "Thiên về truyện đang được đọc",
-            "discover": "Khám phá (không ưu tiên truyện phổ biến)",
-            "gated": "Theo mức thích truyện phổ biến của bạn",
-            "hybrid": "Hai tầng cũ (để so sánh)"}[v])
-    if engine == "auto":
-        st.caption("Người chưa có lịch sử đọc dùng 'feed', người đã có dùng "
-                   "'gated'.")
+            "auto": "Mặc định",
+            "feed": "Hai tháp: thiên về truyện đang được đọc",
+            "discover": "Hai tháp: khám phá (không ưu tiên truyện phổ biến)",
+            "gated": "Hai tháp: theo mức thích truyện phổ biến của bạn",
+            "hybrid": "Hai tầng: ALS + nội dung"}[v])
+    if engine == "auto" and service.auto_engine == "hybrid":
+        st.caption("Mặc định hiện dùng hệ hai tầng (ALS + nội dung), trong lúc "
+                   "chờ huấn luyện lại mô hình hai tháp.")
     if st.button("Chọn lại từ đầu"):
         st.session_state.picked = []
         st.rerun()

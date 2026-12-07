@@ -137,17 +137,17 @@ Tách mặt vì ba lý do: phần **giải thích** cần biết hai truyện gi
 
 Ablation cộng dồn đã chạy trước đây cho thấy thêm mặt nào cũng không làm giảm điểm ở lát truyện mới, nhưng phụ thuộc thứ tự cộng và chưa có phép bỏ từng mặt hay đối chứng vector ngẫu nhiên, nên không dùng để xếp hạng đóng góp của các mặt. Chi tiết: [research-notes.md](docs/research-notes.md) mục 10.
 
-Chấm điểm bằng **hai tháp**, chấm toàn bộ 34.608 truyện cho mỗi người thay vì xếp lại top-400 ứng viên: `v_i = e_id[i] + P·c_i` cho truyện, lịch sử gộp tuyến tính cho người đọc, cộng một đầu tuyến tính riêng cho thời điểm phát hành. Bản hai tầng cũ (ALS lấy ứng viên rồi xếp lại) vẫn giữ làm mốc so sánh.
+Chấm điểm bằng **hai tháp**, chấm toàn bộ 34.608 truyện cho mỗi người thay vì xếp lại top-400 ứng viên: `v_i = e_id[i] + P·c_i` cho truyện, lịch sử gộp tuyến tính cho người đọc, cộng một đầu tuyến tính riêng cho thời điểm phát hành. Bản hai tầng (ALS lấy ứng viên rồi xếp lại) giữ làm mốc so sánh và đang phục vụ mặc định.
 
-API nhận tham số `engine`:
+API nhận tham số `engine`. Mặc định `auto` **hiện đi hệ hai tầng** (`hybrid`): trọng số hai tháp đã lưu được học theo công thức cũ và kém đi sau khi sửa cách chấm lúc phục vụ (M2), nên chờ huấn luyện lại. Khi đã có trọng số mới và chấm đạt, đặt `TRUYEN_RECO_AUTO_ENGINE=routed` (hoặc đổi `AUTO_ENGINE` trong `api/service.py`).
 
 | `engine` | Là gì |
 |---|---|
-| **`auto`** (mặc định) | `feed` cho người chưa có lịch sử đọc, `gated` cho người đã có |
+| **`auto`** (mặc định) | theo cấu hình: `hybrid` (hiện tại), hoặc `routed` = `feed` cho người chưa có lịch sử và `gated` cho người đã có |
 | `feed` | hai tháp có đầu độ phổ biến theo thời điểm |
 | `discover` | hai tháp không có đầu đó, chấm được cả truyện chưa ai đọc |
 | `gated` | mỗi người một mức thích-truyện-phổ-biến riêng |
-| `hybrid` | hệ hai tầng cũ |
+| `hybrid` | hệ hai tầng: ứng viên ALS rồi xếp lại theo bốn mặt |
 
 Số đo hiện hành, khoảng tin cậy và nguồn của chúng: [docs/report/muc-danh-gia.md](docs/report/muc-danh-gia.md). Các con số trong `docs/research-notes.md` được đo trước khi sửa công thức chấm lúc phục vụ (M2), chỉ nên đọc như nhật ký nghiên cứu.
 

@@ -26,12 +26,11 @@ class RecommendRequest(BaseModel):
     top_k: int = Field(default=10, ge=1, le=50)
     engine: Literal["auto", "feed", "discover", "gated", "hybrid"] = Field(
         default="auto",
-        description="auto (mặc định): feed cho người chưa có lịch sử đọc, "
-                    "gated cho người đã có. feed: thiên về truyện đang được "
-                    "đọc. discover: không dùng đầu độ phổ biến, chấm được cả "
-                    "truyện mới. gated: mức thích truyện phổ biến riêng cho "
-                    "mỗi người. hybrid: hệ hai tầng cũ, để so sánh. Số đo xem "
-                    "docs/report/muc-danh-gia.md.")
+        description="auto (mặc định): hiện đi hệ hai tầng (hybrid) trong "
+                    "lúc chờ huấn luyện lại hai tháp. hybrid: ứng viên ALS rồi "
+                    "xếp lại theo bốn mặt nội dung. feed, discover, gated: ba "
+                    "mô hình hai tháp, chọn tường minh; discover chấm được cả "
+                    "truyện mới. Số đo xem docs/report/muc-danh-gia.md.")
 
 
 class RecommendResponse(BaseModel):

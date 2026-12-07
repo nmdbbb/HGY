@@ -112,3 +112,23 @@ def test_explanations_only_claim_similarity(service):
     assert all(card["reason"].startswith(("Giống những gì bạn đã chọn",
                                           "Chưa tìm được điểm giống"))
                for card in result["items"])
+
+
+def test_auto_serves_hybrid_by_default(service):
+    # Dù đã nạp đủ hai tháp, `auto` vẫn phải đi hệ hai tầng
+    service.towers = {name: FakeTower() for name in ("auto", "feed", "gated")}
+    result = service.recommend(picked_ids=[101, 102], top_k=8,
+                               countries=["CN"])
+    assert result["engine"] == "hybrid"
+    assert result["facet_weights"]
+    assert len(result["items"]) == 8
+    _check(service, result, ["CN"])
+    assert service.recommend(picked_ids=[101], engine="feed")["engine"] == "feed"
+
+
+def test_auto_can_be_switched_back_to_two_towers(service):
+    service.towers = {name: FakeTower() for name in ("auto", "feed", "gated")}
+    service.auto_engine = "routed"
+    assert service.recommend(picked_ids=[101])["engine"] == "auto"
+    del service.towers["auto"]
+    assert service.recommend(picked_ids=[101])["engine"] == "feed"
