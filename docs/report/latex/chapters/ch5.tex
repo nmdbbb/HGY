@@ -12,7 +12,7 @@
     \put(30,26){\vector(1,0){6}}
     \put(36,20){\framebox(30,12){\shortstack{Tiền xử lý,\\bốn mặt}}}
     \put(66,26){\vector(1,0){6}}
-    \put(72,20){\framebox(30,12){\shortstack{ALS,\\hai tháp}}}
+    \put(72,20){\framebox(30,12){\shortstack{Bảy nguồn,\\LambdaRank}}}
     \put(102,26){\vector(1,0){6}}
     \put(108,20){\framebox(30,12){\shortstack{Trọng số,\\đặc trưng}}}
     \put(123,20){\vector(0,-1){8}}
@@ -24,7 +24,7 @@
   \end{picture}
   \caption{Kiến trúc hệ thống: huấn luyện theo lô và phục vụ}
 \end{figure}
-\noindent API gồm \id{GET /onboarding} (lưới bìa) và \id{POST /recommend} (danh sách kèm lý do và engine thực dùng). Thiếu tệp trọng số hai tháp thì hệ rơi về hệ hai tầng.
+\noindent API gồm \id{GET /onboarding} (lưới bìa) và \id{POST /recommend} (danh sách kèm lý do và engine thực dùng). Chế độ mặc định là hệ xếp hạng nhiều nguồn (Mục~\ref{sec:rerank}); thiếu tệp mô hình thì hệ rơi về hệ hai tầng ALS và nội dung. Mô hình cây được xuất thành mảng và chấm bằng numpy, nên máy phục vụ không cần \id{lightgbm} (thư viện này xung đột đa luồng với \id{torch} trên macOS).
 
 \section{Kịch bản sử dụng}
 \noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. Nút chọn nhịp ``ngắn/dài'' không có tác dụng lên kết quả đã được bỏ. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn.
@@ -45,7 +45,7 @@
 \end{figure}
 
 \section{Giải thích gợi ý}
-\noindent Lời giải thích chỉ ra mặt mà truyện được gợi ý giống nhất với những gì người đọc đã chọn. Đây là \textbf{giải thích hậu kiểm}, không phải phép tính mà mô hình hai tháp dùng để xếp hạng, và chưa được khảo sát với người dùng.
+\noindent Ở chế độ mặc định, mỗi gợi ý nêu một truyện cụ thể trong lịch sử: ``Nhiều người đọc \textit{One Piece} (bạn đã chọn) cũng đọc bộ này''. Truyện được nêu là truyện có độ đồng đọc cao nhất với truyện được gợi, tức đúng một trong các tín hiệu mô hình dùng, kèm độ giống nội dung theo từng mặt. Đây vẫn là \textbf{giải thích một phần}: mô hình xếp hạng còn dùng nhiều tín hiệu khác, và lời giải thích chưa được khảo sát với người dùng.
 
 \section{Đạo đức và tuân thủ}
 \begin{itemize}[leftmargin=1.8em]
@@ -57,4 +57,4 @@
 \end{itemize}
 
 \section{Kiểm thử và độ trễ}
-\noindent Trong lần đo trên $800$ người trước đợt sửa lỗi, thời gian gợi ý p95 là $8{,}7$ ms (auto) và $8{,}1$ ms (feed) khi chấm cả danh mục, thấp hơn nhiều so với ngưỡng $300$ ms; tỷ lệ gợi ý có lý do là $100\%$ và độ tập trung người sáng tác khoảng $0{,}009$. Kho mã có kiểm thử tự động cho dữ liệu, mô hình, phục vụ và API. \pending{Đo lại độ trễ; số test và tình trạng CI sau khi gộp các nhánh}
+\noindent Đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) trong lúc máy đang chạy huấn luyện: nạp dịch vụ khoảng $4$ giây; gợi ý cho người đọc mẫu có trung vị $35$~ms và lớn nhất $63$~ms ($20$ yêu cầu), thấp hơn ngưỡng $300$~ms. Đây là phép đo nhỏ, không phải kiểm thử tải. Kho mã có $132$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI.
