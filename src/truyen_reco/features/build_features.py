@@ -87,11 +87,46 @@ PACE_COLUMNS = [
 ]
 
 
-def build_pace(media, train):
+def dropped_before_cutoff(interactions, train, media, cutoff):
+    """Lượt bỏ dở được phép dùng làm đặc trưng tại thời điểm cắt (sửa lỗi L1).
+
+    Tập train chỉ giữ tín hiệu dương/yếu nên không còn dòng DROPPED nào, khiến
+    `drop_rate` và `mean_drop_position` thành hằng số. Hàm này lấy lại chúng từ
+    bảng tương tác gốc. Các dòng trả về CHỈ để tính đặc trưng, không phải mẫu
+    dương.
+
+    Lọc theo `updated_at`, không theo `created_at`/`event_time`: truyện thêm
+    trước mốc cắt nhưng bỏ sau mốc cắt là thông tin tương lai. `updated_at == 0`
+    (không rõ thời điểm) cũng bị loại.
+    """
+    cutoff_seconds = pd.Timestamp(cutoff).timestamp()
+    keep = (
+        (interactions["status"] == "DROPPED")
+        & (interactions["updated_at"] > 0)
+        & (interactions["updated_at"] <= cutoff_seconds)
+        & interactions["user"].isin(train["user"].unique())
+        & interactions["media_id"].isin(media["media_id"])
+    )
+    dropped = interactions[keep]
+    # Một cặp (người, truyện) chỉ được đếm một lần
+    dropped = dropped.drop_duplicates(["user", "media_id"], keep="last")
+    seen = pd.MultiIndex.from_frame(train[["user", "media_id"]])
+    pairs = pd.MultiIndex.from_frame(dropped[["user", "media_id"]])
+    return dropped[~pairs.isin(seen)]
+
+
+def build_pace(media, train, dropped=None):
     """Nhịp truyện: cấu trúc xuất bản cộng dấu vết hành vi người đọc.
 
     Trong đó mean_drop_position là thứ Goodreads không có: biết người đọc bỏ
     ở chương bao nhiêu trên tổng số chương.
+
+    `dropped` là các lượt bỏ dở trước mốc cắt (xem `dropped_before_cutoff`),
+    chỉ góp vào thống kê hành vi, không góp vào số lượt đọc `log_popularity`.
+
+    Còn lại một hạn chế: `chapters`, `volumes`, `end_year`, `pub_status`
+    (`is_finished`) và trạng thái của từng dòng train là giá trị tại lúc crawl,
+    không phải tại mốc cắt.
     """
     frame = pd.DataFrame({"media_id": media["media_id"].values})
     chapters = pd.to_numeric(media["chapters"], errors="coerce").values
@@ -107,10 +142,18 @@ def build_pace(media, train):
     frame["chapters_per_year"] = np.nan_to_num(
         chapters / np.clip(duration, 1, None), nan=0.0, posinf=0.0).clip(0, 500)
     frame["age_years"] = np.nan_to_num(CURRENT_YEAR - start, nan=0.0).clip(0, 80)
-    frame["log_popularity"] = np.log1p(media["popularity"].fillna(0).values)
+    # Số lượt đọc đếm trong train (sửa lỗi L2): trường `popularity` của AniList
+    # lấy lúc crawl, tức là đã chứa lượt đọc sau mốc cắt.
+    reads = train["media_id"].value_counts()
+    frame["log_popularity"] = np.log1p(
+        media["media_id"].map(reads).fillna(0).values)
 
-    # Dấu vết hành vi, chỉ lấy từ train
-    stats = train.copy()
+    # Dấu vết hành vi, chỉ lấy từ trước mốc cắt
+    columns = ["media_id", "status", "progress", "score"]
+    stats = train[columns]
+    if dropped is not None and len(dropped):
+        stats = pd.concat([stats, dropped[columns]], ignore_index=True)
+    stats = stats.copy()
     chapter_lookup = dict(zip(media["media_id"], chapters))
     stats["total_chapters"] = stats["media_id"].map(chapter_lookup)
 
@@ -149,7 +192,7 @@ def build_pace(media, train):
     return _normalize(np.nan_to_num(values)), frame[["media_id"] + PACE_COLUMNS]
 
 
-def build_all(media, train, art_vectors=None, dims=None):
+def build_all(media, train, art_vectors=None, dims=None, dropped=None):
     dims = dims or {}
     media = media.reset_index(drop=True)
     index = {media_id: i for i, media_id in enumerate(media["media_id"])}
@@ -158,7 +201,7 @@ def build_all(media, train, art_vectors=None, dims=None):
         "theme": build_theme(media, dims.get("theme", 128))[0],
         "creator": build_creator(media, dims.get("creator", 32)),
     }
-    pace_vectors, pace_table = build_pace(media, train)
+    pace_vectors, pace_table = build_pace(media, train, dropped=dropped)
     facets["pace"] = pace_vectors
 
     if art_vectors is not None:
