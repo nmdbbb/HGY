@@ -135,6 +135,135 @@ def new_item_table(name, file, caption):
           rows)
 
 
+def pct(x, digits=1):
+    return f"{100 * x:.{digits}f}".replace(".", "{,}") + r"\%"
+
+
+def business_table():
+    """Cùng kết quả, nói theo người đọc: bao nhiêu người thấy ít nhất một bộ họ
+    thật sự đọc trong 10 gợi ý, và danh sách trải trên bao nhiêu danh mục."""
+    rows = []
+    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        methods = load(f"{ds}_rerank")["methods"]
+        if rows:
+            rows.append(None)
+        for key, label in (("pop", "Phổ biến"), ("als", "ALS"),
+                           ("recent", "Láng giềng 10 bộ gần nhất"),
+                           ("ease", "EASE"), ("rerank", "Nhiều nguồn")):
+            m = methods[key]
+            rows.append([title if key == "pop" else "", label,
+                         pct(m["all"]["hit_rate"]),
+                         pct(m["new_user"]["hit_rate"]),
+                         pct(m["all"]["coverage"])])
+    table("nghiep_vu", "HR@10 (tỉ lệ người có ít nhất một gợi ý trúng) và độ "
+          "phủ danh mục", "tab:business",
+          "L{2.2cm} Y C{2.2cm} C{2.2cm} C{2.2cm}",
+          ["Dữ liệu", "Phương pháp", "HR@10 all", r"HR@10 new\_user",
+           "Độ phủ"], rows)
+
+
+def content_table():
+    rows = []
+    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        found = {r["slice"]: r for r in load(f"{ds}_rerank")["content"]
+                 if r["b"] == "rerank_no_content"}
+        cells = [title]
+        for s in SLICES:
+            r = found[s]
+            mark = r"$^{\circ}$" if r["verdict"] == "chưa khác biệt" else ""
+            cells.append(f"${signed(r['diff'])}${mark}")
+        rows.append(cells)
+    table("noi_dung", "Hiệu NDCG@10 giữa bộ xếp hạng có và không có đặc trưng "
+          r"nội dung. Dấu $^{\circ}$: chưa khác biệt", "tab:content",
+          "Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}", ["Dữ liệu", *HEAD], rows)
+
+
+def criteria_table():
+    """T1, T2, T3, T6, T7 cho ba hệ. Cùng luật: không kém quá 3% (T1, T3),
+    hơn ALS và Item-KNN (T2), +20% ở người mới (T6, T7)."""
+    old_a = load("anilist_so_sanh")["criteria"]
+    old_g = load("goodreads_so_sanh")["criteria"]
+    new = load("anilist_retrain")
+    ours_a, ours_g = load("anilist_rerank"), load("goodreads_rerank")
+
+    def word(flag):
+        return "đạt" if flag else r"\textbf{không đạt}"
+
+    def ours_row(data, nen):
+        found = {(r["b"], r["slice"]): r for r in data["comparisons"]}
+        rank = data["methods"]["rerank"]
+        best_ok = all(
+            found[max(("popularity", "als", "itemknn", "sessionknn10"),
+                      key=lambda b: nen[b][s]["ndcg"])
+                  .replace("popularity", "pop"), s]["verdict"] == "hơn"
+            for s in ("all", "warm"))
+        beats = all(found[b, s]["verdict"] == "hơn"
+                    for b in ("als", "itemknn") for s in ("all", "warm"))
+        gains = []
+        for b in ("pop", "itemknn"):
+            base = (data["methods"][b]["new_user"]["ndcg"]
+                    if b in data["methods"] and "new_user" in data["methods"][b]
+                    else nen[b]["new_user"]["ndcg"])
+            gains.append(rank["new_user"]["ndcg"] / base - 1 >= 0.2
+                         and found[b, "new_user"]["ci_low"] > 0)
+        return best_ok, beats, gains[0], gains[1]
+
+    nen_a = load("anilist_nen")["methods"]
+    nen_g = load("goodreads_nen")["methods"]
+    a, g = ours_row(ours_a, nen_a), ours_row(ours_g, nen_g)
+    retrain = new["criteria"]
+    t2_new = all(r["verdict"] == "hơn" for r in new["vs_baselines"]
+                 if r["a"] == "auto" and r["b"] in ("als", "itemknn")
+                 and r["slice"] in ("all", "warm"))
+    old1 = old_a["khong_kem_all"]["pass"] and old_a["khong_kem_warm"]["pass"]
+    old2 = all(old_a[k]["pass"] for k in old_a if k.startswith("hon_"))
+    old3 = old_g["khong_kem_all"]["pass"] and old_g["khong_kem_warm"]["pass"]
+    rows = [
+        ["T1", word(old1),
+         word(retrain["T1_all"]["pass"] and retrain["T1_warm"]["pass"]),
+         word(a[0])],
+        ["T2", word(old2), word(t2_new), word(a[1])],
+        ["T3", word(old3), "chưa huấn luyện lại", word(g[0])],
+        ["T6", word(old_a["nguoi_moi_vs_popularity"]["pass"]),
+         word(retrain["T6"]["pass"]), word(a[2])],
+        ["T7", word(old_a["nguoi_moi_vs_itemknn"]["pass"]),
+         word(retrain["T7"]["pass"]), word(a[3])],
+    ]
+    table("tieu_chi", "Phán quyết theo tiêu chí đã chốt. Cột cuối áp cùng "
+          "ngưỡng cho phương pháp đề xuất sau, nên chỉ có giá trị thăm dò",
+          "tab:verdicts", "C{1.2cm} Y Y Y",
+          ["Mã", "Hai tháp, trọng số cũ", "Hai tháp, huấn luyện lại",
+           "Nhiều nguồn"], rows)
+
+
+def figure():
+    """Biểu đồ thanh vẽ bằng \\rule, không cần gói ngoài."""
+    lines = [r"\begin{figure}[H]", r"  \centering\small",
+             r"  \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}"]
+    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        methods = load(f"{ds}_rerank")["methods"]
+        two = load(f"{ds}_retrain") or load(f"{ds}_sau")
+        values = [(label, methods[key]["all"]["ndcg"], "black!35") for key, label
+                  in (("pop", "Phổ biến"), ("als", "ALS"),
+                      ("recent", "Láng giềng gần nhất"),
+                      ("rp3", "RP3beta"), ("ease", "EASE"))]
+        values.insert(1, ("Hai tháp" + ("" if ds == "anilist"
+                                        else " (trọng số cũ)"),
+                          two["methods"]["auto"]["all"]["ndcg"], "black!35"))
+        values.sort(key=lambda v: v[1])
+        values.append(("Nhiều nguồn", methods["rerank"]["all"]["ndcg"],
+                       "blue!70!black"))
+        lines.append(rf"    \multicolumn{{2}}{{@{{}}l}}{{\textbf{{{title}}}}}\\")
+        for label, value, color in values:
+            lines.append(rf"    {label} & \textcolor{{{color}}}{{\rule{{"
+                         rf"{value / 0.16 * 8:.2f}cm}}{{7pt}}}}~{num(value, 3)}\\")
+        lines.append(r"    \addlinespace")
+    lines += [r"  \end{tabular}",
+              r"  \caption{NDCG@10 trên lát all của hai bộ dữ liệu}",
+              r"  \label{fig:ndcg-all}", r"\end{figure}", ""]
+    (OUT / "hinh_ndcg.tex").write_text("\n".join(lines), encoding="utf-8")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     main_table("anilist", "AniList")
@@ -146,6 +275,10 @@ def main():
                    "$572$ truyện, $3.331$ người")
     new_item_table("moi_goodreads", "goodreads_newitem_hoc",
                    "Truyện mới trên Goodreads, $2.872$ truyện, $8.791$ người")
+    business_table()
+    content_table()
+    criteria_table()
+    figure()
     print("đã sinh:", sorted(p.name for p in OUT.glob("*.tex")))
 
 
