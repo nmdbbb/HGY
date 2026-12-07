@@ -31,6 +31,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 3. **Test AniList được chấm hai lần cho hệ mới**: lần đầu mô hình dừng sau một cây do lỗi thứ tự mẫu (0,126), sửa rồi chấm lại (0,150). Cả hai tệp được giữ.
 4. **Người mới trên Goodreads không thắng** (0,348 so với 0,352).
 5. Mọi số là offline, chưa nói được gì về giữ chân hay doanh thu.
+6. **Tôi đã ghi vào một thư mục thuộc danh sách chỉ đọc:** tạo mới `data/processed/rerank/` (chứa `model.pkl` và bản gốc `model.pkl.lgbm`) để demo chạy từ đường dẫn mặc định. Không tệp nào có sẵn bị sửa hay xoá. README cũng hướng dẫn huấn luyện vào đúng chỗ đó. Nếu không muốn vậy, chuyển thư mục đi và đặt biến `TRUYEN_RECO_RERANK` trỏ tới tệp mô hình.
 
 ## Đã làm trong đợt này
 
@@ -56,6 +57,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 | Báo cáo PDF (có ảnh demo, chỉ cục bộ) | `data/processed_v3/ban-giao/bao-cao.pdf` |
 | Slide PDF (chỉ cục bộ) | `data/processed_v3/ban-giao/slides.pdf` |
 | Mã nguồn báo cáo, slide | `docs/report/latex/`, `docs/report/slides/` |
+| Báo cáo PDF trong repo (không ảnh demo) | `docs/report/latex/main.pdf` (đã thay bản cũ ngày 07/12) |
 | Số liệu gốc | `docs/report/ket-qua/*.json` |
 
 Ảnh chụp demo (`docs/report/latex/assets/demo-*.png`) không đưa vào git vì chứa bìa có bản quyền mà repo đang public. Ai clone về sẽ thấy khung trống ở các hình đó.
