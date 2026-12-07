@@ -59,6 +59,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 | Mã nguồn báo cáo, slide | `docs/report/latex/`, `docs/report/slides/` |
 | Báo cáo PDF trong repo (không ảnh demo) | `docs/report/latex/main.pdf` (đã thay bản cũ ngày 07/12) |
 | Số liệu gốc | `docs/report/ket-qua/*.json` |
+| Câu hỏi phản biện và kịch bản demo | `docs/report/chuan-bi-bao-ve.md` |
 
 Ảnh chụp demo (`docs/report/latex/assets/demo-*.png`) không đưa vào git vì chứa bìa có bản quyền mà repo đang public. Ai clone về sẽ thấy khung trống ở các hình đó.
 
