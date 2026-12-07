@@ -35,6 +35,21 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+# Nhiệt độ softmax, dùng chung cho lúc học và lúc phục vụ.
+TEMPERATURE = 0.07
+
+
+def score_logits(cosine, bias=None, gate=1.0, temperature=TEMPERATURE):
+    """`(cos + g·bias) / T` — công thức điểm duy nhất của hai tháp.
+
+    Cộng số hạng độ phổ biến TRƯỚC rồi mới chia nhiệt độ. Bản phục vụ cũ chia
+    `cos` rồi mới cộng, làm `g·bias` yếu đi 1/T ≈ 14 lần so với lúc học.
+    """
+    if bias is not None:
+        cosine = cosine + gate * bias
+    return cosine / temperature
+
+
 def unit(vectors, eps=1e-8):
     """Chuẩn hoá L2 để tích trong là cosine.
 
@@ -387,10 +402,9 @@ class ServedTwoTower:
 
         pooled = pool_history(self.item_raw, index, weight)
         vector = self.model.user_vectors(pooled, user_ids, drop_id=False)
-        scores = self.item_unit @ vector.squeeze(0) / 0.07
-        if self.item_bias is not None:
-            scores = scores + self.gate(user_ids, n_history) * self.item_bias
-        return scores.numpy()
+        gate = 1.0 if self.item_bias is None else self.gate(user_ids, n_history)
+        return score_logits(self.item_unit @ vector.squeeze(0),
+                            self.item_bias, gate).numpy()
 
     def top_k(self, user=None, history_positions=(), k=10):
         scores = self.scores(user, history_positions)
