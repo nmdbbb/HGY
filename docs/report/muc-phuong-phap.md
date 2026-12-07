@@ -42,10 +42,10 @@ Mô hình không có đầu thời điểm thì bỏ số hạng *g_u · b_i*; m
 
 **Hàm mất mát:** softmax lấy mẫu, có trọng số tin cậy. Với mỗi dòng (u, i⁺) trong lô, tập mẫu âm *N* gồm các mục dương của cả lô (2.048) và 1.024 truyện rút đều; mẫu âm trùng *i⁺* bị chặn.
 
-    ℓ(u, i⁺) = − log  exp(s(u,i⁺)) / [ exp(s(u,i⁺)) + Σ_{j∈N} exp(s(u,j) − log q_j) ]
+    ℓ(u, i⁺) = − log  exp(s(u,i⁺) − log q_{i⁺}) / [ exp(s(u,i⁺) − log q_{i⁺}) + Σ_{j∈N} exp(s(u,j) − log q_j) ]
     L = Σ c · ℓ / Σ c
 
-*q_j* là xác suất truyện *j* xuất hiện làm ứng viên, trộn tần suất lượt đọc (phần trong lô) và phân phối đều. Đây là hiệu chỉnh logQ của Yi và cộng sự (2019), với **một điểm khác bài gốc**: chúng tôi chỉ trừ log q ở mẫu âm, còn bài gốc hiệu chỉnh cả mẫu dương. Chưa đo ảnh hưởng của khác biệt này.
+*q_j* là xác suất truyện *j* xuất hiện làm ứng viên, trộn tần suất lượt đọc (phần trong lô) và phân phối đều. Đây là hiệu chỉnh logQ của Yi và cộng sự (2019), áp cho mọi cột kể cả mẫu dương. Trọng số cũ chỉ được hiệu chỉnh ở mẫu âm (và còn sai thang, lỗi M1).
 
 Tối ưu: Adam, tốc độ học 5·10⁻³ giảm theo cosine, lô 2.048.
 
@@ -125,7 +125,6 @@ Tức khoảng một nửa điểm cũ dựa vào khối chứa thông tin rò r
 
 - **FacetRec:** tách điểm thành bốn phần theo bốn mặt cộng ID và độ phổ biến, để lời giải thích đi thẳng từ phép tính điểm. Chưa cài đặt, không có số nào.
 - Bảng 2×2 logQ × đầu thời điểm sau khi sửa M1.
-- Thử hiệu chỉnh logQ cả mẫu dương như bài gốc.
 - Tập validation theo thời gian để chọn biến thể mà không nhìn test.
 
 ## Tài liệu tham khảo

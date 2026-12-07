@@ -1,0 +1,247 @@
+"""Hệ hai tầng nhiều nguồn: sinh ứng viên rồi học cách xếp hạng.
+
+Tầng 1 lấy hợp top-N của nhiều nguồn rẻ và bổ khuyết nhau (ALS, láng giềng
+mục, láng giềng của các bộ đọc gần đây, EASE, RP3beta, đang nổi, phổ biến).
+Tầng 2 là LightGBM LambdaRank trên điểm của các nguồn cộng vài đặc trưng nội
+dung tĩnh. Mô hình xếp hạng được học trên **validation cắt từ cuối train**,
+không bao giờ nhìn test.
+
+Không dùng trường nào chụp lúc crawl (popularity, mean_score, trạng thái phát
+hành) để tránh rò rỉ L2.
+
+Tài liệu: Steck 2019 (EASE), Paudel và cộng sự 2017 (RP3beta), Burges 2010
+(LambdaRank).
+"""
+
+from collections import namedtuple
+
+import numpy as np
+from scipy import sparse
+
+from truyen_reco.models.collaborative import ALS
+from truyen_reco.models.knn import top_k_neighbours
+
+SOURCES = ("als", "knn", "recent", "ease", "rp3", "trend", "pop")
+FEATURES = (
+    [f"{s}_score" for s in SOURCES] + [f"{s}_rank" for s in SOURCES]
+    + ["theme_sim", "creator_sim", "art_sim", "country_share", "age",
+       "log_count", "trend_ratio", "history_len"]
+)
+
+History = namedtuple("History", "positions confidence")
+
+
+def unit_rows(matrix):
+    matrix = np.asarray(matrix, dtype=np.float32)
+    norm = np.linalg.norm(matrix, axis=1, keepdims=True)
+    return matrix / np.maximum(norm, 1e-9)
+
+
+def build_histories_with_confidence(frame, item_index):
+    """user -> History, sắp theo thời gian (bộ cũ trước)."""
+    frame = frame.sort_values("event_time")
+    positions = frame["media_id"].map(item_index)
+    frame = frame[positions.notna()]
+    positions = positions.dropna().astype(np.int64).to_numpy()
+    confidence = frame["confidence"].to_numpy(dtype=np.float64)
+    out = {}
+    for user, rows in frame.groupby("user", sort=False).indices.items():
+        out[user] = History(positions[rows], confidence[rows])
+    return out
+
+
+def ease_weights(matrix, items, reg):
+    """EASE (Steck 2019) trên các truyện trong `items`, nghiệm đóng."""
+    sub = matrix[:, items].astype(np.float32)
+    gram = (sub.T @ sub).toarray()
+    gram[np.diag_indices_from(gram)] += reg
+    inverse = np.linalg.inv(gram)
+    weights = -inverse / np.diag(inverse)
+    np.fill_diagonal(weights, 0.0)
+    return weights.astype(np.float32)
+
+
+def rp3_weights(matrix, alpha=0.8, beta=0.4, top=200, block=1024):
+    """RP3beta: bước ngẫu nhiên mục -> người -> mục, phạt mục phổ biến."""
+    matrix = matrix.astype(np.float32).tocsr()
+    user_degree = np.asarray(matrix.sum(axis=1)).ravel()
+    item_degree = np.asarray(matrix.sum(axis=0)).ravel()
+    to_item = sparse.diags(
+        1.0 / np.maximum(user_degree, 1) ** alpha) @ matrix
+    to_user = (sparse.diags(
+        1.0 / np.maximum(item_degree, 1) ** alpha) @ matrix.T).tocsr()
+    penalty = np.where(item_degree > 0,
+                       1.0 / np.maximum(item_degree, 1) ** beta, 0.0)
+    n_items = matrix.shape[1]
+    indptr, indices, values = [0], [], []
+    for start in range(0, n_items, block):
+        walk = (to_user[start:start + block] @ to_item).toarray() * penalty
+        for row, line in enumerate(walk):
+            line[start + row] = 0.0
+            picked = np.argpartition(-line, top)[:top]
+            picked = picked[line[picked] > 0]
+            total = line[picked].sum()
+            indices.append(picked.astype(np.int32))
+            values.append((line[picked] / max(total, 1e-12)).astype(np.float32))
+            indptr.append(indptr[-1] + len(picked))
+    return sparse.csr_matrix(
+        (np.concatenate(values), np.concatenate(indices), indptr),
+        shape=(n_items, n_items))
+
+
+class MultiSource:
+    """Các nguồn chấm điểm học trên một tập `fit` duy nhất."""
+
+    def __init__(self, ease_items=6000, ease_reg=500.0, rp3_alpha=0.8,
+                 rp3_beta=0.4, per_source=150):
+        self.ease_items_n = ease_items
+        self.ease_reg = ease_reg
+        self.rp3_alpha = rp3_alpha
+        self.rp3_beta = rp3_beta
+        self.per_source = per_source
+
+    def fit(self, frame, item_index, cutoff, content, log=print):
+        """content: dict có theme/creator/art (ma trận mục), country, age."""
+        n_items = len(item_index)
+        self.content = content
+        histories = build_histories_with_confidence(frame, item_index)
+        rows = np.concatenate([np.full(len(h.positions), i)
+                               for i, h in enumerate(histories.values())])
+        cols = np.concatenate([h.positions for h in histories.values()])
+        conf = np.concatenate([h.confidence for h in histories.values()])
+        shape = (len(histories), n_items)
+        weighted = sparse.csr_matrix((conf, (rows, cols)), shape=shape)
+        binary = sparse.csr_matrix(
+            (np.ones(len(rows), dtype=np.float32), (rows, cols)), shape=shape)
+        binary.data[:] = 1.0
+
+        counts = np.asarray(binary.sum(axis=0)).ravel()
+        recent = frame[(frame["event_time"] > cutoff - np.timedelta64(60, "D"))
+                       & (frame["event_time"] <= cutoff)]
+        recent_pos = recent["media_id"].map(item_index).dropna().astype(int)
+        trend = np.bincount(recent_pos, minlength=n_items).astype(np.float64)
+        self.counts, self.trend = counts, trend
+        self.pop_score = (np.log1p(counts) / np.log1p(counts.max())
+                          ).astype(np.float32)
+        self.trend_score = (np.log1p(trend) / np.log1p(max(trend.max(), 1))
+                            ).astype(np.float32)
+        log("  ALS...")
+        self.als = ALS(factors=64, iterations=15).fit(weighted)
+        self.als_items = self.als.item_factors
+        self.als_gram = (self.als_items.T @ self.als_items
+                         + self.als.regularization * np.eye(self.als.factors))
+        log("  láng giềng mục...")
+        self.knn = top_k_neighbours(binary, k=500, shrink=0.0)
+        log("  EASE...")
+        top = np.argsort(-counts, kind="stable")[:self.ease_items_n]
+        self.ease_ids = top
+        self.ease_row = np.full(n_items, -1)
+        self.ease_row[top] = np.arange(len(top))
+        self.ease = ease_weights(binary, top, self.ease_reg)
+        log("  RP3beta...")
+        self.rp3 = rp3_weights(binary, self.rp3_alpha, self.rp3_beta)
+        return self
+
+    # ------------------------------------------------------------ chấm điểm
+    def _als_scores(self, history):
+        factors = self.als_items[history.positions]
+        confidence = 1.0 + self.als.alpha * history.confidence
+        left = self.als_gram + factors.T @ ((confidence - 1)[:, None] * factors)
+        user = np.linalg.solve(left, factors.T @ confidence)
+        return (self.als_items @ user).astype(np.float32)
+
+    def _knn_scores(self, positions, weights=None):
+        block = self.knn[positions]
+        if weights is None:
+            return np.asarray(block.sum(axis=0), dtype=np.float32).ravel()
+        return np.asarray(block.T @ weights, dtype=np.float32).ravel()
+
+    def scores(self, history):
+        """dict nguồn -> vector điểm trên toàn danh mục."""
+        n_items = len(self.counts)
+        out = {"pop": self.pop_score, "trend": self.trend_score}
+        if len(history.positions) == 0:
+            zero = np.zeros(n_items, dtype=np.float32)
+            out.update({name: zero for name in
+                        ("als", "knn", "recent", "ease", "rp3")})
+            return out
+        positions = history.positions
+        out["als"] = self._als_scores(history)
+        out["knn"] = self._knn_scores(positions)
+        last = positions[-10:]
+        out["recent"] = self._knn_scores(
+            last, (0.7 ** np.arange(len(last) - 1, -1, -1)).astype(np.float32))
+        ease = np.zeros(n_items, dtype=np.float32)
+        rows = self.ease_row[positions]
+        rows = rows[rows >= 0]
+        if len(rows):
+            ease[self.ease_ids] = self.ease[rows].sum(axis=0)
+        out["ease"] = ease
+        out["rp3"] = np.asarray(
+            self.rp3[positions].sum(axis=0), dtype=np.float32).ravel()
+        return out
+
+    def candidates(self, history, blocked=(), allowed=None):
+        """Trả (vị trí ứng viên, ma trận đặc trưng theo FEATURES, điểm nguồn)."""
+        scores = self.scores(history)
+        n_items = len(self.counts)
+        mask = np.ones(n_items, dtype=bool) if allowed is None else allowed.copy()
+        mask[history.positions] = False
+        if len(blocked):
+            mask[np.asarray(list(blocked), dtype=int)] = False
+        picked, masked = [], {}
+        for name in SOURCES:
+            values = np.where(mask, scores[name], -np.inf)
+            masked[name] = values
+            size = min(self.per_source, int(mask.sum()))
+            top = np.argpartition(-values, size - 1)[:size]
+            picked.append(top[values[top] > 0])
+        ids = np.unique(np.concatenate(picked))
+        if not len(ids):
+            return ids, np.zeros((0, len(FEATURES)), np.float32), {}
+
+        table = np.zeros((len(ids), len(FEATURES)), dtype=np.float32)
+        for column, name in enumerate(SOURCES):
+            values = scores[name][ids]
+            peak = np.abs(values).max()
+            table[:, column] = values / peak if peak > 0 else 0.0
+            order = np.argsort(-values, kind="stable")
+            rank = np.empty(len(ids), dtype=np.float32)
+            rank[order] = np.arange(len(ids))
+            table[:, len(SOURCES) + column] = (
+                1.0 / (1.0 + rank / 10.0) if peak > 0 else 0.0)
+        base = 2 * len(SOURCES)
+        recent = history.positions[-50:]
+        for offset, name in enumerate(("theme", "creator", "art")):
+            if len(recent):
+                matrix = self.content[name]
+                profile = matrix[history.positions].mean(axis=0)
+                norm = np.linalg.norm(profile)
+                if norm > 0:
+                    table[:, base + offset] = matrix[ids] @ (profile / norm)
+        if len(history.positions):
+            country = self.content["country"]
+            share = np.bincount(country[history.positions], minlength=8)
+            table[:, base + 3] = share[country[ids]] / len(history.positions)
+        table[:, base + 4] = self.content["age"][ids]
+        table[:, base + 5] = self.pop_score[ids]
+        table[:, base + 6] = self.trend[ids] / (self.counts[ids] + 5.0)
+        table[:, base + 7] = np.log1p(len(history.positions))
+        return ids, table, {name: scores[name][ids] for name in SOURCES}
+
+
+def item_content(facets, media, item_index, reference_year):
+    """Đặc trưng nội dung tĩnh, xếp theo vị trí truyện."""
+    order = sorted(item_index, key=item_index.get)
+    media = media.set_index("media_id").loc[order]
+    column = "country" if "country" in media else "country_of_origin"
+    codes = {c: i + 1 for i, c in
+             enumerate(sorted(media[column].dropna().unique())[:7])}
+    year = media["start_year"].fillna(reference_year).to_numpy(float)
+    return {
+        "theme": unit_rows(facets["theme"]),
+        "creator": unit_rows(facets["creator"]),
+        "art": unit_rows(facets["art"]),
+        "country": media[column].map(codes).fillna(0).astype(int).to_numpy(),
+        "age": (np.clip(reference_year - year, 0, 60) / 10).astype(np.float32),
+    }

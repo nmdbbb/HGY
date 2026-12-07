@@ -48,9 +48,9 @@ trong đó $m_i$ là mặt nạ bỏ ngẫu nhiên; truyện không có trong tr
 Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập mẫu âm $N$ gồm mục dương trong lô ($2.048$) và $1.024$ truyện rút đều:
 \begin{equation}
   \mathcal{L} = \frac{\sum c\,\ell}{\sum c}, \qquad
-  \ell(u,i^{+}) = -\log \frac{e^{s(u,i^{+})}}{e^{s(u,i^{+})} + \sum_{j \in N} e^{\,s(u,j) - \log q_j}} .
+  \ell(u,i^{+}) = -\log \frac{e^{s(u,i^{+}) - \log q_{i^{+}}}}{e^{s(u,i^{+}) - \log q_{i^{+}}} + \sum_{j \in N} e^{\,s(u,j) - \log q_j}} .
 \end{equation}
-Đây là hiệu chỉnh logQ~\cite{yi2019}, khác bài gốc ở chỗ chỉ trừ $\log q_j$ ở mẫu âm; ảnh hưởng của khác biệt này chưa được đo (xem thêm~\cite{khrylchenko2025}). Tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo cosine.
+Đây là hiệu chỉnh logQ~\cite{yi2019}, áp cho cả mẫu dương lẫn mẫu âm (xem thêm~\cite{khrylchenko2025}); trọng số huấn luyện trước ngày 08/12 chỉ hiệu chỉnh mẫu âm. Tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo cosine.
 
 \section{Các chế độ phục vụ}
 \begin{table}[H]
