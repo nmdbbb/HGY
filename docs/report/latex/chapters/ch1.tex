@@ -108,13 +108,13 @@ Phạm vi của đồ án là gợi ý ở mức đầu truyện, tức giúp kh
 \section{Định hướng giải pháp}
 \label{sec:approach}
 
-Đồ án đi theo hướng gợi ý lai ghép, kết hợp hành vi đọc với đặc trưng nội dung trong mô hình hai tháp. Hướng này được chọn vì một tháp mã hóa người đọc, một tháp mã hóa truyện, nên truyện chưa có lượt đọc vẫn có biểu diễn từ nội dung của nó. Kỹ thuật bỏ ngẫu nhiên định danh theo ý tưởng DropoutNet~\cite{volkovs2017} giúp đường đi này được huấn luyện trực tiếp.
+Đồ án đi theo hướng gợi ý lai ghép, kết hợp hành vi đọc với đặc trưng nội dung. Thiết kế đầu tiên là mô hình hai tháp. Hướng này được chọn vì một tháp mã hóa người đọc, một tháp mã hóa truyện, nên truyện chưa có lượt đọc vẫn có biểu diễn từ nội dung của nó. Kỹ thuật bỏ ngẫu nhiên định danh theo ý tưởng DropoutNet~\cite{volkovs2017} giúp đường đi này được huấn luyện trực tiếp. Khi đo thấy mô hình này thua các phương pháp đơn giản mạnh, đồ án chuyển sang kiến trúc hai tầng: nhiều nguồn đơn giản đề cử ứng viên, rồi một mô hình học xếp hạng quyết định thứ tự.
 
-Giải pháp mô tả mỗi truyện bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm mặt giống nhất với những gì người đọc đã chọn.
+Giải pháp mô tả mỗi truyện bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một truyện trong lịch sử làm lý do và độ giống theo từng mặt.
 
 Đóng góp chính của đồ án nằm ở cách thực nghiệm. Đồ án đánh giá trên hai bộ dữ liệu được khớp quy mô, ghi tiêu chí đạt trước khi chấm số mới, dựng các đối thủ xếp được truyện mới thay vì so với một phương pháp luôn bằng không, và công khai các lỗi tự phát hiện cùng những kết luận phải rút.
 
-Kết quả hiện có cho thấy thứ hạng giữa phân rã ma trận và phương pháp láng giềng đảo chiều giữa hai bộ dữ liệu. Trên các nhóm người đọc đã so được trên cùng tập người, mô hình hai tháp chưa vượt được phương pháp lọc cộng tác đơn giản mạnh nhất. \pending{Kết quả của chế độ khám phá trên truyện mới sau khi huấn luyện lại}.
+Kết quả cho thấy hệ xếp hạng nhiều nguồn hơn mọi đối thủ ở người đã có lịch sử trên cả hai bộ dữ liệu, và ở người mới trên AniList. Mô hình hai tháp, dù được huấn luyện lại sau khi sửa lỗi, vẫn thấp hơn các phương pháp đóng dạng đơn giản. Nội dung có ích rõ ở truyện mới, còn ở truyện đã có người đọc thì ít.
 
 \section{Bố cục đồ án}
 \label{sec:outline}
@@ -123,7 +123,7 @@ Phần còn lại của báo cáo được tổ chức như sau.
 
 Chương~\ref{chap:data} trình bày hai nguồn dữ liệu, cách chuyển trạng thái đọc thành độ tin cậy, các nhóm người đọc dùng để đánh giá, bốn mặt đặc trưng nội dung và những hạn chế của dữ liệu.
 
-Chương~\ref{chap:method} mô tả các phương pháp đối chiếu, hệ hai tầng ban đầu, mô hình hai tháp cùng hàm mất mát và cách xử lý người đọc mới, truyện mới.
+Chương~\ref{chap:method} mô tả các phương pháp đối chiếu, hệ hai tầng ban đầu, mô hình hai tháp cùng hàm mất mát, hệ xếp hạng nhiều nguồn và cách xử lý người đọc mới, truyện mới.
 
 Chương~\ref{chap:eval} trình bày giao thức, tiêu chí chốt trước, kết quả theo từng nhóm người đọc, kết quả trên bộ dữ liệu thứ hai và quá trình tự soát lỗi.
 

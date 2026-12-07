@@ -81,9 +81,9 @@ Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập 
 
 \noindent\textbf{Tầng ứng viên} lấy hợp $150$ truyện đứng đầu của bảy nguồn: ALS (gấp vector người từ lịch sử, nên dùng được cho người mới), láng giềng theo mục, láng giềng của $10$ bộ đọc gần nhất, EASE~\cite{steck2019} trên $6.000$ truyện phổ biến nhất, RP3beta~\cite{paudel2017}, đang nổi $60$ ngày và phổ biến.
 
-\noindent\textbf{Tầng xếp hạng} là LambdaRank~\cite{burges2010} cài bằng LightGBM~\cite{ke2017}. Đặc trưng gồm điểm và thứ hạng của bảy nguồn, độ giống chủ đề, người sáng tác, nét vẽ bìa, tỉ lệ cùng nước, tuổi truyện, độ phổ biến, tỉ lệ đang nổi và độ dài lịch sử. Không dùng trường nào chụp lúc thu thập.
+\noindent\textbf{Tầng xếp hạng} là LambdaRank~\cite{burges2010} cài bằng LightGBM~\cite{ke2017}. Đặc trưng gồm điểm và thứ hạng của bảy nguồn, độ giống chủ đề, người sáng tác, nét vẽ bìa, tỉ lệ cùng nước, tuổi truyện, độ phổ biến, tỉ lệ đang nổi và độ dài lịch sử. Bộ xếp hạng không dùng trực tiếp trường độ phổ biến hay điểm số chụp lúc thu thập. Một đường gián tiếp vẫn tồn tại: trên AniList, ảnh bìa chỉ được tải cho truyện phổ biến lúc thu thập, nên việc một truyện có đặc trưng bìa hay không cũng mang thông tin đó (Chương~\ref{chap:eval}).
 
 \noindent\textbf{Chọn tham số không nhìn test.} Train được cắt theo thời gian, giữ $20\%$ cuối làm validation. Các nguồn học trên phần trước; $700$ người được tách hẳn ra để đóng vai người mới (ba mục mồi). Tham số EASE, RP3beta và mô hình xếp hạng đều chọn trên validation. Sau đó các nguồn được học lại trên toàn bộ train và chấm test.
 
 \subsection{Xếp truyện mới}
-\noindent Truyện mới không có người đọc nên chỉ nội dung dùng được. Nhóm mô phỏng tình huống này trên validation: truyện chỉ xuất hiện sau mốc cắt được coi là truyện mới, và một LambdaRank học trộn bốn tín hiệu của các đối thủ ở trên với độ giống tag gần đây, chủ đề, nét vẽ bìa, nước, định dạng và năm phát hành.
+\noindent Truyện mới không có người đọc nên chỉ nội dung dùng được. Nhóm mô phỏng tình huống này trên validation: truyện chỉ xuất hiện sau mốc cắt được coi là truyện mới, và một LambdaRank học trộn bốn tín hiệu của các đối thủ ở trên với độ giống tag gần đây, chủ đề, nét vẽ bìa, nước, định dạng và năm phát hành. Riêng trên AniList, bản được báo cáo bỏ mặt nét vẽ bìa vì lý do rò rỉ vừa nêu.
