@@ -108,9 +108,10 @@
 \noindent Mô hình hai tháp được huấn luyện lại trên AniList sau khi sửa hiệu chỉnh logQ (M1), công thức phục vụ (M2) và đặc trưng nhịp (L2); số trong Bảng~\ref{tab:anilist-main} là của một seed. Điểm lát all tăng từ $0{,}0892$ lên $0{,}1227$, hơn ALS, Item-KNN và Session-KNN, tức đạt T1 và T2 theo đúng danh sách đối thủ đã chốt.
 
 \noindent Kết quả này không nên đọc là mô hình sâu thắng phương pháp đơn giản, vì EASE ($0{,}1372$) và RP3beta ($0{,}1251$) đều cao hơn, còn hệ nhiều nguồn hơn nó ở mọi lát trừ sparse\_user. Ở người mới, mô hình không khác phổ biến và thấp hơn Item-KNN khoảng $12\%$ (không đạt T6, T7). Ngoài ra đầu vào của nó vẫn có mặt bìa nói trên, nên có thể đang được lợi từ rò rỉ; nhóm chưa tách được phần này.
-% DISCOVER-BAT-DAU
-\noindent \pending{Kết quả discover trung bình 3 seed và phán quyết T4, T5}
-% DISCOVER-KET-THUC
+\noindent Biến thể discover, được thiết kế riêng để xếp truyện mới, được huấn luyện lại với $3$ seed trên đặc trưng nhịp sạch. Vì đầu vào của nó cũng có mặt bìa, Bảng~\ref{tab:discover} báo cáo cả hai bản và phán quyết lấy theo bản đã bỏ bìa của truyện mới (giữ nguyên trọng số). Theo quy tắc đã chốt, NDCG của mỗi người được lấy trung bình qua các seed trước khi kiểm định.
+\input{chapters/gen/discover}
+
+\noindent discover hơn các đối thủ theo luật nhưng không khác tag TF-IDF và thấp hơn hồi quy nội dung sang ALS khoảng $15\%$, nên T4 và T5 đều \textbf{không đạt}. Kể cả bản còn bìa, tức được lợi từ rò rỉ, điểm vẫn dưới đối thủ đó. Theo quy tắc ghi trước, gợi ý truyện mới dùng phương pháp nội dung tốt hơn thay cho discover.
 
 \section{Đổi giao thức đánh giá}
 \noindent Giao thức B khác giao thức A ở nhãn dương, ngưỡng lọc lõi, cách chia (theo thời gian của từng người) và rổ ứng viên, nên không so thẳng số giữa hai giao thức. Riêng một lựa chọn là loại truyện cùng bộ khỏi ứng viên đã đổi con số rất nhiều trên Goodreads, như Bảng~\ref{tab:same-series} cho thấy.
@@ -141,7 +142,7 @@
 \noindent Do các lỗi trên, nhóm rút các kết luận cũ sau: (i) cổng độ phổ biến theo người cho mức tốt nhất ở mọi lát; (ii) hiệu chỉnh logQ là núm đánh đổi giữa truyện phổ biến và đuôi dài; (iii) hệ hai tầng hơn phổ biến $90\%$; (iv) hai tháp hơn ALS $48\%$ về gu; (v) bốn mặt gấp ba lần chỉ dùng chủ đề ở truyện mới; (vi) bộ xếp truyện mới đạt $0{,}1661$ trên AniList nhờ nét vẽ bìa.
 
 \section*{Kết chương}
-\noindent Bảng~\ref{tab:verdicts} gom phán quyết cho người đã có lịch sử và người mới.
+\noindent Bảng~\ref{tab:verdicts} gom phán quyết của cả bảy tiêu chí.
 \input{chapters/gen/tieu_chi}
 
 \noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó chưa đạt ngưỡng cao ở T7. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.

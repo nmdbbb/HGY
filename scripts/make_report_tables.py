@@ -171,6 +171,31 @@ def seed_table():
           "C{1.2cm} C{1.6cm} Y Y C{2.4cm} Y", ["Seed", "Số cây", *HEAD], rows)
 
 
+def discover_table():
+    """Tháp discover (trung bình các seed) ở rổ truyện mới, so đối thủ."""
+    data = load("anilist_discover")
+    compare = {r["b"]: r for r in data["comparisons"]}
+    labels = (("ngẫu nhiên", "Ngẫu nhiên"), ("mới ra trước", "Mới ra trước"),
+              ("cùng người sáng tác", "Cùng người sáng tác"),
+              ("tag TF-IDF", "Tag TF-IDF"),
+              ("hồi quy nội dung -> ALS", "Hồi quy nội dung sang ALS"),
+              ("discover", "discover, bỏ bìa truyện mới"),
+              ("discover, còn bìa", "discover, còn bìa (có rò rỉ)"))
+    rows = []
+    for key, label in labels:
+        if key == "discover":
+            rows.append(None)
+        m, r = data["methods"][key], compare.get(key)
+        interval = (f"$[{signed(r['ci_low'])};\\ {signed(r['ci_high'])}]$"
+                    if r else "---")
+        rows.append([label, num(m["ndcg"]), num(m["hit_rate"]), interval])
+    table("discover", f"Tháp discover ({data['seeds']} seed) trên rổ truyện mới "
+          "của AniList, $3.331$ người", "tab:discover",
+          "Y C{2.2cm} C{2.2cm} C{4.4cm}",
+          ["Phương pháp", "NDCG@10", "HR@10", r"KTC của (discover $-$ dòng)"],
+          rows)
+
+
 def discovery_table():
     data = load("anilist_kham_pha")
     rows = [[num(r["lambda"], 1), num(r["ndcg"]), pct(r["hit_rate"]),
@@ -243,6 +268,8 @@ def criteria_table():
          word(a[0])],
         ["T2", word(old2), word(t2_new), word(a[1])],
         ["T3", word(old3), "chưa huấn luyện lại", word(g[0])],
+        ["T4", "---", word(load("anilist_discover")["criteria"]["T4"]), "---"],
+        ["T5", "---", word(load("anilist_discover")["criteria"]["T5"]), "---"],
         ["T6", word(old_a["nguoi_moi_vs_popularity"]["pass"]),
          word(retrain["T6"]["pass"]), word(a[2])],
         ["T7", word(old_a["nguoi_moi_vs_itemknn"]["pass"]),
@@ -296,6 +323,7 @@ def main():
                    "Truyện mới trên Goodreads, $2.872$ truyện, $8.791$ người")
     business_table()
     discovery_table()
+    discover_table()
     seed_table()
     content_table()
     criteria_table()

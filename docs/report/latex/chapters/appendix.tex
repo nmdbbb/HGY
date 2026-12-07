@@ -75,6 +75,7 @@ python scripts/bootstrap_score.py --out-dir data/processed_v2 \
 python scripts/bootstrap_rerank.py --rerank data/rr \
     --baselines data/processed_v2/per_user/nen.npz \
     --out docs/report/ket-qua/anilist_rerank.json
+python scripts/eval_discover_clean.py --out-dir data/processed_v3
 python scripts/make_report_tables.py
 \end{codeblock}
 \noindent Bảng trong Chương~\ref{chap:eval} được sinh tự động từ các tệp trong \id{docs/report/ket-qua/}, mỗi tệp ghi kèm số người được chấm. Hạt giống ngẫu nhiên được cố định trong mã.
