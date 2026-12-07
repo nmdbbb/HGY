@@ -1,0 +1,76 @@
+% MẠCH (hồi 3 - thiết kế): mỗi bước phức tạp hơn phải có lý do từ bước trước.
+% Người viết: O1. Chuyển từ: git show feat/sua-loi-o1:docs/report/muc-phuong-phap.md
+% Chương này không công bố số kết quả của mô hình.
+\chapter{Phương pháp}
+\label{chap:method}
+
+\section{Bài toán và các phương pháp đối chiếu}
+\noindent Phản hồi ngầm: mỗi dòng train là cặp (người $u$, truyện $i$) kèm độ tin cậy $c$. Hệ xếp hạng toàn bộ danh mục cho mỗi người. Đối thủ gồm: phổ biến, đang nổi $60$ ngày, ALS ($64$ nhân tố), Item-KNN và Session-KNN.
+\begin{table}[H]
+  \centering\small
+  \caption{Các phương pháp đối chiếu ở giao thức A}
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y Y}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Cách chấm điểm} & \textbf{Điểm mù}\\
+    \midrule
+    Phổ biến & Số lượt trong train & Không cá nhân hoá\\
+    Đang nổi & Số lượt trong $60$ ngày trước mốc cắt & Không cá nhân hoá\\
+    ALS~\cite{hu2008} & Tích vô hướng hai vector $64$ chiều, có trọng số tin cậy & Người mới, truyện mới\\
+    Item-KNN \pending{trích dẫn} & Cosine giữa hai truyện theo người đọc chung, $k=500$ & Truyện mới\\
+    Session-KNN~\cite{ludewig2018} & Như Item-KNN, chỉ dùng $L$ mục gần nhất, giảm trọng số theo độ cũ & Truyện mới\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Mọi phương pháp xếp hạng toàn danh mục thay vì một mẫu ứng viên, để tránh sai lệch của chỉ số tính trên mẫu~\cite{krichene2020}. Văn liệu cho thấy các phương pháp láng giềng đơn giản thường là đối thủ mạnh của mô hình nơ-ron~\cite{ludewig2018,dacrema2019}, nên chúng được giữ làm mốc bắt buộc. Gần với hướng dùng ảnh của đồ án có BALSE~\cite{balse2017}.
+
+\section{Hệ hai tầng}
+\noindent ALS lấy $400$ ứng viên, sau đó xếp lại bằng điểm CF cộng độ giống từng mặt với hồ sơ người đọc, phạt trùng người sáng tác. Giới hạn của thiết kế này là truyện không lọt vào tập ứng viên thì không cách nào được gợi ý.
+
+\section{Mô hình hai tháp}
+\noindent Chiều nhúng $64$. Tháp truyện cộng vector định danh $\mathbf{e}_i$ với phép chiếu tuyến tính của nội dung $\mathbf{c}_i \in \mathbb{R}^{220}$:
+\begin{equation}
+  \mathbf{v}_i = m_i\,\mathbf{e}_i + P\,\mathbf{c}_i ,
+\end{equation}
+trong đó $m_i$ là mặt nạ bỏ ngẫu nhiên; truyện không có trong train có $m_i = 0$. Tháp người lấy trung bình $\mathbf{h}_u$ của tối đa $200$ mục gần nhất:
+\begin{equation}
+  \mathbf{q}_u = \operatorname{norm}\!\left(H\,\mathbf{h}_u + m_u\,\mathbf{e}_u\right).
+\end{equation}
+Đầu thời điểm $b_i = \mathbf{w}^{\top}\mathbf{t}_i$ dùng $5$ đặc trưng (lượt đọc trong train, lượt đọc $60$ ngày trước mốc cắt, đang ra, tuổi, đã hoàn). Cổng theo người: $g_u = a\log(1+n_u) + a_0 + \delta_u$, với $n_u$ là độ dài lịch sử.
+
+\noindent Bỏ ngẫu nhiên khi huấn luyện theo ý tưởng DropoutNet~\cite{volkovs2017}: định danh truyện $20\%$, định danh người $20\%$, phần riêng $\delta_u$ của cổng $30\%$.
+
+\section{Điểm và hàm mất mát}
+\noindent Lúc học và lúc phục vụ dùng cùng một công thức, $T = 0{,}07$:
+\begin{equation}
+  s(u,i) = \frac{\langle \mathbf{q}_u, \operatorname{norm}(\mathbf{v}_i)\rangle + g_u\, b_i}{T}.
+\end{equation}
+Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập mẫu âm $N$ gồm mục dương trong lô ($2.048$) và $1.024$ truyện rút đều:
+\begin{equation}
+  \mathcal{L} = \frac{\sum c\,\ell}{\sum c}, \qquad
+  \ell(u,i^{+}) = -\log \frac{e^{s(u,i^{+})}}{e^{s(u,i^{+})} + \sum_{j \in N} e^{\,s(u,j) - \log q_j}} .
+\end{equation}
+Đây là hiệu chỉnh logQ~\cite{yi2019}, khác bài gốc ở chỗ chỉ trừ $\log q_j$ ở mẫu âm; ảnh hưởng của khác biệt này chưa được đo (xem thêm~\cite{khrylchenko2025}). Tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo cosine.
+
+\section{Các chế độ phục vụ}
+\begin{table}[H]
+  \centering\small
+  \caption{Bốn chế độ phục vụ (engine)}
+  \begin{tabularx}{\textwidth}{L{2.2cm} C{2.3cm} C{1.4cm} C{1.4cm} Y}
+    \toprule
+    \textbf{Engine} & \textbf{Đầu thời điểm} & \textbf{logQ} & \textbf{Cổng} & \textbf{Dùng cho}\\
+    \midrule
+    feed & có & có & không & Gu và độ phổ biến\\
+    gated & có & có & có & Mỗi người một mức thích truyện phổ biến\\
+    auto & \multicolumn{3}{c}{định tuyến} & feed cho người chưa có lịch sử, gated cho người đã có\\
+    discover & không & không & không & Khám phá và truyện mới\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Luật định tuyến của auto được chọn sau khi đã xem điểm trên tập kiểm tra, nên là một lựa chọn thiết kế, chưa phải kết quả đã kiểm chứng.
+
+\section{Cold-start}
+\subsection{Người đọc mới}
+\noindent Người mới chọn vài ảnh bìa từ lưới $12$ bìa trải đều các cụm nét vẽ; hồ sơ được dựng từ các lựa chọn đó.
+\subsection{Truyện mới và các đối thủ cùng loại}
+\noindent Lọc cộng tác thuần cho truyện mới điểm bằng $0$ do cấu trúc, nên thắng nó không chứng minh gì. Năm đối thủ xếp được truyện mới: ngẫu nhiên; mới ra trước; cùng người sáng tác; cosine TF-IDF của tag; hồi quy nội dung sang vector ALS.

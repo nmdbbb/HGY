@@ -1,0 +1,175 @@
+\documentclass[12pt,a4paper]{report}
+% ============================================================================
+% BÁO CÁO ĐỒ ÁN IT4613 - Hệ gợi ý truyện tranh. Biên dịch: latexmk -pdf main.tex
+% Mỗi chương một tệp trong chapters/. O1: ch3. O2: ch4. O3: ch1, ch2, ch5.
+% MẠCH CHUNG: truyện tranh khó gợi ý -> thử bù bằng nội dung bốn mặt ->
+% đặt tiêu chí trước rồi đo -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
+% đứng được, cái gì không.
+% QUY TẮC SỐ: số chỉ được điền khi có tệp JSON nguồn, mã commit, số người
+% chấm (và KTC nếu là phép so). Chưa có thì dùng \pending{...}.
+% ============================================================================
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{alltt}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.4em}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\emergencystretch=2em
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\idus}{\textunderscore\allowbreak}
+\newcommand{\id}[1]{\textsf{\begingroup\let\_\idus#1\endgroup}}
+
+% Chỗ chờ số / nội dung: hiện đỏ. Tìm "\pending" trước khi nộp.
+\newcommand{\pending}[1]{\textcolor{red}{[\textit{#1}]}}
+% Gợi ý cho người viết: hiện xanh. Đặt \showhintsfalse để ẩn khi nộp.
+\newif\ifshowhints
+\showhintsfalse
+\newcommand{\hint}[1]{\ifshowhints\par\noindent{\small\color{blue!70!black}\textit{Cần viết:} #1}\par\fi}
+
+% Ảnh: chưa có tệp thì hiện khung giữ chỗ.
+\newcommand{\smartimage}[3][0.96\textwidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][4.0cm][c]{0.92\textwidth}{\centering\pending{#3}}}}}
+
+\newenvironment{codeblock}{%
+  \par\vspace{0.35em}\hrule height 0.6pt\vspace{0.25em}\scriptsize\begin{alltt}}{%
+  \end{alltt}\vspace{0.15em}\hrule height 0.6pt\vspace{0.45em}}
+
+\begin{document}
+\pagenumbering{roman}
+
+\begin{titlepage}
+\AddToHookNext{shipout/background}{\put(0pt,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{assets/cover-border.pdf}}}
+\begin{center}
+  {\fontsize{14}{16}\selectfont ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
+  \textbf{\fontsize{14}{16}\selectfont TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\
+  {\large -----------------------------------------}
+  \vfill
+  \includegraphics[width=3.2cm]{assets/logo_hust.png}
+  \vfill\vskip 0.5cm
+  \textbf{\fontsize{18}{22}\selectfont BÁO CÁO ĐỒ ÁN HỌC PHẦN IT4613\\ \pending{Tên học phần}}\\
+  \vskip 0.6cm
+  \parbox{0.9\textwidth}{\centering\fontsize{13}{18}\selectfont
+    \textbf{\textit{Đề tài: Hệ gợi ý truyện tranh lai ghép (Manga, Manhwa, Manhua): nội dung giúp được ở đâu khi đo công bằng}}}
+  \vfill\vskip 1.5cm
+  {\fontsize{13}{16}\selectfont Giảng viên hướng dẫn: \pending{Họ tên giảng viên}}\\
+  \vskip 0.8cm
+  \begin{minipage}{0.7\textwidth}
+    \fontsize{12}{16}\selectfont Nhóm sinh viên thực hiện:\\[0.4em]
+    \begin{tabularx}{\textwidth}{r X l}
+      \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV}\\
+      1 & \pending{Họ tên} & \pending{MSSV}\\
+      2 & \pending{Họ tên} & \pending{MSSV}\\
+      3 & \pending{Họ tên} & \pending{MSSV}\\
+    \end{tabularx}
+  \end{minipage}
+  \vfill\vfill
+  \textbf{\fontsize{13}{16}\selectfont Hà Nội, năm 2026}
+\end{center}
+\end{titlepage}
+
+\chapter*{Bảng phân công đóng góp của nhóm}
+\addcontentsline{toc}{chapter}{Bảng phân công đóng góp của nhóm}
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{L{3.6cm} C{2.2cm} Y C{2.2cm}}
+    \toprule
+    \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Đánh giá}\\
+    \midrule
+    \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method} & \\
+    \addlinespace
+    \pending{O2} & & Đánh giá: tiêu chí, kiểm định, bảng số, Chương~\ref{chap:eval} & \\
+    \addlinespace
+    \pending{O3} & & Dữ liệu, đặc trưng, sản phẩm: Chương~\ref{chap:intro}, \ref{chap:data}, \ref{chap:system} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+\noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng hệ gợi ý lai ghép cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), đối chứng bằng Goodreads Comics \& Graphic. Mỗi truyện được biểu diễn bằng bốn mặt nội dung (chủ đề, người sáng tác, nhịp truyện, nét vẽ bìa) và đưa vào mô hình hai tháp. Tiêu chí đạt được ghi lại trước khi chấm số mới. Quá trình tự soát phát hiện công thức chấm lúc phục vụ khác lúc huấn luyện, rò rỉ thông tin trong đặc trưng nhịp và phép so không cùng dữ liệu huấn luyện; nhiều kết luận cũ được rút. Sau khi sửa công thức chấm, điểm của mô hình hai tháp giảm, và trên các lát đã so được thì chưa vượt được phương pháp lọc cộng tác đơn giản mạnh nhất. Thứ hạng giữa ALS và họ láng giềng đảo chiều giữa hai bộ dữ liệu. \pending{Kết luận cho truyện mới sau khi huấn luyện lại discover; kết luận chính thức theo T1--T7 sau khi chấm baseline trên toàn bộ người}.
+
+\tableofcontents
+
+\chapter*{Danh mục từ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\begin{longtable}{L{2.3cm} L{5.6cm} L{6.4cm}}
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Giải nghĩa}\\
+  \midrule\endhead
+  \bottomrule\endfoot
+  ALS & Alternating Least Squares & Phân rã ma trận bằng bình phương tối thiểu luân phiên\\
+  API & Application Programming Interface & Giao diện lập trình ứng dụng\\
+  CF & Collaborative Filtering & Lọc cộng tác\\
+  HR & Hit Rate & Tỷ lệ người có ít nhất một gợi ý đúng\\
+  ILD & Intra-List Diversity & Độ đa dạng trong một danh sách\\
+  KNN & K-Nearest Neighbors & K láng giềng gần nhất\\
+  KTC & Confidence Interval & Khoảng tin cậy\\
+  NDCG & Normalized Discounted Cumulative Gain & Độ lợi tích lũy có chiết khấu, đã chuẩn hóa\\
+  SVD & Singular Value Decomposition & Phân tích giá trị suy biến\\
+  TF-IDF & Term Frequency -- Inverse Document Frequency & Trọng số tần suất và độ hiếm\\
+\end{longtable}
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{chapters/ch1}
+\input{chapters/ch2}
+\input{chapters/ch3}
+\input{chapters/ch4}
+\input{chapters/ch5}
+\input{chapters/ch6}
+
+\cleardoublepage
+\phantomsection
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+% Chỉ gồm nguồn đã được ghi trong tài liệu của repo. Kiểm lại thư mục trước khi nộp.
+% Các phương pháp chưa có nguồn trong repo được đánh dấu \pending{trích dẫn} tại chỗ.
+\begin{thebibliography}{99}
+\bibitem{nippon2025} Nippon.com, ``Manga sales grow for seventh consecutive year in Japan,'' 2025. [Online]. Available: \url{https://www.nippon.com/en/japan-data/h02328/}
+\bibitem{upi2025} UPI, bản tin về khảo sát ngành webtoon của Bộ Văn hóa, Thể thao và Du lịch Hàn Quốc và KOCCA, Dec. 29, 2025. [Online]. Available: \url{https://www.upi.com/Entertainment_News/2025/12/29/webtoons/1821767013512/}
+\bibitem{oda2022} ``Komikku shij\=o 2021,'' \textit{Shuppan Gepp\=o}, số 2/2022. Dẫn lại theo M. Oda, Apr. 1, 2022. [Online]. Available: \url{https://odamitsuo.hatenablog.com/entry/2022/04/01/000000}
+\bibitem{soorce2022} soorce, bài tổng hợp thị trường truyện tranh Nhật Bản 2021 từ \textit{Shuppan Gepp\=o}, Jul. 3, 2022. [Online]. Available: \url{https://soorce.hatenablog.com/entry/20220703/1656831641}
+\bibitem{koreaherald2025} K. Moon, ``Web comics industry faces contraction, adult content surges,'' \textit{The Korea Herald}, Mar. 12, 2025. [Online]. Available: \url{https://m.koreaherald.com/article/10439855}
+\bibitem{sun2023} A. Sun, ``Take a fresh look at recommender systems from an evaluation standpoint,'' in \textit{Proc. SIGIR}, 2023.
+\bibitem{timetosplit} D. Gusak, A. Volodkevich, A. Klenitskiy, A. Vasilev, and E. Frolov, ``Time to split: Exploring data splitting strategies for offline evaluation of sequential recommenders,'' in \textit{Proc. RecSys}, 2025.
+\bibitem{krichene2020} W. Krichene and S. Rendle, ``On sampled metrics for item recommendation,'' in \textit{Proc. KDD}, 2020, pp. 1748--1757.
+\bibitem{hu2008} Y. Hu, Y. Koren, and C. Volinsky, ``Collaborative filtering for implicit feedback datasets,'' in \textit{Proc. ICDM}, 2008, pp. 263--272.
+\bibitem{ludewig2018} M. Ludewig and D. Jannach, ``Evaluation of session-based recommendation algorithms,'' \textit{User Model. User-Adapt. Interact.}, vol. 28, pp. 331--390, 2018.
+\bibitem{dacrema2019} M. Ferrari Dacrema, P. Cremonesi, and D. Jannach, ``Are we really making much progress? A worrying analysis of recent neural recommendation approaches,'' in \textit{Proc. RecSys}, 2019.
+\bibitem{vbpr2016} R. He and J. McAuley, ``VBPR: Visual Bayesian personalized ranking from implicit feedback,'' in \textit{Proc. AAAI}, 2016, pp. 144--150.
+\bibitem{volkovs2017} M. Volkovs, G. Yu, and T. Poutanen, ``DropoutNet: Addressing cold start in recommender systems,'' in \textit{Proc. NeurIPS}, 2017.
+\bibitem{balse2017} J.-J. Vie \textit{et al.}, ``Using posters to recommend anime and mangas in a cold-start scenario,'' in \textit{Proc. MANPU (ICDAR Workshop)}, 2017.
+\bibitem{asiae2024} Asia Economy, ``Naver Webtoon: AI recommendations alleviate popularity concentration, also increase diversity,'' Dec. 10, 2024. [Online]. Available: \url{https://www.asiae.co.kr/en/article/2024121009240191746}
+\bibitem{wan2018} M. Wan and J. McAuley, ``Item recommendation on monotonic behavior chains,'' in \textit{Proc. RecSys}, 2018.
+\bibitem{wan2019} M. Wan, R. Misra, N. Nakashole, and J. McAuley, ``Fine-grained spoiler detection from large-scale review corpora,'' in \textit{Proc. ACL}, 2019.
+\bibitem{yi2019} X. Yi \textit{et al.}, ``Sampling-bias-corrected neural modeling for large corpus item recommendations,'' in \textit{Proc. RecSys}, 2019.
+\bibitem{khrylchenko2025} Khrylchenko \textit{et al.}, in \textit{Proc. RecSys}, 2025, arXiv:2507.09331. \pending{kiểm tên bài}
+\bibitem{steck2018} H. Steck, ``Calibrated recommendations,'' in \textit{Proc. RecSys}, 2018.
+\bibitem{hgn2019} Bài đề xuất mô hình HGN, \textit{Proc. KDD}, 2019. \pending{kiểm thư mục}
+\end{thebibliography}
+
+\appendix
+\input{chapters/appendix}
+\end{document}

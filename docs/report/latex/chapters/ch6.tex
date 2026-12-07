@@ -1,0 +1,43 @@
+% MẠCH (hồi 6b - kết): trả lời đúng ba câu hỏi đã đặt ở Chương 1, không thêm lời hứa mới.
+% Người viết: cả nhóm.
+\chapter{Kết luận}
+\label{chap:conclusion}
+
+\section{Mức độ trả lời các câu hỏi nghiên cứu}
+\begin{table}[H]
+  \centering\small
+  \caption{Tổng kết ba câu hỏi nghiên cứu}
+  \begin{tabularx}{\textwidth}{C{1.2cm} Y Y}
+    \toprule
+    \textbf{Mã} & \textbf{Trả lời được} & \textbf{Còn bỏ ngỏ}\\
+    \midrule
+    RQ1 & Ở truyện mới, người sáng tác và tag mang tín hiệu thật. Ở người đã có lịch sử và người mới, chưa thấy mô hình dùng nội dung vượt lọc cộng tác đơn giản. & \pending{discover huấn luyện lại; ablation từng mặt; KTC}\\
+    \addlinespace
+    RQ2 & Không: thứ hạng ALS và họ láng giềng đảo chiều giữa hai bộ; hai tháp thấp rõ trên Goodreads. & \pending{Chấm baseline đủ người}\\
+    \addlinespace
+    RQ3 & Đổi rất nhiều: riêng việc loại truyện cùng bộ làm giảm $35$--$38\%$ điểm lọc cộng tác. & Chưa tách được ảnh hưởng của khác biệt nhãn giữa hai bộ (L4)\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Đóng góp đứng vững nhất của đồ án là phương pháp thực nghiệm: hai bộ dữ liệu được khớp quy mô, tiêu chí ghi trước, baseline đúng loại cho truyện mới và việc công khai các lỗi đã tự tìm ra cùng những kết luận phải rút.
+
+\section{Hạn chế}
+\label{sec:limits}
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Đánh giá:} chỉ offline; giao thức A chưa có tập validation theo thời gian~\cite{sun2023,timetosplit}; mỗi trọng số đã lưu là một seed.
+  \item \textbf{Dữ liệu:} một phần trường chụp lúc thu thập; manhua thưa; không có nhân khẩu người đọc.
+  \item \textbf{Đặc trưng ảnh:} chỉ từ bìa, thống kê thủ công, chưa so với đặc trưng học sẵn.
+  \item \textbf{Giải thích:} hậu kiểm.
+  \item \textbf{Nghiệp vụ:} chưa nối được NDCG với hành vi đọc tiếp hay giữ chân.
+\end{enumerate}
+
+\section{Hướng phát triển}
+\noindent Ánh xạ một--một với năm hạn chế ở Mục~\ref{sec:limits}:
+\begin{enumerate}[leftmargin=1.8em]
+  \item Tạo validation theo thời gian, đóng băng quyết định, đọc test một lần, huấn luyện nhiều seed.
+  \item Dựng lại trạng thái tại mốc cắt; thu thêm manhua.
+  \item So với encoder ảnh học sẵn (CLIP, DINOv2).
+  \item FacetRec: tách điểm theo từng mặt để lời giải thích đi thẳng từ phép tính.
+  \item Thử nghiệm với người dùng; đo riêng bài toán đọc tiếp.
+\end{enumerate}

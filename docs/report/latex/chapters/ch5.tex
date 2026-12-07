@@ -1,0 +1,60 @@
+% MẠCH (hồi 6a): mô hình đi tới người dùng ra sao, và những gì không được hứa.
+% Người viết: O3. Nguồn: nhánh feat/sua-loi-o3 (commit 725974e, 7da553e).
+\chapter{Hệ thống và sản phẩm}
+\label{chap:system}
+
+\section{Kiến trúc và API}
+\begin{figure}[H]
+  \centering\small
+  \setlength{\unitlength}{1mm}
+  \begin{picture}(140,34)
+    \put(0,20){\framebox(30,12){\shortstack{AniList,\\Goodreads}}}
+    \put(30,26){\vector(1,0){6}}
+    \put(36,20){\framebox(30,12){\shortstack{Tiền xử lý,\\bốn mặt}}}
+    \put(66,26){\vector(1,0){6}}
+    \put(72,20){\framebox(30,12){\shortstack{ALS,\\hai tháp}}}
+    \put(102,26){\vector(1,0){6}}
+    \put(108,20){\framebox(30,12){\shortstack{Trọng số,\\đặc trưng}}}
+    \put(123,20){\vector(0,-1){8}}
+    \put(108,0){\framebox(30,12){API FastAPI}}
+    \put(108,6){\vector(-1,0){6}}
+    \put(72,0){\framebox(30,12){\shortstack{Lọc 18+, nước;\\giải thích}}}
+    \put(72,6){\vector(-1,0){6}}
+    \put(36,0){\framebox(30,12){Demo Streamlit}}
+  \end{picture}
+  \caption{Kiến trúc hệ thống: huấn luyện theo lô và phục vụ}
+\end{figure}
+\noindent API gồm \id{GET /onboarding} (lưới bìa) và \id{POST /recommend} (danh sách kèm lý do và engine thực dùng). Thiếu tệp trọng số hai tháp thì hệ rơi về hệ hai tầng.
+
+\section{Kịch bản sử dụng}
+\noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. Nút chọn nhịp ``ngắn/dài'' không có tác dụng lên kết quả đã được bỏ. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn.
+\subsection{Người đọc mới}
+\begin{figure}[H]\centering
+  \smartimage{assets/demo-nguoi-moi.png}{Ảnh demo: chọn bìa và nhận gợi ý}
+  \caption{Gợi ý cho người đọc mới}
+\end{figure}
+\subsection{Người đọc có lịch sử}
+\begin{figure}[H]\centering
+  \smartimage{assets/demo-nguoi-mau.png}{Ảnh demo: người đọc mẫu}
+  \caption{Gợi ý cho người đọc có lịch sử}
+\end{figure}
+\subsection{Lọc theo nước xuất xứ}
+\begin{figure}[H]\centering
+  \smartimage{assets/demo-loc-nuoc.png}{Ảnh demo: chỉ manhua, đủ 10 truyện}
+  \caption{Lọc trước khi cắt danh sách}
+\end{figure}
+
+\section{Giải thích gợi ý}
+\noindent Lời giải thích chỉ ra mặt mà truyện được gợi ý giống nhất với những gì người đọc đã chọn. Đây là \textbf{giải thích hậu kiểm}, không phải phép tính mà mô hình hai tháp dùng để xếp hạng, và chưa được khảo sát với người dùng.
+
+\section{Đạo đức và tuân thủ}
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Điều khoản AniList} hạn chế thu thập hàng loạt và tích trữ, đồng thời nới tay với dự án thuần giáo dục. Nới tay không phải là cho phép; nhóm chưa xin phép. \pending{Gửi thư xin phép và ghi lại trả lời}
+  \item \textbf{Quyền riêng tư:} băm kèm muối là giả danh hoá, không phải ẩn danh. Tệp tên thô và muối không được chia sẻ.
+  \item \textbf{Ảnh bìa} thuộc bản quyền tác giả và nhà phát hành, chỉ dùng cho đồ án học tập, phi thương mại.
+  \item \textbf{Goodreads} chỉ dùng học thuật, không phát hành lại~\cite{wan2018,wan2019}.
+  \item \textbf{Công bằng giữa xuất xứ:} manhua thưa dữ liệu nhất và dễ bị mô hình thiên về phổ biến đẩy xuống; bộ lọc nước cho người đọc chủ động chọn nhưng không sửa được thiên lệch này.
+\end{itemize}
+
+\section{Kiểm thử và độ trễ}
+\noindent Trong lần đo trên $800$ người trước đợt sửa lỗi, thời gian gợi ý p95 là $8{,}7$ ms (auto) và $8{,}1$ ms (feed) khi chấm cả danh mục, thấp hơn nhiều so với ngưỡng $300$ ms; tỷ lệ gợi ý có lý do là $100\%$ và độ tập trung người sáng tác khoảng $0{,}009$. Kho mã có kiểm thử tự động cho dữ liệu, mô hình, phục vụ và API. \pending{Đo lại độ trễ; số test và tình trạng CI sau khi gộp các nhánh}

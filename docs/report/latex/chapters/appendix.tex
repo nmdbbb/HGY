@@ -1,0 +1,68 @@
+\chapter{Danh sách lỗi đã tự soát}
+\label{app:bugs}
+% Nguồn: muc-phuong-phap.md §5. Cập nhật trạng thái sau khi gộp các nhánh.
+{\small
+\begin{longtable}{C{1.0cm} L{4.6cm} L{4.2cm} L{4.0cm}}
+  \toprule
+  \textbf{Mã} & \textbf{Lỗi} & \textbf{Ảnh hưởng} & \textbf{Trạng thái}\\
+  \midrule\endhead
+  \bottomrule\endfoot
+  M1 & $\log q$ bị trừ trước khi chia nhiệt độ & Hiệu chỉnh mạnh hơn khoảng $14$ lần & Sửa trong code (\id{fff011c}); trọng số cũ vẫn học bằng công thức cũ\\
+  \addlinespace
+  M2 & Công thức chấm lúc phục vụ khác lúc học & Số feed, gated, auto cũ không đúng hệ & Đã sửa (\id{838096e})\\
+  \addlinespace
+  M3a & Ablation hệ hai tầng chạy sai cấu hình & Rút câu ``$+90\%$'' & Đã sửa (\id{051b8a8}); \pending{số chạy lại}\\
+  \addlinespace
+  L1 & Mất tín hiệu bỏ dở ở khối nhịp & Hai cột là hằng số & Dựng lại đặc trưng (\id{88e562f}); \pending{huấn luyện lại}\\
+  \addlinespace
+  L2 & Độ phổ biến lúc thu thập lọt vào khối nhịp & Rò rỉ, ảnh hưởng discover & Như L1\\
+  \addlinespace
+  L3 & Nhánh taste so ALS trên tập chia khác & Rút câu ``$+48\%$'' & Đã sửa (\id{e1e13e2}); chưa huấn luyện lại hai tháp\\
+  \addlinespace
+  L4 & Hai bộ khác định nghĩa ``thích'' ở giao thức B & Không so thẳng hai bộ & Ghi chú\\
+  \addlinespace
+  M6 & Chọn biến thể sau khi xem test & Số có thể lạc quan & Ghi là hạn chế\\
+  \addlinespace
+  M7 & Độ tin cậy dùng trạng thái lúc thu thập & Một phần thông tin tương lai & Chưa sửa\\
+\end{longtable}}
+
+\chapter{Các phương pháp ở giao thức B}
+\label{app:protocol-b}
+\noindent Giao thức này lấy Goodreads Comics theo bài HGN~\cite{hgn2019} làm tham chiếu lỏng. Chia $70/10/20$ theo thời gian của từng người, chấm toàn danh mục. Số lấy từ các tệp JSON trong \id{data/processed\_anilist\_b} và \id{data/processed\_hgn\_none}; chấm trên mẫu $2.000$ người, riêng ô có dấu $*$ chấm trên mẫu nhỏ hơn ($1.281$ ở AniList, $310$ ở Goodreads) nên không so ngang hàng. Hai bộ khác định nghĩa ``thích'' (AniList theo trạng thái đọc, Goodreads theo điểm từ $4$ sao), và mức tinh chỉnh không đồng đều giữa các họ. \pending{Đối chiếu cấu hình đã tinh chỉnh trên validation}
+{\small
+\begin{longtable}{L{7.4cm} C{3cm} C{3cm}}
+  \caption{NDCG@10 của các phương pháp ở giao thức B}\\
+  \toprule
+  \textbf{Phương pháp} & \textbf{AniList} & \textbf{Goodreads}\\
+  \midrule\endhead
+  \bottomrule\endfoot
+  Ngẫu nhiên & 0,0007 & 0,0001\\
+  Điểm Bayes & 0,0174 & 0,0062\\
+  Phổ biến & 0,0583 & 0,0345\\
+  Nội dung & 0,0246 & 0,0557\\
+  Item-KNN & 0,0967 & 0,0990\\
+  Item-KNN Pearson & 0,0797 & 0,1020\\
+  User-KNN \pending{trích dẫn} & 0,1195 & 0,0900\\
+  Session-KNN ($L=5$, giảm $0{,}7$) & 0,0925 & 0,1271\\
+  Luật kết hợp (tổng độ tin cậy) & 0,1010 & 0,0796\\
+  ALS & 0,1177 & 0,0756\\
+  BPR-MF \pending{trích dẫn} & 0,0889 & 0,0537\\
+  Content-boosted CF & 0,1137 & 0,0696\\
+  Lai ghép có trọng số & 0,0876 & 0,1283\\
+  NeuMF \pending{trích dẫn} & 0,0926 & 0,0672\\
+  LightGCN \pending{trích dẫn} & 0,1186 & 0,0793\\
+  GRU4Rec \pending{trích dẫn} & 0,0878 & 0,0744\\
+  SASRec \pending{trích dẫn} & 0,1314$^{*}$ & 0,0504$^{*}$\\
+  CL4SRec \pending{trích dẫn} & 0,0639$^{*}$ & 0,0455$^{*}$\\
+  NRMS-style \pending{trích dẫn} & 0,0668 & 0,0321\\
+\end{longtable}}
+
+\chapter{Tái lập thí nghiệm}
+\noindent Dữ liệu không nằm trong git. Không chạy \id{train.py} trực tiếp vào \id{data/processed} vì tập chia sẽ đổi; làm trên bản sao. \pending{Commit cuối, phiên bản môi trường, seed}
+\begin{codeblock}
+pip install -e ".[dev,demo]" torch
+python scripts/crawl_anilist.py discover
+python scripts/train.py
+python scripts/train_embedding.py --epochs 30 --save
+python scripts/crossarm_knn.py --out-dir data/processed
+\end{codeblock}

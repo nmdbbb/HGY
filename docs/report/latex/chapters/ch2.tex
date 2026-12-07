@@ -1,0 +1,84 @@
+% MẠCH (hồi 2 - giả thuyết): nội dung bốn mặt có thể lấp điểm mù; cần dữ liệu mang được tín hiệu đó.
+% Người viết: O3. Nguồn: docs/data-sources.md, goodreads-arm.md, data-diagnosis.md, content-features.md.
+\chapter{Dữ liệu và đặc trưng}
+\label{chap:data}
+
+\section{Chọn nguồn dữ liệu}
+\noindent AniList là nguồn chính vì tách được nước xuất xứ, có tiến độ đọc theo chương và tách vai người viết, người vẽ. Bộ Goodreads Comics \& Graphic~\cite{wan2018,wan2019} làm nhánh đối chứng, dùng chung pipeline.
+\begin{table}[H]
+  \centering\small
+  \caption{So sánh hai nguồn dữ liệu}
+  \begin{tabularx}{\textwidth}{L{4cm} Y Y}
+    \toprule
+    \textbf{Tiêu chí} & \textbf{AniList (chính)} & \textbf{Goodreads (đối chứng)}\\
+    \midrule
+    Cách có & Tự thu qua API công khai & Bộ học thuật có sẵn\\
+    Tách JP/KR/CN & Có & Không\\
+    Trạng thái đọc & Nhiều mức, có bỏ dở & Chỉ đã đọc hoặc định đọc\\
+    Tiến độ chương & Có & Không\\
+    Lịch sử trung vị & $117$ mục/người & $13$ mục/người\\
+    Dòng train (giao thức A) & $1{,}52$ triệu; $6.535$ người & $1{,}46$ triệu; $40.855$ người\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Thu thập và tiền xử lý}
+\noindent Dữ liệu AniList được thu qua GraphQL API công khai theo bốn bước: liệt kê truyện, lấy mẫu người đọc, lấy danh sách đọc và lấy siêu dữ liệu kèm ảnh bìa. Người đọc được lấy mẫu có chủ đích theo xuất xứ (Hàn $0{,}35$; Trung $0{,}35$; Nhật $0{,}30$) để manhwa và manhua không bị manga áp đảo. Dữ liệu thô gồm $37.282$ người đọc và khoảng $14{,}66$ triệu mục danh sách. Tên người dùng được băm kèm muối trước khi xử lý.
+
+\noindent Ở giao thức A, tập dữ liệu được lọc lõi (người và truyện có ít nhất $5$ tương tác), giữ riêng $10\%$ người đọc làm người mới, rồi chia theo một mốc thời gian chung. Tập train gồm $1.520.121$ dòng của $6.535$ người; danh mục chấm điểm gồm $34.608$ truyện. Trong lượt đọc train, manga chiếm $59{,}3\%$, manhwa $34{,}3\%$ và manhua $6{,}3\%$.
+
+\noindent Trạng thái đọc được đổi thành độ tin cậy $c$: COMPLETED $3$; REPEATING $3{,}5$; CURRENT từ $1$ đến $3$ theo tiến độ; PAUSED từ $0{,}5$ đến $1{,}5$; cộng $(\text{score}-70)/30$ nếu có điểm, chặn dưới $0{,}1$. PLANNING không phải tín hiệu dương.
+
+\section{Chia tập và các lát đánh giá}
+\noindent Giao thức A cắt theo một mốc thời gian chung. Giao thức B chia $70/10/20$ theo thời gian của từng người.
+\begin{table}[H]
+  \centering\small
+  \caption{Các lát đánh giá ở giao thức A và số người được chấm}
+  \begin{tabularx}{\textwidth}{L{3cm} Y R{2cm} R{2.4cm}}
+    \toprule
+    \textbf{Lát} & \textbf{Ý nghĩa} & \textbf{AniList} & \textbf{Goodreads}\\
+    \midrule
+    all & Mọi người trong tập kiểm tra & $7.510$ & $22.892$\\
+    warm & Đã có lịch sử đủ dài & $5.518$ & $11.492$\\
+    sparse\_user & Lịch sử ngắn & $398$ & $7.471$\\
+    new\_user & Người mới, $3$ mục mồi & $893$ & $4.441$\\
+    new\_item & Truyện chưa có trong train & $3.331$ & $8.791$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Bốn mặt nội dung}
+\noindent Mỗi truyện có bốn vector tách riêng, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt.
+\begin{table}[H]
+  \centering\small
+  \caption{Bốn mặt đặc trưng nội dung (tổng $220$ chiều)}
+  \begin{tabularx}{\textwidth}{L{3.4cm} C{1.4cm} Y}
+    \toprule
+    \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng}\\
+    \midrule
+    Chủ đề (theme) & $128$ & TF-IDF trên tag và thể loại, rút gọn bằng SVD\\
+    Người sáng tác (creator) & $64$ & SVD riêng cho người viết và người vẽ\\
+    Nhịp truyện (pace) & $13$ & Độ dài, thời gian phát hành, hành vi đọc\\
+    Nét vẽ (art) & $15$ & Thống kê mực và màu từ ảnh bìa\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\subsection{Nét vẽ và phép kiểm độc lập}
+\noindent Mười lăm thống kê gồm: tỷ lệ mực, mật độ cạnh, độ dày nét (trung bình, độ lệch), năng lượng screentone, năng lượng tần số cao, độ tương phản, entropy, độ bão hoà (trung bình, độ lệch), độ sáng (trung bình, độ lệch), độ sặc sỡ, số màu trội và tỷ lệ màu ấm. Chúng không cần nhãn, chạy trên CPU và dịch được thành câu giải thích.
+
+\noindent Để kiểm đặc trưng này tách khỏi hệ gợi ý, nhóm hỏi: láng giềng gần nhất của một bìa trong không gian nét vẽ có phải tác phẩm cùng hoạ sĩ không? Trên $2.106$ truy vấn, precision@10 đạt $0{,}0033$ so với $0{,}00028$ khi chọn ngẫu nhiên ($11{,}8$ lần). Loại các trường hợp cùng bộ truyện thì còn khoảng $7{,}6$ lần; vì ``cùng bộ'' chỉ nhận ra qua tên, đây là cận trên. Bìa cũng không đại diện đầy đủ cho nét vẽ ở trang trong.
+
+\subsection{Sửa đặc trưng nhịp truyện}
+\noindent Tự soát phát hiện hai lỗi: tín hiệu bỏ dở bị mất ở bước tiền xử lý (L1) và độ phổ biến chụp lúc thu thập lọt vào đặc trưng (L2). Bản dựng lại đưa vào $109.393$ lượt bỏ dở trước mốc cắt trên $16.430$ truyện (chỉ để tính đặc trưng, không làm mẫu dương) và đếm độ phổ biến từ train. Số giá trị khác nhau của tỷ lệ bỏ dở tăng từ $1$ lên $2.651$. Trọng số hai tháp dùng trong Chương~\ref{chap:eval} \textbf{vẫn học trên đặc trưng cũ}.
+
+\section{Chẩn đoán dữ liệu}
+\noindent Ở lần đo đầu, $82{,}4\%$ mục kiểm tra là truyện vừa bắt đầu đọc, tức mục tiêu ``sắp đọc gì'' chịu ảnh hưởng mạnh của thời điểm; chỉ $35{,}6\%$ truyện trong tập kiểm tra lọt vào $400$ ứng viên của ALS. Hai quan sát này dẫn tới đầu thời điểm và việc chấm toàn danh mục ở Chương~\ref{chap:method}.
+
+\section{Hạn chế của dữ liệu}
+\begin{itemize}[leftmargin=1.8em]
+  \item Khoảng $9{,}7\%$ dòng train AniList thiếu mốc thời gian (mang ngày 1970), luôn rơi vào train.
+  \item Manhua chỉ chiếm khoảng $7\%$ lõi dữ liệu.
+  \item $6.688/34.608$ truyện ($19{,}3\%$) gắn nhãn 18+.
+  \item Một số trường chụp tại thời điểm thu thập, không phải tại mốc cắt.
+  \item Dữ liệu tự thu không đóng băng phiên bản công khai nên người ngoài khó tái lập đúng số.
+\end{itemize}

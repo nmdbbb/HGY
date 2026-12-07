@@ -1,0 +1,213 @@
+% MẠCH (hồi 4, 5 - đặt luật, đo, bước ngoặt): đây là trọng tâm. Mỗi mục kết bằng phán quyết.
+% Người viết: O2. Nguồn: git show feat/sua-loi-o2:docs/report/tieu-chi-danh-gia.md
+% KHÔNG đưa vào như kết quả: cổng +1,9%/-5,2%; "auto lấy max"; logQ là núm đánh đổi;
+% "+90% so phổ biến"; "+48% so ALS"; discover 0,0173 và 0,1864; "gấp 3 lần", "+104%".
+\chapter{Đánh giá và kết quả}
+\label{chap:eval}
+
+\section{Giao thức và tiêu chí chốt trước}
+\noindent Bảng~\ref{tab:metrics} định nghĩa các chỉ số dùng trong báo cáo, trong đó NDCG@10 là chỉ số chính để so sánh. Ký hiệu $L_u$ là danh sách $k=10$ truyện gợi ý cho người $u$, $T_u$ là tập truyện đúng trong tập kiểm tra, $U$ là tập người được chấm, $I$ là danh mục.
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.5}
+  \caption{Định nghĩa các chỉ số}
+  \label{tab:metrics}
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y}
+    \toprule
+    \textbf{Chỉ số} & \textbf{Công thức hoặc cách tính}\\
+    \midrule
+    NDCG@$k$ (chính) & $\dfrac{\sum_{r=1}^{k} \mathbb{1}[L_u^{(r)} \in T_u]/\log_2(r+1)}{\sum_{r=1}^{\min(k,|T_u|)} 1/\log_2(r+1)}$\\
+    Recall@$k$ & $|L_u \cap T_u| / |T_u|$\\
+    HR@$k$ & $\mathbb{1}[L_u \cap T_u \neq \emptyset]$\\
+    Độ phủ danh mục & $\left|\bigcup_{u \in U} L_u\right| / |I|$; luôn ghi kèm $|U|$\\
+    ILD & $1$ trừ độ giống trung bình giữa các cặp trong $L_u$\\
+    Lệch tỉ lệ nước & Khoảng cách giữa phân bố JP/KR/CN của $L_u$ và của lịch sử, lấy ý tưởng từ~\cite{steck2018}\\
+    Tập trung người sáng tác & $1 - n_{\text{khác}}/n$: trong $n$ mục của $L_u$ có thông tin người sáng tác, $n_{\text{khác}}$ là số nhóm người sáng tác khác nhau\\
+    Độ trễ p95 & Phân vị $95$ thời gian trả một yêu cầu gợi ý\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Tiêu chí được ghi lại (commit \id{46d7406}) trước khi chấm số mới của đợt sửa lỗi. Văn bản có một mục bổ sung viết \textbf{sau} khi đã xem số truyện mới: quyết định huấn luyện lại riêng discover trên đặc trưng sạch và hoãn phán quyết T4, T5; ngưỡng và danh sách phép so không đổi. Mọi mô hình chấm trên toàn bộ người của mỗi lát, loại mục đã đọc, xếp hạng toàn danh mục. ``A hơn B'' chỉ được viết khi khoảng tin cậy $95\%$ (bootstrap ghép cặp theo người, $10.000$ lần) cho hiệu NDCG@10 dương và qua hiệu chỉnh Holm; không qua thì ghi ``chưa khác biệt''. Tập kiểm tra của giao thức A đã được xem nhiều lần, nên các số ở đây là số thăm dò.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Tiêu chí đạt}
+  \begin{tabularx}{\textwidth}{C{0.9cm} L{3.2cm} Y}
+    \toprule
+    \textbf{Mã} & \textbf{Lát} & \textbf{Đạt khi}\\
+    \midrule
+    T1 & AniList, có lịch sử & auto không kém baseline mạnh nhất quá $3\%$ (theo cận trên KTC)\\
+    T2 & AniList, có lịch sử & auto hơn ALS và Item-KNN\\
+    T3 & Goodreads, có lịch sử & Như T1\\
+    T4 & Truyện mới & discover hơn baseline tag, không thua baseline luật nào\\
+    T5 & Truyện mới & Hơn mọi baseline và $\ge +20\%$ so baseline tốt nhất\\
+    T6 & Người mới & auto $\ge +20\%$ so phổ biến\\
+    T7 & Người mới & $\ge +20\%$ so Item-KNN từ cùng $3$ mục mồi\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Cách đọc các bảng trong chương này}
+\noindent Số của hai tháp là số \textbf{sau khi sửa M2}, chấm trên toàn bộ người của mỗi lát. Số của các baseline đến từ lượt chạy trước, trên các lát lớn chỉ chấm một mẫu $1.000$ đến $1.500$ người. Vì vậy ở lát all và warm hai nhóm số \textbf{chưa so trực tiếp được}; riêng AniList, lát sparse\_user ($398$ người) và new\_user ($893$ người) đã chấm đủ người ở cả hai phía. \pending{Chấm lại toàn bộ baseline trên đủ người và bổ sung khoảng tin cậy}.
+
+\section{Người đã có lịch sử (T1, T2)}
+% Hai tháp: data/processed_v2/sau.json (commit 875f2d0).
+% Baseline: data/processed/embedding_temporal.json, data/processed/crossarm_knn.json.
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10 trên AniList, giao thức A (số trong ngoặc là số người được chấm)}
+  \begin{tabularx}{\textwidth}{Y C{2.6cm} C{2.6cm} C{2.6cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user}\\
+    \midrule
+    Phổ biến & 0,0818 (1.000) & 0,0577 (1.000) & 0,0926 (398)\\
+    Đang nổi 60 ngày & 0,0920 (1.000) & 0,0664 (1.000) & 0,0786 (398)\\
+    ALS & 0,1098 (1.000) & 0,0972 (1.000) & \textbf{0,1324} (398)\\
+    Item-KNN & 0,0931 (1.206) & 0,0915 (1.500) & 0,1261 (398)\\
+    Session-KNN ($L=10$) & 0,0957 (1.206) & 0,0983 (1.500) & 0,1208 (398)\\
+    \midrule
+    feed & 0,0892 (7.510) & 0,0682 (5.518) & 0,1029 (398)\\
+    gated & 0,0892 (7.510) & 0,0683 (5.518) & 0,1032 (398)\\
+    auto & 0,0892 (7.510) & 0,0683 (5.518) & 0,1032 (398)\\
+    discover & 0,0489 (7.510) & 0,0530 (5.518) & 0,0981 (398)\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Ở lát sparse\_user, auto thấp hơn ALS khoảng $22\%$ và thấp hơn Item-KNN khoảng $18\%$. Độ phủ danh mục của auto ở lát all chỉ $0{,}34\%$, tức danh sách gợi ý của $7.510$ người tập trung vào rất ít truyện, trong khi discover phủ $48\%$.
+
+\noindent Phán quyết T1: \pending{chờ baseline đủ người; ước lượng hiện có nghiêng về không đạt}. T2: \pending{chờ; ước lượng hiện có nghiêng về không đạt}.
+
+\section{Người đọc mới (T6, T7)}
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10, lát new\_user, AniList ($893$ người, $3$ mục mồi)}
+  \begin{tabularx}{0.75\textwidth}{Y C{3cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{NDCG@10}\\
+    \midrule
+    Item-KNN & \textbf{0,3816}\\
+    Session-KNN ($L=10$) & 0,3718\\
+    auto (= feed) & 0,3561\\
+    gated & 0,3536\\
+    Phổ biến (ALS rơi về cùng danh sách) & 0,3167\\
+    Đang nổi 60 ngày & 0,1959\\
+    discover & 0,1697\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent auto hơn phổ biến khoảng $12\%$, thấp hơn ngưỡng $+20\%$ của T6, và thấp hơn Item-KNN khoảng $7\%$. Cần lưu ý ba mục mồi là ba mục cũ nhất của mỗi người, không phải lựa chọn thật từ lưới bìa.
+
+\noindent Phán quyết T6: \textbf{không đạt} theo ước lượng điểm. T7: \textbf{không đạt} theo ước lượng điểm. \pending{xác nhận bằng KTC}
+
+\section{Truyện mới (T4, T5)}
+\noindent Rổ ứng viên chính chỉ gồm $572$ truyện không có trong train, chấm trên $3.331$ người. Lọc cộng tác thuần được $0$ điểm ở lát này do cấu trúc, nên nhóm dựng năm đối thủ xếp được truyện mới.
+% docs/report/ket-qua/anilist_new_item.json (commit 875f2d0).
+\begin{table}[H]
+  \centering\small
+  \caption{Truyện mới trên AniList, rổ chỉ gồm truyện chưa có trong train}
+  \begin{tabularx}{0.9\textwidth}{Y C{2.4cm} C{2.4cm} C{2.4cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{NDCG@10} & \textbf{Recall@10} & \textbf{HR@10}\\
+    \midrule
+    Ngẫu nhiên & 0,0131 & 0,0175 & 0,0772\\
+    Mới ra trước & 0,0190 & 0,0235 & 0,1048\\
+    Cùng người sáng tác & 0,0711 & 0,0922 & 0,2780\\
+    Tag TF-IDF & 0,0801 & 0,1088 & 0,2900\\
+    Hồi quy nội dung sang ALS & 0,1146 & 0,1432 & 0,3482\\
+    \midrule
+    discover, huấn luyện lại ($3$ seed) & \pending{số} & \pending{số} & \pending{số}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Các baseline đã cho thấy nội dung mang tín hiệu thật ở truyện mới: chỉ dùng người sáng tác hoặc tag đã cao gấp khoảng $5$ đến $6$ lần ngẫu nhiên. Việc mô hình của đồ án có hơn các baseline này hay không còn chờ bản discover học trên đặc trưng sạch.
+
+\noindent Phán quyết T4: \pending{chờ huấn luyện lại}. T5: \pending{chờ huấn luyện lại}.
+
+\section{Đóng góp của từng mặt nội dung}
+\noindent Phép kiểm ghép cặp $5$ seed cho mặt nét vẽ ở lát truyện mới cho chênh lệch $+0{,}0021 \pm 0{,}0011$, cả $5$ seed dương ($t = 4{,}10$). Phép này đo trước khi sửa L1, L2 nên độ lớn cần đo lại. \pending{Ablation bỏ từng mặt, có đối chứng vector ngẫu nhiên, ít nhất 3 seed trên đặc trưng mới}.
+
+\section{Lặp lại trên Goodreads (T3, RQ2)}
+% Hai tháp: data/processed_gr_v2/sau.json (commit 7de54c4).
+% Baseline: data/processed_gr/embedding_temporal.json, crossarm_knn.json.
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10 trên Goodreads khớp quy mô, giao thức A. Baseline chấm trên mẫu $1.270$--$1.500$ người; hai tháp trên toàn bộ người}
+  \begin{tabularx}{\textwidth}{Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \midrule
+    Phổ biến & 0,0461 & 0,0299 & 0,0385 & 0,1043\\
+    Đang nổi 60 ngày & 0,0824 & 0,0792 & 0,0730 & 0,0853\\
+    ALS & 0,0734 & 0,0545 & 0,0838 & 0,1043\\
+    Item-KNN & 0,0791 & 0,0737 & 0,0906 & 0,3500\\
+    Session-KNN ($L=5$) & \textbf{0,0996} & \textbf{0,0995} & \textbf{0,0948} & \textbf{0,3548}\\
+    \midrule
+    feed & 0,0514 & 0,0381 & 0,0542 & 0,1229\\
+    gated & 0,0510 & 0,0381 & 0,0546 & 0,1156\\
+    auto & 0,0515 & 0,0381 & 0,0546 & 0,1229\\
+    discover & 0,0554 & 0,0463 & 0,0790 & 0,2632\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Hai bộ được khớp về số tương tác và cỡ danh mục nhưng khác nhau khoảng $6{,}5$ lần về số quan sát trên mỗi người ($232{,}6$ và $35{,}8$). Trên AniList, ALS cao hơn họ láng giềng ở lát all ($0{,}1098$ so với $0{,}0957$); trên Goodreads thứ tự đảo lại ($0{,}0734$ so với $0{,}0996$). Giải thích phù hợp với quan sát này: ALS và hai tháp học một vector cho mỗi người nên cần lịch sử dày, còn láng giềng học đồng xuất hiện giữa các truyện. Như vậy \textbf{thứ hạng mô hình phụ thuộc bộ dữ liệu}, và mốc so đúng cho hai tháp phải gồm họ láng giềng.
+
+\noindent Cũng trên Goodreads, discover (chỉ gu và nội dung, không đầu thời điểm) cao hơn auto ở mọi lát, rõ nhất ở người mới ($0{,}2632$ so với $0{,}1229$).
+
+\noindent Phán quyết T3: \pending{chờ baseline đủ người; khoảng cách hiện tại rất lớn theo hướng không đạt}.
+
+\section{Đổi giao thức đánh giá (RQ3)}
+\noindent Giao thức B khác giao thức A ở nhãn dương, ngưỡng lọc lõi, cách chia (theo thời gian của từng người) và rổ ứng viên, nên không so thẳng số giữa hai giao thức. Riêng một lựa chọn là loại truyện cùng bộ khỏi ứng viên đã đổi con số rất nhiều trên Goodreads (Bảng~\ref{tab:same-series}).
+\begin{table}[H]
+  \centering\small
+  \caption{Ảnh hưởng của việc loại truyện cùng bộ (Goodreads, giao thức B, NDCG@10)}
+  \label{tab:same-series}
+  \begin{tabularx}{0.85\textwidth}{Y C{2.4cm} C{2.4cm} C{2.2cm}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Không loại} & \textbf{Có loại} & \textbf{Chênh}\\
+    \midrule
+    Item-KNN & 0,1537 & 0,0990 & $-35{,}6\%$\\
+    User-KNN & 0,1413 & 0,0900 & $-36{,}3\%$\\
+    ALS & 0,1227 & 0,0756 & $-38{,}4\%$\\
+    Phổ biến & 0,0299 & 0,0345 & $+15{,}4\%$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Hơn một phần ba điểm của các mô hình lọc cộng tác trên bộ này đến từ việc gợi tập kế tiếp của bộ đang đọc. Hai cột khác cả tập đáp án, nên đây là chênh lệch giữa hai định nghĩa chỉ số. Thứ hạng các họ mô hình cũng khác nhau giữa hai bộ ở giao thức B (Phụ lục~\ref{app:protocol-b}).
+
+\section{Tự soát và đo lại}
+\noindent Nhóm rà lại mã và tìm ra các lỗi làm một số kết luận cũ không còn đứng (danh sách ở Phụ lục~\ref{app:bugs}).
+
+\subsection{Công thức chấm lúc phục vụ (M2)}
+\noindent Lúc huấn luyện điểm là $(\cos + g\,b)/T$, còn lúc phục vụ là $\cos/T + g\,b$, nên số hạng độ phổ biến lúc phục vụ yếu đi khoảng $14$ lần. Mọi số cũ của feed, gated, auto đo một hệ khác với hệ đã huấn luyện.
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10 trước và sau khi sửa M2, AniList (cùng trọng số)}
+  \begin{tabularx}{0.9\textwidth}{Y C{2.6cm} C{2.6cm} C{2.6cm}}
+    \toprule
+    \textbf{Engine, lát} & \textbf{Trước} & \textbf{Sau} & \textbf{Chênh}\\
+    \midrule
+    feed, sparse\_user & 0,1268 & 0,1029 & $-19\%$\\
+    gated, sparse\_user & 0,1387 & 0,1032 & $-26\%$\\
+    feed, new\_user & 0,3771 & 0,3561 & $-6\%$\\
+    gated, new\_user & 0,3533 & 0,3536 & $\approx 0$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Bảng chỉ lấy hai lát có cùng tập người ở hai lần đo. Việc sửa đúng công thức làm điểm giảm, và nhóm giữ bản sau sửa làm số chính. Một khả năng là trọng số được học với hiệu chỉnh logQ sai (M1). \pending{Kiểm giả thuyết này bằng huấn luyện lại; KTC cho hiệu trước--sau}.
+
+\noindent Tiêu chí ghi trước một phép kiểm chéo: discover không có đầu thời điểm nên việc sửa M2 không được làm đổi số của nó. NDCG@10 của discover ở lát truyện mới (toàn danh mục, $3.331$ người) là $0{,}0127$ cả trước và sau khi sửa, tức phép sửa chỉ chạm đúng chỗ cần chạm.
+
+\subsection{Rò rỉ trong đặc trưng nhịp (L2)}
+\noindent Giữ nguyên trọng số discover cũ và chỉ thay đầu vào của truyện mới, NDCG@10 ở rổ truyện mới giảm từ $0{,}1864$ xuống $0{,}0901$ khi bỏ độ phổ biến chụp lúc thu thập, và $0{,}0910$ khi bỏ cả mặt nhịp. Khoảng một nửa điểm cũ dựa vào thông tin rò rỉ, nên số cũ không dùng để so sánh. Đây là chẩn đoán thăm dò (tệp \id{ket-qua/anilist\_new\_item.json}), không thay cho huấn luyện lại.
+
+\subsection{Phép so không cùng dữ liệu (L3)}
+\noindent Ở nhánh đo gu (chia ngẫu nhiên), ALS đã dùng lại trọng số học trên tập chia theo thời gian. Học lại ALS đúng tập train, NDCG@10 của nó tăng từ $0{,}1605$ lên $0{,}2185$ (hiệu $+0{,}0580$, KTC $95\%$ $[0{,}0542;\ 0{,}0618]$, $8.084$ người). Câu ``hai tháp hơn ALS $48\%$'' vì vậy được rút.
+
+\subsection{Các kết luận đã rút}
+\begin{itemize}[leftmargin=1.8em]
+  \item Cổng độ phổ biến theo người tăng điểm ở lát chung và giảm ở người mới; ``auto lấy được mức tốt nhất ở mọi lát'' (đo trước khi sửa M2).
+  \item Hiệu chỉnh logQ là núm đánh đổi giữa truyện phổ biến và đuôi dài (đo khi logQ mạnh gấp khoảng $14$ lần dự định).
+  \item Hệ hai tầng hơn phổ biến $90\%$ (ablation chạy sai cấu hình, M3a).
+  \item Hai tháp hơn ALS $48\%$ về gu (L3).
+  \item Bốn mặt gấp $3$ lần chỉ dùng chủ đề ở truyện mới (L2, và không còn tệp kết quả).
+\end{itemize}
