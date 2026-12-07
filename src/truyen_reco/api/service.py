@@ -140,6 +140,13 @@ class RecommenderService:
                 minlength=len(self.item_index))
             self.new_titles = ContentToALS(
                 content, self.rerank["sources"].als_items, known)
+            # Truyện mới chưa được người đọc nào sàng lọc: loại thêm Ecchi, vì
+            # nhãn 18+ của nguồn không bắt hết bìa gợi cảm
+            self.new_lane_ok = np.ones(len(self.item_index), dtype=bool)
+            for row in self.media.itertuples(index=False):
+                position = self.item_index.get(row.media_id)
+                if position is not None and "Ecchi" in row.genres:
+                    self.new_lane_ok[position] = False
         self.auto_engine = auto_engine or ("rerank" if self.rerank else "hybrid")
 
         self.titles = dict(zip(self.media["media_id"], self.media["title"]))
@@ -295,13 +302,8 @@ class RecommenderService:
             past = History(np.asarray(history, dtype=np.int64),
                            np.ones(len(history)))
         scores = self.new_titles.scores(self.rerank["sources"].als_user(past))
-        allowed = self.allowed(countries) & self.new_titles.new
-        # Truyện mới chưa được người đọc nào sàng lọc: loại thêm Ecchi, vì
-        # nhãn 18+ của nguồn không bắt hết bìa gợi cảm
-        for row in self.media.itertuples(index=False):
-            position = self.item_index.get(row.media_id)
-            if position is not None and allowed[position] and "Ecchi" in row.genres:
-                allowed[position] = False
+        allowed = (self.allowed(countries) & self.new_titles.new
+                   & self.new_lane_ok)
         positions = masked_top_k(scores, allowed, set(history), top_k)
 
         theme = self.facet_vectors["theme"]

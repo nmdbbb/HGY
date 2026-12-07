@@ -39,7 +39,7 @@
   \caption{Gợi ý cho người đọc có lịch sử}
 \end{figure}
 \subsection{Làn truyện mới}
-\noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS, đạt NDCG@10 $0{,}093$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do rò rỉ đã nêu ở Chương~\ref{chap:eval}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
+\noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS (đơn giản hơn bộ xếp học trộn, vốn đạt $0{,}105$ ở Chương~\ref{chap:eval}), đạt NDCG@10 $0{,}093$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do rò rỉ đã nêu ở Chương~\ref{chap:eval}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
 \begin{figure}[H]\centering
   \smartimage{assets/demo-truyen-moi.png}{Ảnh demo: làn truyện mới}
   \caption{Làn truyện mới, chưa ai đọc}
@@ -64,4 +64,4 @@
 \end{itemize}
 
 \section{Kiểm thử và độ trễ}
-\noindent Đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) trong lúc máy đang chạy huấn luyện: nạp dịch vụ khoảng $4$ giây; gợi ý cho người đọc mẫu có trung vị $35$~ms và lớn nhất $63$~ms ($20$ yêu cầu), thấp hơn ngưỡng $300$~ms. Đây là phép đo nhỏ, không phải kiểm thử tải. Kho mã có $132$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI.
+\noindent Đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) trong lúc máy đang chạy huấn luyện, với $25$ yêu cầu của người đọc mẫu: danh sách chính có trung vị $28$~ms và p95 là $45$~ms, làn truyện mới có trung vị $16$~ms và p95 là $23$~ms, thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ khoảng $4$ giây. Đây là phép đo nhỏ, không phải kiểm thử tải. Kho mã có $133$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
