@@ -122,6 +122,7 @@ def table_for(ranker, users, targets, rng, negatives):
         wrong = np.flatnonzero(~label)
         keep = np.concatenate([np.flatnonzero(label), rng.choice(
             wrong, min(negatives, len(wrong)), replace=False)])
+        keep = rng.permutation(keep)  # không để mẫu đúng đứng đầu khi có hoà
         features.append(table[keep])
         labels.append(label[keep].astype(np.int8))
         groups.append(len(keep))

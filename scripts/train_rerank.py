@@ -135,6 +135,9 @@ def ranking_table(model, cases, rng, negatives=200):
         keep = np.concatenate([
             np.flatnonzero(label),
             rng.choice(wrong, min(negatives, len(wrong)), replace=False)])
+        # BẮT BUỘC xáo: LightGBM phá hoà theo thứ tự dòng, để mẫu đúng đứng
+        # đầu thì NDCG kiểm bị thổi phồng và dừng sớm ngay ở cây đầu tiên.
+        keep = rng.permutation(keep)
         features.append(table[keep])
         labels.append(label[keep].astype(np.int8))
         groups.append(len(keep))
@@ -159,7 +162,8 @@ def train_ranker(model, cases, fresh, max_users=5000, seed=0):
         n_jobs=4, random_state=seed, verbose=-1)
     ranker.fit(x, y, group=g, eval_set=[(xd, yd)], eval_group=[gd],
                eval_at=[10], callbacks=[lgb.early_stopping(50, verbose=False)])
-    return ranker, dev_cases
+    n_new = len(fresh) // 5
+    return ranker, dev_cases, n_new
 
 
 def rank(model, ranker, history, k=10, drop=()):
@@ -196,14 +200,18 @@ def main():
         fit, item_index, cutoff_v, content, log=log)
     tuning = tune_sources(model, fit, item_index, cases)
 
-    ranker, dev_cases = train_ranker(model, cases, fresh)
-    validation = {name: float(np.mean(
-        [ndcg(top_from_vector(model.scores(h)[name], h), t)
-         for h, t in dev_cases])) for name in SOURCES}
-    validation["rerank"] = float(np.mean(
-        [ndcg(rank(model, ranker, h), t) for h, t in dev_cases]))
-    log("validation (dev) " + "  ".join(f"{k}={v:.4f}"
-                                        for k, v in validation.items()))
+    ranker, dev_cases, n_new = train_ranker(model, cases, fresh)
+    groups = {"known": dev_cases[:-n_new], "new": dev_cases[-n_new:]}
+    validation = {}
+    for group, members in groups.items():
+        row = validation[group] = {name: float(np.mean(
+            [ndcg(top_from_vector(model.scores(h)[name], h), t)
+             for h, t in members])) for name in SOURCES}
+        row["rerank"] = float(np.mean(
+            [ndcg(rank(model, ranker, h), t) for h, t in members]))
+        row["n"] = len(members)
+        log(f"validation {group} " + "  ".join(f"{k}={v:.4f}"
+                                              for k, v in row.items() if k != "n"))
     importance = dict(zip(FEATURES, (ranker.booster_.feature_importance(
         importance_type="gain")).tolist()))
     chosen = {"ease_reg": model.ease_reg, "rp3_alpha": model.rp3_alpha,
