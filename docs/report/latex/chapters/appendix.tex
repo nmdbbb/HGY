@@ -46,27 +46,35 @@
   Nội dung & 0,0246 & 0,0557\\
   Item-KNN & 0,0967 & 0,0990\\
   Item-KNN Pearson & 0,0797 & 0,1020\\
-  User-KNN \pending{trích dẫn} & 0,1195 & 0,0900\\
+  User-KNN~\cite{resnick1994} & 0,1195 & 0,0900\\
   Session-KNN ($L=5$, giảm $0{,}7$) & 0,0925 & 0,1271\\
   Luật kết hợp (tổng độ tin cậy) & 0,1010 & 0,0796\\
   ALS & 0,1177 & 0,0756\\
-  BPR-MF \pending{trích dẫn} & 0,0889 & 0,0537\\
+  BPR-MF~\cite{rendle2009} & 0,0889 & 0,0537\\
   Content-boosted CF & 0,1137 & 0,0696\\
   Lai ghép có trọng số & 0,0876 & 0,1283\\
-  NeuMF \pending{trích dẫn} & 0,0926 & 0,0672\\
-  LightGCN \pending{trích dẫn} & 0,1186 & 0,0793\\
-  GRU4Rec \pending{trích dẫn} & 0,0878 & 0,0744\\
-  SASRec \pending{trích dẫn} & 0,1314$^{*}$ & 0,0504$^{*}$\\
-  CL4SRec \pending{trích dẫn} & 0,0639$^{*}$ & 0,0455$^{*}$\\
-  NRMS-style \pending{trích dẫn} & 0,0668 & 0,0321\\
+  NeuMF~\cite{he2017} & 0,0926 & 0,0672\\
+  LightGCN~\cite{he2020} & 0,1186 & 0,0793\\
+  GRU4Rec~\cite{hidasi2016} & 0,0878 & 0,0744\\
+  SASRec~\cite{kang2018} & 0,1314$^{*}$ & 0,0504$^{*}$\\
+  CL4SRec~\cite{xie2022} & 0,0639$^{*}$ & 0,0455$^{*}$\\
+  NRMS-style~\cite{wu2019} & 0,0668 & 0,0321\\
 \end{longtable}}
 
 \chapter{Tái lập thí nghiệm}
-\noindent Dữ liệu không nằm trong git. Không chạy \id{train.py} trực tiếp vào \id{data/processed} vì tập chia sẽ đổi; làm trên bản sao. \pending{Commit cuối, phiên bản môi trường, seed}
+\label{app:repro}
+\noindent Dữ liệu không nằm trong git. Không chạy \id{train.py} trực tiếp vào \id{data/processed} vì tập chia sẽ đổi; làm trên bản sao. Môi trường đã dùng cho các số trong báo cáo là Python $3.12$, numpy $2.5$, scipy $1.18$, pandas $3.1$, scikit-learn $1.9$, torch $2.15$ và LightGBM $4.7$ trên máy macOS $8$~GB, chỉ dùng CPU. Các lệnh sau lần lượt dựng dữ liệu, chạy phương pháp đối chiếu, học hệ xếp hạng nhiều nguồn, xếp truyện mới, kiểm định và sinh bảng.
 \begin{codeblock}
-pip install -e ".[dev,demo]" torch
-python scripts/crawl_anilist.py discover
+pip install -e ".[dev,demo]"
 python scripts/train.py
 python scripts/train_embedding.py --epochs 30 --save
-python scripts/crossarm_knn.py --out-dir data/processed
+python scripts/train_rerank.py --out-dir data/processed --work data/rr
+python scripts/train_newitem.py --out-dir data/processed --work data/ni --no-art
+python scripts/bootstrap_score.py --out-dir data/processed_v2 \
+    --tag nen --baselines
+python scripts/bootstrap_rerank.py --rerank data/rr \
+    --baselines data/processed_v2/per_user/nen.npz \
+    --out docs/report/ket-qua/anilist_rerank.json
+python scripts/make_report_tables.py
 \end{codeblock}
+\noindent Bảng trong Chương~\ref{chap:eval} được sinh tự động từ các tệp trong \id{docs/report/ket-qua/}, mỗi tệp ghi kèm số người được chấm. Hạt giống ngẫu nhiên được cố định trong mã.
