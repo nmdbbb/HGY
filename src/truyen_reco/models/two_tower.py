@@ -35,6 +35,43 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+# Nhiệt độ softmax, dùng chung cho lúc học và lúc phục vụ.
+TEMPERATURE = 0.07
+
+
+def score_logits(cosine, bias=None, gate=1.0, temperature=TEMPERATURE):
+    """`(cos + g·bias) / T` — công thức điểm duy nhất của hai tháp.
+
+    Cộng số hạng độ phổ biến TRƯỚC rồi mới chia nhiệt độ. Bản phục vụ cũ chia
+    `cos` rồi mới cộng, làm `g·bias` yếu đi 1/T ≈ 14 lần so với lúc học.
+    """
+    if bias is not None:
+        cosine = cosine + gate * bias
+    return cosine / temperature
+
+
+def training_logits(positive, negative, positive_bias=None, negative_bias=None,
+                    gate=1.0, correction=None, blocked=None):
+    """Logit của softmax lấy mẫu; cột 0 là mẫu dương, các cột sau là mẫu âm.
+
+    `correction` là `log q` của từng ứng viên âm (Yi et al. 2019) và được trừ
+    SAU khi chia nhiệt độ: nó là hiệu chỉnh xác suất lấy mẫu nên nằm ở thang
+    logit. Bản cũ trừ trước khi chia, tức mạnh gấp 1/T ≈ 14 lần.
+
+    Chỉ cột âm được hiệu chỉnh. Công thức trong bài Yi 2019 hiệu chỉnh cả mẫu
+    dương; chỗ khác này được giữ nguyên và ghi ở mục Phương pháp.
+
+    `blocked` đánh dấu mẫu âm trùng mục dương của chính dòng đó (âm giả).
+    """
+    positive = score_logits(positive, positive_bias, gate)
+    negative = score_logits(negative, negative_bias, gate)
+    if correction is not None:
+        negative = negative - correction
+    if blocked is not None:
+        negative = negative.masked_fill(blocked, -1e4)
+    return torch.cat([positive, negative], dim=1)
+
+
 def unit(vectors, eps=1e-8):
     """Chuẩn hoá L2 để tích trong là cosine.
 
@@ -387,10 +424,9 @@ class ServedTwoTower:
 
         pooled = pool_history(self.item_raw, index, weight)
         vector = self.model.user_vectors(pooled, user_ids, drop_id=False)
-        scores = self.item_unit @ vector.squeeze(0) / 0.07
-        if self.item_bias is not None:
-            scores = scores + self.gate(user_ids, n_history) * self.item_bias
-        return scores.numpy()
+        gate = 1.0 if self.item_bias is None else self.gate(user_ids, n_history)
+        return score_logits(self.item_unit @ vector.squeeze(0),
+                            self.item_bias, gate).numpy()
 
     def top_k(self, user=None, history_positions=(), k=10):
         scores = self.scores(user, history_positions)

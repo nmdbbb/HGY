@@ -214,6 +214,38 @@ def test_blob_without_a_gate_is_unaffected():
     assert served.gate(torch.tensor([0]), 3) == 1.0
 
 
+# ---- công thức chấm lúc phục vụ phải là công thức lúc học (M2) ---------
+@pytest.mark.parametrize("user, picks", [("a", []), (None, [0, 1])])
+def test_served_scores_follow_the_training_formula(user, picks):
+    """Học: `(cos + g·bias) / 0,07`. Phục vụ phải đúng như vậy.
+
+    Bản lỗi chấm `cos / 0,07 + g·bias`, tức đầu độ phổ biến bị yếu đi khoảng
+    14 lần. Phải dùng blob CÓ đầu thời điểm và cổng khác 1, nếu không hai công
+    thức cho cùng một thứ và lỗi lọt qua.
+    """
+    model, blob, raw = gated_blob()
+    served = ServedTwoTower(blob)
+
+    with torch.no_grad():
+        if user is None:
+            index = torch.full((1, 4), -1, dtype=torch.long)
+            weight = torch.zeros((1, 4))
+            index[0, :len(picks)] = torch.tensor(picks)
+            weight[0, :len(picks)] = 1.0
+            user_ids, n_history = None, len(picks)
+        else:
+            index = blob["hist_index"][0:1]
+            weight = blob["hist_weight"][0:1]
+            user_ids, n_history = torch.tensor([0]), 3
+        vector = model.user_vectors(
+            pool_history(raw, index, weight), user_ids, drop_id=False)
+        gate = model.trend_weight(user_ids, n_history).squeeze()
+        expected = ((unit(raw) @ vector.squeeze(0)
+                     + gate * blob["item_bias"]) / 0.07).numpy()
+
+    assert np.allclose(served.scores(user, picks), expected, atol=1e-4)
+
+
 # ---- định tuyến theo lịch sử (engine mặc định) -------------------------
 def routed_pair():
     _, cold_blob, _ = tiny_blob(use_time=True)
