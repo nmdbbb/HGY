@@ -17,7 +17,11 @@ from truyen_reco.models.collaborative import ALS, PopularityModel
 from truyen_reco.models.content_based import FacetModel
 from truyen_reco.models.hybrid import HybridRecommender
 from truyen_reco.models.new_titles import ContentToALS
-from truyen_reco.models.rerank import History, build_histories_with_confidence
+from truyen_reco.models.rerank import (
+    History,
+    build_histories_with_confidence,
+    discovery_scores,
+)
 from truyen_reco.models.two_tower import RoutedTwoTower, ServedTwoTower
 
 DEFAULT_DIR = Path(os.environ.get("TRUYEN_RECO_ARTIFACTS", "data/processed"))
@@ -131,6 +135,9 @@ class RecommenderService:
             known[train["media_id"].map(self.item_index).dropna().astype(int)] = True
             content = np.hstack([self.facet_vectors["theme"],
                                  self.facet_vectors["creator"]])
+            self.read_counts = np.bincount(
+                train["media_id"].map(self.item_index).dropna().astype(int),
+                minlength=len(self.item_index))
             self.new_titles = ContentToALS(
                 content, self.rerank["sources"].als_items, known)
         self.auto_engine = auto_engine or ("rerank" if self.rerank else "hybrid")
@@ -225,7 +232,8 @@ class RecommenderService:
                    else dict(self.model.base_weights))
         return items, {"facet_scores": facet_scores, "weights": weights}
 
-    def _rerank_items(self, user_id, history, allowed, blocked, k):
+    def _rerank_items(self, user_id, history, allowed, blocked, k,
+                      discovery=0.0):
         """Xếp hạng nhiều nguồn. Lý do là truyện trong lịch sử có nhiều người
         đọc chung nhất với truyện được gợi (đúng tín hiệu nguồn láng giềng)."""
         sources, ranker = self.rerank["sources"], self.rerank["ranker"]
@@ -240,8 +248,13 @@ class RecommenderService:
                                  blocked | set(ids.tolist()), k - len(ids))
         else:
             extra = np.zeros(0, dtype=int)
-        order = (ids[np.argsort(-ranker.predict(table), kind="stable")]
-                 if len(ids) else ids)
+        order = ids
+        if len(ids):
+            scores = ranker.predict(table)
+            if discovery > 0:
+                scores = discovery_scores(scores, self.read_counts[ids],
+                                          discovery)
+            order = ids[np.argsort(-scores, kind="stable")]
         positions = np.concatenate([order[:k], extra]).astype(int)
 
         profile = self.facets.profile(history) if history else {}
@@ -324,7 +337,8 @@ class RecommenderService:
         return items, detail
 
     def recommend(self, user_id=None, picked_ids=None, top_k=10,
-                  countries=None, engine="auto"):
+                  countries=None, engine="auto", discovery=0.0):
+        """discovery > 0 đẩy truyện ít người đọc lên (chỉ với `rerank`)."""
         picked = [self.item_index[m] for m in (picked_ids or [])
                   if m in self.item_index]
         stored = self.history.get(user_id, []) if user_id else []
@@ -336,7 +350,7 @@ class RecommenderService:
         engine = self.resolve_engine(engine)
         if engine == "rerank" and self.rerank:
             items, detail = self._rerank_items(user_id, history, allowed,
-                                               blocked, top_k)
+                                               blocked, top_k, discovery)
         elif engine in self.towers:
             items, detail = self._tower_items(engine, user_id, history,
                                               allowed, blocked, top_k)

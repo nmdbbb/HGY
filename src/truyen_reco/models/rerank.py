@@ -81,6 +81,19 @@ class TreeEnsemble:
             node = np.where(inner, step, node)
 
 
+def discovery_scores(scores, counts, strength):
+    """Trộn điểm xếp hạng với độ hiếm: strength = 0 giữ nguyên thứ tự.
+
+    Cả hai được chuẩn hoá trong tập ứng viên của từng người, nên một mức
+    strength có cùng ý nghĩa cho mọi người.
+    """
+    def standard(values):
+        values = np.asarray(values, np.float64)
+        return (values - values.mean()) / max(values.std(), 1e-9)
+
+    return standard(scores) - strength * standard(np.log1p(counts))
+
+
 def unit_rows(matrix):
     matrix = np.asarray(matrix, dtype=np.float32)
     norm = np.linalg.norm(matrix, axis=1, keepdims=True)

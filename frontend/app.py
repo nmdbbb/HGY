@@ -45,6 +45,11 @@ with st.sidebar:
         "Loại truyện", options=list(COUNTRY_LABEL),
         format_func=lambda c: COUNTRY_LABEL[c], default=list(COUNTRY_LABEL))
     top_k = st.slider("Số gợi ý", 5, 30, 10)
+    discovery = st.slider(
+        "Ưu tiên truyện ít người biết", 0.0, 0.8, 0.0, 0.1,
+        help="0 là chính xác nhất. Ở 0,2 phép đo offline cho tỉ lệ người có "
+             "gợi ý trúng gần như giữ nguyên, truyện ít người biết tăng từ "
+             "12% lên 21%. Kéo cao hơn thì độ chính xác giảm rõ.")
     engine = st.radio(
         "Kiểu gợi ý",
         options=["auto", "feed", "discover", "gated", "hybrid"]
@@ -121,7 +126,8 @@ st.divider()
 st.subheader("2. Gợi ý cho bạn")
 
 result = service.recommend(user_id=user_id, picked_ids=picked, top_k=top_k,
-                           countries=wanted or None, engine=engine)
+                           countries=wanted or None, engine=engine,
+                           discovery=discovery)
 
 if result["engine"] != engine and engine != "auto":
     st.warning(f"Chưa có trọng số hai tháp cho **{engine}** — đang dùng "

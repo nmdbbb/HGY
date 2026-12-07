@@ -8,6 +8,7 @@ from truyen_reco.models.rerank import (
     History,
     MultiSource,
     TreeEnsemble,
+    discovery_scores,
     ease_weights,
     rp3_weights,
 )
@@ -75,3 +76,10 @@ def test_candidates_respect_history_and_allowed_mask():
     assert len(ids) and table.shape == (len(ids), len(FEATURES))
     assert not set(ids.tolist()) & {0, 2, 4, 6}
     assert (ids % 2 == 0).all()
+
+
+def test_discovery_strength_zero_keeps_order_and_large_prefers_rare():
+    scores = np.array([3.0, 2.0, 1.0])
+    counts = np.array([1000, 100, 1])
+    assert np.argsort(-discovery_scores(scores, counts, 0.0)).tolist() == [0, 1, 2]
+    assert np.argsort(-discovery_scores(scores, counts, 10.0)).tolist() == [2, 1, 0]

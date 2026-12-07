@@ -162,6 +162,16 @@ def business_table():
            "Độ phủ"], rows)
 
 
+def discovery_table():
+    data = load("anilist_kham_pha")
+    rows = [[num(r["lambda"], 1), num(r["ndcg"]), pct(r["hit_rate"]),
+             pct(r["coverage"]), pct(r["tail_share"])] for r in data["rows"]]
+    table("kham_pha", "Đánh đổi giữa độ chính xác và khám phá khi tăng mức ưu "
+          r"tiên truyện ít người đọc $\lambda$ (AniList, lát all, $7.510$ người)",
+          "tab:discovery", "Y C{2.3cm} C{2.3cm} C{2.3cm} C{3.2cm}",
+          [r"$\lambda$", "NDCG@10", "HR@10", "Độ phủ", "Tỉ lệ đuôi dài"], rows)
+
+
 def content_table():
     rows = []
     for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
@@ -276,6 +286,7 @@ def main():
     new_item_table("moi_goodreads", "goodreads_newitem_hoc",
                    "Truyện mới trên Goodreads, $2.872$ truyện, $8.791$ người")
     business_table()
+    discovery_table()
     content_table()
     criteria_table()
     figure()

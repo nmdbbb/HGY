@@ -29,6 +29,7 @@ def recommend(request: RecommendRequest):
         user_id=request.user_id,
         picked_ids=request.picked_ids,
         top_k=request.top_k,
+        discovery=request.discovery,
         countries=request.countries,
         engine=request.engine,
     )

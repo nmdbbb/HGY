@@ -76,7 +76,12 @@
 \noindent NDCG khó diễn giải với người ra quyết định, nên Bảng~\ref{tab:business} nói lại kết quả bằng hai đại lượng: tỉ lệ người đọc thấy ít nhất một truyện họ thật sự đọc trong mười gợi ý, và tỉ lệ danh mục từng được gợi ý.
 \input{chapters/gen/nghiep_vu}
 
-\noindent Trên AniList, tỉ lệ này tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, tức thêm khoảng $12$ người trong mỗi $100$ người đọc có được một gợi ý trúng; trên Goodreads là từ $27{,}3\%$ lên $42{,}2\%$. Đổi lại, trên AniList độ phủ giảm từ $18{,}6\%$ xuống $7{,}4\%$: danh sách chính xác hơn nhưng dồn vào ít truyện hơn, bất lợi cho tác giả ít người biết. Đây là đánh đổi mà nền tảng phải chọn, và là lý do demo giữ riêng một làn khám phá. Các số này đo khả năng đoán đúng hành vi trong quá khứ, chưa phải mức tăng đọc tiếp hay giữ chân khi triển khai.
+\noindent Trên AniList, tỉ lệ này tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, tức thêm khoảng $12$ người trong mỗi $100$ người đọc có được một gợi ý trúng; trên Goodreads là từ $27{,}3\%$ lên $42{,}2\%$. Đổi lại, trên AniList độ phủ giảm từ $18{,}6\%$ xuống $7{,}4\%$: danh sách chính xác hơn nhưng dồn vào ít truyện hơn, bất lợi cho tác giả ít người biết. Đây là đánh đổi mà nền tảng phải chọn. Các số này đo khả năng đoán đúng hành vi trong quá khứ, chưa phải mức tăng đọc tiếp hay giữ chân khi triển khai.
+
+\noindent Đánh đổi này điều chỉnh được mà không phải học lại mô hình: trộn điểm xếp hạng (chuẩn hóa theo từng người) với trừ đi $\lambda$ lần độ phổ biến đã chuẩn hóa. Bảng~\ref{tab:discovery} đo vài mức, trong đó ``đuôi dài'' là các truyện nằm ngoài nhóm đầu chiếm một nửa tổng lượt đọc.
+\input{chapters/gen/kham_pha}
+
+\noindent Ở $\lambda = 0{,}2$, tỉ lệ người có gợi ý trúng gần như giữ nguyên ($53{,}5\%$ so với $53{,}7\%$) và NDCG giảm khoảng $5\%$, trong khi độ phủ tăng từ $7{,}4\%$ lên $10{,}6\%$ và tỉ lệ truyện đuôi dài trong danh sách tăng từ $12\%$ lên $21\%$. Từ $\lambda = 0{,}4$ trở lên, độ chính xác giảm nhanh. Bảng này mô tả đánh đổi trên tập kiểm tra; nhóm không dùng nó để chọn $\lambda$ cho các số kết quả, và demo để người dùng tự chỉnh.
 
 \section{Truyện mới}
 \subsection{Rò rỉ qua việc có hay không có ảnh bìa}

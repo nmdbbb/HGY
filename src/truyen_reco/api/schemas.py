@@ -31,6 +31,10 @@ class RecommendRequest(BaseModel):
                     "xếp lại theo bốn mặt nội dung. feed, discover, gated: ba "
                     "mô hình hai tháp, chọn tường minh; discover chấm được cả "
                     "truyện mới. Số đo xem docs/report/muc-danh-gia.md.")
+    discovery: float = Field(
+        default=0.0, ge=0.0, le=2.0,
+        description="Ưu tiên truyện ít người đọc, chỉ áp cho rerank. 0 là "
+                    "chính xác nhất.")
 
 
 class RecommendResponse(BaseModel):
