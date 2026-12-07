@@ -193,6 +193,8 @@ def main():
     parser.add_argument("--work", required=True, type=Path,
                         help="thư mục ghi mô hình và kết quả (ngoài git)")
     parser.add_argument("--ease-items", type=int, default=6000)
+    parser.add_argument("--seed", type=int, default=0,
+                        help="seed lấy mẫu và học bộ xếp hạng")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
 
@@ -209,7 +211,7 @@ def main():
         fit, item_index, cutoff_v, content, log=log)
     tuning = tune_sources(model, fit, item_index, cases)
 
-    ranker, dev_cases, n_new = train_ranker(model, cases, fresh)
+    ranker, dev_cases, n_new = train_ranker(model, cases, fresh, seed=args.seed)
     groups = {"known": dev_cases[:-n_new], "new": dev_cases[-n_new:]}
     validation = {}
     for group, members in groups.items():

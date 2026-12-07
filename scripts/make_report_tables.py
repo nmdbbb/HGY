@@ -162,6 +162,15 @@ def business_table():
            "Độ phủ"], rows)
 
 
+def seed_table():
+    data = load("anilist_rerank_seed")
+    rows = [[str(r["seed"]), str(r["trees"]), *[num(r[s]) for s in SLICES]]
+            for r in data["rows"]]
+    table("seed", "NDCG@10 của hệ nhiều nguồn trên AniList khi đổi hạt giống "
+          "lấy mẫu và học bộ xếp hạng", "tab:seeds",
+          "C{1.2cm} C{1.6cm} Y Y C{2.4cm} Y", ["Seed", "Số cây", *HEAD], rows)
+
+
 def discovery_table():
     data = load("anilist_kham_pha")
     rows = [[num(r["lambda"], 1), num(r["ndcg"]), pct(r["hit_rate"]),
@@ -287,6 +296,7 @@ def main():
                    "Truyện mới trên Goodreads, $2.872$ truyện, $8.791$ người")
     business_table()
     discovery_table()
+    seed_table()
     content_table()
     criteria_table()
     figure()

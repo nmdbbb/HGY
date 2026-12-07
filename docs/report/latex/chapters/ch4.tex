@@ -59,6 +59,9 @@
 
 \noindent Trên lát all, hệ nhiều nguồn đạt $0{,}1502$, cao hơn đối thủ đơn lẻ tốt nhất là EASE ($0{,}1372$) khoảng $9{,}5\%$ và cao hơn ALS khoảng $37\%$. Mức chênh lớn hơn ở lát warm, còn ở sparse\_user hệ nhiều nguồn chưa khác biệt với RP3beta. Đáng chú ý là hai phương pháp đóng dạng, EASE và RP3beta, vượt cả ALS, Item-KNN lẫn mô hình hai tháp ở phần lớn các lát; nếu không đưa chúng vào, nhóm đã đánh giá quá cao các mô hình của mình.
 
+\noindent Kết quả này không phụ thuộc một lần học may mắn: Bảng~\ref{tab:seeds} cho thấy khi đổi hạt giống, điểm lát all dao động trong khoảng $0{,}149$--$0{,}150$ và luôn cao hơn EASE, dù số cây được chọn thay đổi đáng kể. Lát nhỏ hơn dao động nhiều hơn. Các số chính trong chương lấy từ seed $0$.
+\input{chapters/gen/seed}
+
 \subsection{Lặp lại trên Goodreads}
 \noindent Toàn bộ quy trình (học các nguồn, chọn tham số trên validation, học bộ xếp hạng) được chạy lại trên Goodreads, bộ đã được khớp về số tương tác và cỡ danh mục. Bảng~\ref{tab:goodreads-main} và Bảng~\ref{tab:goodreads-ci} cho kết quả, còn Hình~\ref{fig:ndcg-all} đặt hai bộ cạnh nhau.
 \input{chapters/gen/goodreads_chinh}
