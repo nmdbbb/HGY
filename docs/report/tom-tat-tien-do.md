@@ -19,7 +19,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 | Tiêu chí | Hai tháp huấn luyện lại | Hệ nhiều nguồn (thăm dò) |
 |---|---|---|
 | T1, T2 (người có lịch sử, AniList) | đạt, nhưng vẫn thua EASE và RP3beta | đạt |
-| T3 (Goodreads) | chưa huấn luyện lại | đạt |
+| T3 (Goodreads) | **không đạt** (0,086 so với Session-KNN 0,102) | đạt |
 | T4, T5 (truyện mới, `discover` 3 seed) | **không đạt** | — |
 | T6 (người mới, +20% so phổ biến) | không đạt | đạt |
 | T7 (người mới, +20% so Item-KNN) | không đạt | **không đạt** (+16,5%) |
@@ -36,7 +36,7 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 
 | Nhóm | Việc |
 |---|---|
-| Mô hình | Hệ nhiều nguồn (EASE, RP3beta, LambdaRank), chọn tham số trên validation theo thời gian; bộ xếp truyện mới; sửa tiếp M1; huấn luyện lại `feed`, `gated` (1 seed) và `discover` (3 seed) |
+| Mô hình | Hệ nhiều nguồn (EASE, RP3beta, LambdaRank), chọn tham số trên validation theo thời gian; bộ xếp truyện mới; sửa tiếp M1; huấn luyện lại `feed`, `gated` trên cả hai bộ (1 seed) và `discover` trên AniList (3 seed) |
 | Đánh giá | Chạy cả hai bộ dữ liệu, bootstrap ghép cặp + Holm, 3 seed cho hệ mới, các phép bỏ từng mặt và xáo bìa, đo đánh đổi chính xác – khám phá |
 | Sản phẩm | API và demo dùng hệ mới; lý do "nhiều người đọc X cũng đọc bộ này"; làn truyện mới; núm khám phá; lọc 18+ và nước |
 | Tài liệu | Viết lại Chương 4 và 6, sửa Chương 1, 2, 3, 5, tóm tắt, phụ lục; bảng sinh tự động từ JSON; slide 14 trang; README |
