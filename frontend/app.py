@@ -70,7 +70,7 @@ def show_cards(cards, per_row=6):
     for position, card in enumerate(cards):
         with columns[position % per_row]:
             if card["cover_url"]:
-                st.image(card["cover_url"], use_container_width=True)
+                st.image(card["cover_url"], width="stretch")
             st.caption(f"{card['title'][:40]} · "
                        f"{COUNTRY_LABEL.get(card['country'], '?')}")
 
@@ -97,11 +97,11 @@ else:
     for position, card in enumerate(service.onboarding(n_options=12)):
         with columns[position % 6]:
             if card["cover_url"]:
-                st.image(card["cover_url"], use_container_width=True)
+                st.image(card["cover_url"], width="stretch")
             label = COUNTRY_LABEL.get(card["country"], "?")
             chosen = card["media_id"] in st.session_state.picked
             if st.button(("✓ " if chosen else "") + f"{card['title'][:28]}",
-                         key=f"pick-{card['media_id']}", use_container_width=True):
+                         key=f"pick-{card['media_id']}", width="stretch"):
                 if chosen:
                     st.session_state.picked.remove(card["media_id"])
                 else:
@@ -140,7 +140,7 @@ for card in result["items"]:
     left, right = st.columns([1, 5])
     with left:
         if card["cover_url"]:
-            st.image(card["cover_url"], use_container_width=True)
+            st.image(card["cover_url"], width="stretch")
     with right:
         st.markdown(f"**{card['title']}**  ·  {COUNTRY_LABEL.get(card['country'], '')}")
         st.write(card["reason"])
