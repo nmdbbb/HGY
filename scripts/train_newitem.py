@@ -31,6 +31,7 @@ from baseline_new_item import (
 
 from truyen_reco.evaluation import metrics
 from truyen_reco.evaluation.als_refit import fit_als
+from truyen_reco.evaluation.bootstrap import holm, paired_bootstrap, verdict
 from truyen_reco.models.rerank import unit_rows
 
 SIGNALS = ("mới ra trước", "cùng người sáng tác", "tag TF-IDF",
@@ -38,6 +39,34 @@ SIGNALS = ("mới ra trước", "cùng người sáng tác", "tag TF-IDF",
 FEATURES = ([f"{s} (điểm)" for s in SIGNALS] + [f"{s} (hạng)" for s in SIGNALS]
             + ["tag gần đây", "theme_sim", "art_sim", "country_share",
                "format_share", "history_len", "start_year"])
+# Nhóm bỏ-từng-phần. "bìa" phải bỏ cả khỏi hồi quy nội dung -> ALS, nếu không
+# nét vẽ vẫn lọt vào qua điểm hồi quy.
+ABLATIONS = ("không bìa", "bìa ngẫu nhiên", "không người sáng tác",
+             "không tag/chủ đề")
+
+
+def ablated(data, name, seed=0):
+    """Bản sao dữ liệu với một mặt nội dung bị xoá hoặc thay bằng nhiễu."""
+    facets = dict(data["facets"])
+    media = data["media"]
+    if name == "không bìa":
+        facets["art"] = np.zeros_like(facets["art"])
+    elif name == "bìa ngẫu nhiên":
+        # Xáo bìa giữa các truyện CÓ bìa: giữ phân phối, phá liên hệ
+        rng = np.random.default_rng(seed)
+        art = facets["art"].copy()
+        has = np.flatnonzero(np.abs(art).sum(axis=1) > 0)
+        art[has] = art[rng.permutation(has)]
+        facets["art"] = art
+    elif name == "không người sáng tác":
+        facets["creator"] = np.zeros_like(facets["creator"])
+        empty = [[] for _ in range(len(media))]
+        media = media.assign(staff_story_ids=empty, staff_art_ids=empty)
+    elif name == "không tag/chủ đề":
+        facets["theme"] = np.zeros_like(facets["theme"])
+        empty = [[] for _ in range(len(media))]
+        media = media.assign(tag_names=empty, tag_ranks=empty, genres=empty)
+    return dict(data, facets=facets, media=media)
 
 
 class NewItemRanker:
@@ -140,44 +169,45 @@ def main():
     train = pd.read_parquet(args.out_dir / "train.parquet")
     full = load_data(args.out_dir)
     data_v, targets, cutoff = validation_data(full, train)
-    ranker_v = NewItemRanker(data_v)
-    rng = np.random.default_rng(0)
-    users = sorted(targets)
-    users = [users[i] for i in rng.permutation(len(users))[:3000]]
-    n_dev = len(users) // 5
-    print(f"validation: mốc {cutoff:%Y-%m-%d}, {len(ranker_v.candidates):,} "
-          f"truyện mới mô phỏng, {len(users):,} người")
-    x, y, g = table_for(ranker_v, users[n_dev:], targets, rng, 150)
-    xd, yd, gd = table_for(ranker_v, users[:n_dev], targets, rng, 10**6)
-    model = lgb.LGBMRanker(
-        objective="lambdarank", n_estimators=600, learning_rate=0.03,
-        num_leaves=15, min_child_samples=200, subsample=0.8, subsample_freq=1,
-        colsample_bytree=0.8, reg_lambda=5.0, n_jobs=4, random_state=0,
-        verbose=-1)
-    model.fit(x, y, group=g, eval_set=[(xd, yd)], eval_group=[gd], eval_at=[10],
-              callbacks=[lgb.early_stopping(50, verbose=False)])
-    dev = float(model.best_score_["valid_0"]["ndcg@10"])
-    print(f"validation NDCG@10 (dev) {dev:.4f}, {model.best_iteration_} cây")
-
-    # --- test
-    ranker = NewItemRanker(full)
-    items = ranker.candidates
     reverse = full["reverse"]
 
-    def learned(user, history):
-        scores = model.predict(ranker.features(user, history), num_threads=4)
-        order = np.lexsort((user_rng(0, user).random(len(items)), -scores))
-        seen = set(history)
-        return [reverse[int(items[i])] for i in order if items[i] not in seen][:10]
+    def fit_ranker(data):
+        """Học bộ trộn trên mô phỏng validation của `data`."""
+        ranker_v = NewItemRanker(data)
+        rng = np.random.default_rng(0)
+        users = sorted(targets)
+        users = [users[i] for i in rng.permutation(len(users))[:3000]]
+        n_dev = len(users) // 5
+        print(f"validation: mốc {cutoff:%Y-%m-%d}, {len(ranker_v.candidates):,} "
+              f"truyện mới mô phỏng, {len(users):,} người")
+        x, y, g = table_for(ranker_v, users[n_dev:], targets, rng, 150)
+        xd, yd, gd = table_for(ranker_v, users[:n_dev], targets, rng, 10**6)
+        model = lgb.LGBMRanker(
+            objective="lambdarank", n_estimators=600, learning_rate=0.03,
+            num_leaves=15, min_child_samples=200, subsample=0.8,
+            subsample_freq=1, colsample_bytree=0.8, reg_lambda=5.0, n_jobs=4,
+            random_state=0, verbose=-1)
+        model.fit(x, y, group=g, eval_set=[(xd, yd)], eval_group=[gd],
+                  eval_at=[10], callbacks=[lgb.early_stopping(50, verbose=False)])
+        dev = float(model.best_score_["valid_0"]["ndcg@10"])
+        print(f"validation NDCG@10 (dev) {dev:.4f}, {model.best_iteration_} cây")
+        return model, dev
 
-    methods = {name: make_recommender(ranker.scorers[name], full, "new", 10)
-               for name in SIGNALS}
-    methods["học trộn"] = learned
-    report = {"validation_ndcg": dev, "new_items": int(len(items)),
-              "feature_gain": dict(zip(FEATURES, model.booster_.feature_importance(
-                  importance_type="gain").tolist())), "methods": {}}
+    def recommender(model, ranker):
+        items = ranker.candidates
+
+        def learned(user, history):
+            scores = model.predict(ranker.features(user, history), num_threads=4)
+            order = np.lexsort((user_rng(0, user).random(len(items)), -scores))
+            seen = set(history)
+            return [reverse[int(items[i])] for i in order
+                    if items[i] not in seen][:10]
+        return learned
+
+    report = {"methods": {}}
     per_user = {}
-    for name, recommend in methods.items():
+
+    def evaluate(name, recommend):
         got = metrics.evaluate(recommend, full["new_item"], full["history"], k=10,
                                max_users=10**9,
                                catalog_size=len(full["counts"]),
@@ -190,9 +220,31 @@ def main():
             "n_users": len(values)}
         print(f"TEST {name:<26} NDCG {got['ndcg']:.4f}  Recall {got['recall']:.4f}"
               f"  HR {got['hit_rate']:.4f}  người {len(values):,}", flush=True)
-    np.savez_compressed(args.work / "per_user.npz", **per_user)
+
+    model, dev = fit_ranker(data_v)
+    ranker = NewItemRanker(full)
+    report.update(validation_ndcg=dev, new_items=int(len(ranker.candidates)),
+                  feature_gain=dict(zip(FEATURES, model.booster_.feature_importance(
+                      importance_type="gain").tolist())))
+    for name in SIGNALS:
+        evaluate(name, make_recommender(ranker.scorers[name], full, "new", 10))
+    evaluate("học trộn", recommender(model, ranker))
     with open(args.work / "model.pkl", "wb") as handle:
         pickle.dump(model, handle)
+    for name in ABLATIONS:
+        smaller, _ = fit_ranker(ablated(data_v, name))
+        evaluate(name, recommender(smaller, NewItemRanker(ablated(full, name))))
+
+    np.savez_compressed(args.work / "per_user.npz", **per_user)
+    others = [n for n in per_user if n != "học trộn"]
+    rows = [{"a": "học trộn", "b": n,
+             **paired_bootstrap(per_user["học trộn"], per_user[n])} for n in others]
+    for row, adjusted in zip(rows, holm([r["p"] for r in rows])):
+        row["p_holm"] = adjusted
+        row["verdict"] = verdict(row)
+        print(f"học trộn - {row['b']:<26} {row['diff']:+.4f} "
+              f"[{row['ci_low']:+.4f}; {row['ci_high']:+.4f}] {row['verdict']}")
+    report["comparisons"] = rows
     (args.work / "newitem.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 

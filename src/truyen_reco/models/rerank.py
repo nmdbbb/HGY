@@ -31,6 +31,56 @@ FEATURES = (
 History = namedtuple("History", "positions confidence")
 
 
+class TreeEnsemble:
+    """Chấm điểm một mô hình cây đã học bằng LightGBM, chỉ cần numpy.
+
+    Phục vụ không nạp `lightgbm`: trên macOS, thư viện OpenMP của nó và của
+    torch đụng nhau trong cùng một tiến trình (sập hoặc treo).
+    """
+
+    def __init__(self, dump):
+        """dump: kết quả `Booster.dump_model()`."""
+        feature, threshold, left, right, value, roots = [], [], [], [], [], []
+
+        def add(node):
+            index = len(feature)
+            for column in (feature, threshold, left, right, value):
+                column.append(0)
+            if "leaf_value" in node:
+                feature[index] = -1
+                value[index] = node["leaf_value"]
+            else:
+                if node["decision_type"] != "<=":
+                    raise ValueError("chỉ hỗ trợ chia ngưỡng số")
+                feature[index] = node["split_feature"]
+                threshold[index] = node["threshold"]
+                left[index] = add(node["left_child"])
+                right[index] = add(node["right_child"])
+            return index
+
+        for tree in dump["tree_info"]:
+            roots.append(add(tree["tree_structure"]))
+        self.feature = np.asarray(feature, np.int32)
+        self.threshold = np.asarray(threshold, np.float64)
+        self.left = np.asarray(left, np.int32)
+        self.right = np.asarray(right, np.int32)
+        self.value = np.asarray(value, np.float64)
+        self.roots = np.asarray(roots, np.int32)
+
+    def predict(self, table):
+        table = np.asarray(table, np.float64)
+        node = np.tile(self.roots, (len(table), 1))
+        rows = np.arange(len(table))[:, None]
+        while True:
+            feature = self.feature[node]
+            inner = feature >= 0
+            if not inner.any():
+                return self.value[node].sum(axis=1)
+            go_left = table[rows, np.maximum(feature, 0)] <= self.threshold[node]
+            step = np.where(go_left, self.left[node], self.right[node])
+            node = np.where(inner, step, node)
+
+
 def unit_rows(matrix):
     matrix = np.asarray(matrix, dtype=np.float32)
     norm = np.linalg.norm(matrix, axis=1, keepdims=True)

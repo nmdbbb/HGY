@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import pickle
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from truyen_reco.models.cold_start import onboarding_grid, profile_from_picks
 from truyen_reco.models.collaborative import ALS, PopularityModel
 from truyen_reco.models.content_based import FacetModel
 from truyen_reco.models.hybrid import HybridRecommender
+from truyen_reco.models.rerank import History, build_histories_with_confidence
 from truyen_reco.models.two_tower import RoutedTwoTower, ServedTwoTower
 
 DEFAULT_DIR = Path(os.environ.get("TRUYEN_RECO_ARTIFACTS", "data/processed"))
@@ -25,20 +27,23 @@ DEFAULT_DIR = Path(os.environ.get("TRUYEN_RECO_ARTIFACTS", "data/processed"))
 #   gated     hai tháp, mỗi người một mức thích-truyện-phổ-biến riêng.
 #   hybrid    hai tầng: ứng viên từ ALS (người mới: độ phổ biến) rồi xếp lại
 #             theo bốn mặt nội dung.
+#   rerank    ứng viên từ nhiều nguồn rồi LambdaRank xếp lại
+#             (scripts/train_rerank.py); chính xác nhất trong các phép đo.
 #   auto      mặc định, đi theo AUTO_ENGINE bên dưới.
 # Không ghi số đo ở đây: số và nguồn của chúng nằm ở docs/report/muc-danh-gia.md.
-ENGINES = ("auto", "feed", "discover", "gated", "hybrid")
+ENGINES = ("auto", "rerank", "feed", "discover", "gated", "hybrid")
 TOWER_ENGINES = ("feed", "discover", "gated")
 
 # MỘT CHỖ DUY NHẤT quyết định `auto` đi đâu.
-#   "hybrid"  (hiện tại) hệ hai tầng. Trọng số feed/gated đã lưu được học theo
+#   "rerank"  (mặc định khi có mô hình) hệ xếp hạng nhiều nguồn.
+#   "hybrid"  (mặc định khi chưa có) hệ hai tầng. Trọng số feed/gated đã lưu được học theo
 #             công thức cũ; sau khi sửa cách chấm lúc phục vụ (M2) chúng kém đi,
 #             nên chưa dùng làm mặc định.
 #   "routed"  `feed` cho người chưa có lịch sử, `gated` cho người đã có. Đổi sang
 #             giá trị này khi đã có trọng số huấn luyện lại và O2 chấm đạt.
 # Đổi mà không sửa code: biến môi trường TRUYEN_RECO_AUTO_ENGINE.
-AUTO_ENGINES = ("hybrid", "routed")
-AUTO_ENGINE = os.environ.get("TRUYEN_RECO_AUTO_ENGINE", "hybrid")
+AUTO_ENGINES = ("rerank", "hybrid", "routed")
+AUTO_ENGINE = os.environ.get("TRUYEN_RECO_AUTO_ENGINE")
 
 
 def masked_top_k(scores, allowed, blocked, k):
@@ -60,9 +65,8 @@ def masked_top_k(scores, allowed, blocked, k):
 
 class RecommenderService:
     def __init__(self, out_dir=DEFAULT_DIR, auto_engine=AUTO_ENGINE):
-        if auto_engine not in AUTO_ENGINES:
+        if auto_engine is not None and auto_engine not in AUTO_ENGINES:
             raise ValueError(f"auto_engine phải là một trong {AUTO_ENGINES}")
-        self.auto_engine = auto_engine
         out_dir = Path(out_dir)
         blob = np.load(out_dir / "facets.npz", allow_pickle=False)
         meta = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
@@ -111,6 +115,18 @@ class RecommenderService:
             self.towers["auto"] = RoutedTwoTower(self.towers["feed"],
                                                  self.towers["gated"])
 
+        # Hệ xếp hạng nhiều nguồn. Tệp pickle do chính train_rerank.py ghi ra;
+        # chỉ nạp tệp mình tạo, không nạp tệp từ người khác.
+        self.rerank = None
+        model_path = Path(os.environ.get("TRUYEN_RECO_RERANK",
+                                         out_dir / "rerank" / "model.pkl"))
+        if model_path.exists():
+            with open(model_path, "rb") as handle:
+                self.rerank = pickle.load(handle)
+            self.rerank_history = build_histories_with_confidence(
+                train, self.item_index)
+        self.auto_engine = auto_engine or ("rerank" if self.rerank else "hybrid")
+
         self.titles = dict(zip(self.media["media_id"], self.media["title"]))
         self.countries = dict(zip(self.media["media_id"], self.media["country"]))
         self.covers = dict(zip(self.media["media_id"], self.media["cover_url"]))
@@ -138,6 +154,8 @@ class RecommenderService:
         """Đổi `auto` thành engine thật; engine chọn tường minh giữ nguyên."""
         if engine != "auto" or self.auto_engine == "hybrid":
             return "hybrid" if engine == "auto" else engine
+        if self.auto_engine == "rerank":
+            return "rerank" if self.rerank else "hybrid"
         if "auto" in self.towers:
             return "auto"
         return "feed" if "feed" in self.towers else "hybrid"
@@ -199,6 +217,46 @@ class RecommenderService:
                    else dict(self.model.base_weights))
         return items, {"facet_scores": facet_scores, "weights": weights}
 
+    def _rerank_items(self, user_id, history, allowed, blocked, k):
+        """Xếp hạng nhiều nguồn. Lý do là truyện trong lịch sử có nhiều người
+        đọc chung nhất với truyện được gợi (đúng tín hiệu nguồn láng giềng)."""
+        sources, ranker = self.rerank["sources"], self.rerank["ranker"]
+        past = self.rerank_history.get(user_id)
+        if past is None:
+            past = History(np.asarray(history, dtype=np.int64),
+                           np.ones(len(history)))
+        ids, table, _ = sources.candidates(past, blocked=blocked,
+                                           allowed=allowed)
+        if len(ids) < k:  # bộ lọc hẹp: bù bằng truyện phổ biến được phép
+            extra = masked_top_k(sources.pop_score, allowed,
+                                 blocked | set(ids.tolist()), k - len(ids))
+        else:
+            extra = np.zeros(0, dtype=int)
+        order = (ids[np.argsort(-ranker.predict(table), kind="stable")]
+                 if len(ids) else ids)
+        positions = np.concatenate([order[:k], extra]).astype(int)
+
+        profile = self.facets.profile(history) if history else {}
+        scored = (self.facets.score(profile, positions) if profile else
+                  {name: np.full(len(positions), np.nan)
+                   for name in self.facets.names})
+        facet_scores = {name: {int(p): float(v[i])
+                               for i, p in enumerate(positions)}
+                        for name, v in scored.items()}
+        anchors = {}
+        safe_history = [p for p in history if self.safe[p]]
+        if safe_history:
+            shared = sources.knn[safe_history][:, positions].toarray()
+            for column, position in enumerate(positions):
+                row = int(shared[:, column].argmax())
+                if shared[row, column] > 0:
+                    anchors[int(position)] = safe_history[row]
+        items = [self.reverse_item[int(p)] for p in positions]
+        weights = (self.model.user_weights(history) if history
+                   else dict(self.model.base_weights))
+        return items, {"facet_scores": facet_scores, "weights": weights,
+                       "anchors": anchors}
+
     def _hybrid_items(self, user_id, history, profile, allowed, blocked, k):
         """Hệ hai tầng: coi truyện bị lọc như đã xem NGAY ở bước lấy ứng viên,
         để 400 ứng viên đều là truyện được phép gợi."""
@@ -225,7 +283,10 @@ class RecommenderService:
         blocked = set(history) | set(picked)
 
         engine = self.resolve_engine(engine)
-        if engine in self.towers:
+        if engine == "rerank" and self.rerank:
+            items, detail = self._rerank_items(user_id, history, allowed,
+                                               blocked, top_k)
+        elif engine in self.towers:
             items, detail = self._tower_items(engine, user_id, history,
                                               allowed, blocked, top_k)
         else:
@@ -244,6 +305,11 @@ class RecommenderService:
             card = self._card(media_id)
             card["reason"] = self.explainer.explain(
                 media_id, history_ids, scores, detail["weights"], verb=verb)
+            anchor = detail.get("anchors", {}).get(position)
+            if anchor is not None:
+                title = self.titles.get(self.reverse_item[anchor])
+                card["reason"] = (f"Nhiều người đọc “{title}” (bạn {verb}) "
+                                  "cũng đọc bộ này.")
             card["breakdown"] = self.explainer.facet_breakdown(
                 scores, detail["weights"])
             results.append(card)

@@ -54,9 +54,11 @@ with st.sidebar:
             "discover": "Hai tháp: khám phá (không ưu tiên truyện phổ biến)",
             "gated": "Hai tháp: theo mức thích truyện phổ biến của bạn",
             "hybrid": "Hai tầng: ALS + nội dung"}[v])
-    if engine == "auto" and service.auto_engine == "hybrid":
-        st.caption("Mặc định hiện dùng hệ hai tầng (ALS + nội dung), trong lúc "
-                   "chờ huấn luyện lại mô hình hai tháp.")
+    if engine == "auto":
+        st.caption({"rerank": "Mặc định: gom ứng viên từ nhiều nguồn rồi học "
+                              "cách xếp hạng.",
+                    "hybrid": "Mặc định: hệ hai tầng (ALS + nội dung).",
+                    "routed": "Mặc định: mô hình hai tháp."}[service.auto_engine])
     if st.button("Chọn lại từ đầu"):
         st.session_state.picked = []
         st.rerun()

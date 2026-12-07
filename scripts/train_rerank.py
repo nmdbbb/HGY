@@ -31,6 +31,7 @@ from truyen_reco.models.rerank import (
     SOURCES,
     History,
     MultiSource,
+    TreeEnsemble,
     build_histories_with_confidence,
     ease_weights,
     item_content,
@@ -178,6 +179,14 @@ def rank(model, ranker, history, k=10, drop=()):
     return [int(i) for i in ids[np.argsort(-scores, kind="stable")[:k]]]
 
 
+def export_serving(path, sources, ranker):
+    """Gói phục vụ: các nguồn và cây quyết định dạng mảng (không cần lightgbm)."""
+    trees = TreeEnsemble(ranker.booster_.dump_model(
+        num_iteration=ranker.best_iteration_))
+    with open(path, "wb") as handle:
+        pickle.dump({"sources": sources, "ranker": trees}, handle, protocol=5)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", default="data/processed", type=Path)
@@ -223,8 +232,7 @@ def main():
         ease_items=args.ease_items, ease_reg=chosen["ease_reg"],
         rp3_alpha=chosen["rp3_alpha"], rp3_beta=chosen["rp3_beta"],
     ).fit(train, item_index, state["cutoff"], content, log=log)
-    with open(args.work / "model.pkl", "wb") as handle:
-        pickle.dump({"sources": model, "ranker": ranker}, handle, protocol=5)
+    export_serving(args.work / "model.pkl", model, ranker)
 
     # --- test: cùng lát, cùng lịch sử, cùng hàm đo với bootstrap_score.py
     history, seed, holdout = build_histories(train, cold, item_index)

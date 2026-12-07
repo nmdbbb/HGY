@@ -24,10 +24,10 @@ class RecommendRequest(BaseModel):
         default=None, max_length=3,
         description="Lọc manga (JP), manhwa (KR), manhua (CN)")
     top_k: int = Field(default=10, ge=1, le=50)
-    engine: Literal["auto", "feed", "discover", "gated", "hybrid"] = Field(
+    engine: Literal["auto", "rerank", "feed", "discover", "gated", "hybrid"] = Field(
         default="auto",
-        description="auto (mặc định): hiện đi hệ hai tầng (hybrid) trong "
-                    "lúc chờ huấn luyện lại hai tháp. hybrid: ứng viên ALS rồi "
+        description="auto (mặc định): hệ xếp hạng nhiều nguồn (rerank) nếu "
+                    "đã huấn luyện, nếu chưa thì hybrid. hybrid: ứng viên ALS rồi "
                     "xếp lại theo bốn mặt nội dung. feed, discover, gated: ba "
                     "mô hình hai tháp, chọn tường minh; discover chấm được cả "
                     "truyện mới. Số đo xem docs/report/muc-danh-gia.md.")
