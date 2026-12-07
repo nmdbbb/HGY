@@ -21,7 +21,8 @@ from truyen_reco.data import preprocess  # noqa: E402
 from truyen_reco.evaluation import metrics  # noqa: E402
 from truyen_reco.models.collaborative import ALS, PopularityModel  # noqa: E402
 from truyen_reco.models.content_based import FacetModel  # noqa: E402
-from truyen_reco.models.hybrid import HybridRecommender  # noqa: E402
+from truyen_reco.models.hybrid import (  # noqa: E402
+    HybridRecommender, popularity_ranking)
 
 SEED_ITEMS = 3
 
@@ -168,8 +169,13 @@ def main():
                  for u, m in zip(cold["user"], cold["media_id"])]]
     slices["new_user"] = cold
 
+    reverse = {v: k for k, v in item_index.items()}
+    train_positions = train["media_id"].map(item_index).dropna().astype(int)
+    train_counts = np.bincount(train_positions, minlength=len(item_index))
+
     configurations = {
-        "popularity": {"cf": 0.0, "facets": {}},
+        # Phổ biến thuần (đếm lượt trong train), không đi qua hệ hai tầng.
+        "popularity": None,
         "CF": {"cf": 1.0, "facets": {}},
         "CF+theme": {"cf": 1.0, "facets": {"theme": 1.0}},
         "CF+theme+creator": {"cf": 1.0, "facets": {"theme": 1.0, "creator": 0.8}},
@@ -181,32 +187,41 @@ def main():
     if "art" not in state["facets"]:
         configurations.pop("tất cả mặt")
 
-    results = {}
+    results, per_user = {}, {}
     for name, config in configurations.items():
-        model = HybridRecommender(
-            state["als"], facet_model, state["popularity"],
-            state["user_index"], item_index,
-            cf_weight=config["cf"], facet_weights=config["facets"],
-            personalize=bool(config["facets"]),
-        ).set_creator_groups(media, item_index)
-        model.fit_weights(combined)
+        if config is None:
+            def recommend(user, history):
+                return [reverse[i] for i in
+                        popularity_ranking(train_counts, history, args.k)]
+        else:
+            model = HybridRecommender(
+                state["als"], facet_model, state["popularity"],
+                state["user_index"], item_index,
+                cf_weight=config["cf"], facet_weights=config["facets"],
+                personalize=bool(config["facets"]),
+            ).set_creator_groups(media, item_index)
+            model.fit_weights(combined)
 
-        def recommend(user, _history, model=model):
-            return model.recommend(user, k=args.k,
-                                   history=combined.get(user, []))
+            def recommend(user, _history, model=model):
+                return model.recommend(user, k=args.k,
+                                       history=combined.get(user, []))
 
         results[name] = {}
         for slice_name in ("all", "warm", "sparse_user", "new_user", "new_item"):
             frame = slices.get(slice_name)
             if frame is None or frame.empty:
                 continue
-            results[name][slice_name] = metrics.evaluate(
+            scored = metrics.evaluate(
                 recommend, frame, combined, k=args.k,
                 max_users=args.max_users,
                 facet_vectors=state["facets"].get("theme"), index=item_index,
                 creator_map=creator_map, country_map=country_map,
-                catalog_size=len(item_index),
+                catalog_size=len(item_index), return_per_user=True,
             )
+            values = scored.pop("per_user")
+            per_user[f"hybrid|{name}|{slice_name}"] = np.array(
+                [values[u][0] for u in sorted(values)])
+            results[name][slice_name] = scored
         print(f"\n[{name}] xong")
 
     print("\n" + "=" * 72)
@@ -235,6 +250,10 @@ def main():
               f"{row.get('creator_conc', float('nan')):>15.3f}"
               f"{row.get('mix_KR', float('nan')):>7.2f}"
               f"{row.get('mix_CN', float('nan')):>7.2f}")
+
+    # NDCG từng người, thứ tự theo mã người đã sắp; không lưu mã người.
+    (args.out_dir / "per_user").mkdir(exist_ok=True)
+    np.savez_compressed(args.out_dir / "per_user" / "hybrid.npz", **per_user)
 
     payload = {"ablation": results, "artist_check": check}
     (args.out_dir / "evaluation.json").write_text(

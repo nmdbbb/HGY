@@ -1,0 +1,100 @@
+{
+ "_meta": {
+  "data_dir": "processed",
+  "blob": "two_tower_discover.pt",
+  "k": 10,
+  "users_in_slice": 3331,
+  "rows_in_slice": 16121,
+  "new_items": 572,
+  "catalog": 34608,
+  "random_seeds": 5
+ },
+ "new": {
+  "ngẫu nhiên": {
+   "ndcg": 0.013136265660233506,
+   "recall": 0.017537958687061476,
+   "hit_rate": 0.07721404983488442,
+   "coverage": 0.016527970411465556,
+   "users_evaluated": 3331
+  },
+  "mới ra trước": {
+   "ndcg": 0.01902103963986513,
+   "recall": 0.02349623132294914,
+   "hit_rate": 0.10477334133893726,
+   "coverage": 0.010662274618585299,
+   "users_evaluated": 3331
+  },
+  "cùng người sáng tác": {
+   "ndcg": 0.07105630372257084,
+   "recall": 0.09223562721040567,
+   "hit_rate": 0.2779945962173521,
+   "coverage": 0.016527970411465556,
+   "users_evaluated": 3331
+  },
+  "tag TF-IDF": {
+   "ndcg": 0.08007617396676409,
+   "recall": 0.10877396606662879,
+   "hit_rate": 0.290003002101471,
+   "coverage": 0.016527970411465556,
+   "users_evaluated": 3331
+  },
+  "hồi quy nội dung -> ALS": {
+   "ndcg": 0.11456441228319018,
+   "recall": 0.14322233325183958,
+   "hit_rate": 0.3482437706394476,
+   "coverage": 0.016527970411465556,
+   "users_evaluated": 3331
+  },
+  "discover": {
+   "ndcg": 0.1863913808251723,
+   "recall": 0.24253690806685252,
+   "hit_rate": 0.4800360252176524,
+   "coverage": 0.016527970411465556,
+   "users_evaluated": 3331
+  }
+ },
+ "all": {
+  "ngẫu nhiên": {
+   "ndcg": 0.00019388963378415055,
+   "recall": 0.00024300838304989035,
+   "hit_rate": 0.0012608826178324827,
+   "coverage": 0.6174410540915396,
+   "users_evaluated": 3331
+  },
+  "mới ra trước": {
+   "ndcg": 0.004323369310395226,
+   "recall": 0.005434752700432403,
+   "hit_rate": 0.02761933353347343,
+   "coverage": 0.03981738326398521,
+   "users_evaluated": 3331
+  },
+  "cùng người sáng tác": {
+   "ndcg": 0.0021244002789408893,
+   "recall": 0.0030788598814512885,
+   "hit_rate": 0.01441008706094266,
+   "coverage": 0.13647133610725845,
+   "users_evaluated": 3331
+  },
+  "tag TF-IDF": {
+   "ndcg": 0.0016295063366033257,
+   "recall": 0.0021610364568961913,
+   "hit_rate": 0.01020714500150105,
+   "coverage": 0.08645399907535829,
+   "users_evaluated": 3331
+  },
+  "hồi quy nội dung -> ALS": {
+   "ndcg": 0.00043497833699155075,
+   "recall": 0.0006682579070750791,
+   "hit_rate": 0.003602521765235665,
+   "coverage": 0.06755663430420712,
+   "users_evaluated": 3331
+  },
+  "discover": {
+   "ndcg": 0.012770837936327634,
+   "recall": 0.012371268093390038,
+   "hit_rate": 0.05343740618432903,
+   "coverage": 0.4706426259824318,
+   "users_evaluated": 3331
+  }
+ }
+}
