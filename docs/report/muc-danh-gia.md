@@ -149,8 +149,8 @@ Số 0,0173 trong tài liệu cũ không tái lập được (toàn danh mục, 
 
 ## 8. Giao thức B (gu): rút "+48% so ALS"
 
-ALS đối chứng cũ được học trên train của nhánh khác (L3). Học lại đúng train, ALS tăng từ 0,1543 lên 0,2202 (1.500 người). Con số hai tháp cũ ở nhánh này là 0,2327 trên cùng cỡ mẫu, tức chỉ còn hơn khoảng 6%, chưa có KTC và chưa huấn luyện lại. **Không trích "+48%".** So AniList với Goodreads ở giao thức B còn khác định nghĩa "thích" (L4).
+ALS đối chứng cũ được học trên train của nhánh khác (L3). Học lại đúng train, ALS tăng từ 0,1605 lên 0,2185 (KTC của hiệu [0,0542; 0,0618], 8.084 người). Con số hai tháp ở nhánh này được đo trước khi sửa cách chấm (M2) nên không đem so. **Không trích "+48%".** So AniList với Goodreads ở giao thức B còn khác định nghĩa "thích" (L4).
 
-## 9. Sau huấn luyện lại
+## 9. Sau huấn luyện lại và hệ xếp hạng nhiều nguồn
 
-Chờ kết quả (`data/processed_v3`).
+Số hiện hành nằm ở `latex/chapters/ch4.tex`; bảng trong `latex/chapters/gen/` được sinh từ `ket-qua/*.json` bằng `scripts/make_report_tables.py`. Các mục 1–7 ở trên là bản ghi của đợt chấm trọng số cũ.

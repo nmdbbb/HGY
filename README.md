@@ -118,9 +118,15 @@ streamlit run frontend/app.py
 uvicorn truyen_reco.api.main:app --reload   # hoặc API, xem /docs
 ```
 
-Bước 3 bắt buộc nếu muốn demo chạy mô hình hai tháp: không có
-`data/processed/two_tower_*.pt` thì API tự rơi về hệ hai tầng cũ và ghi rõ
-`engine: "hybrid"` trong phản hồi.
+Hệ mặc định của demo cần thêm một bước (khoảng 15 phút, chỉ CPU):
+
+```bash
+python scripts/train_rerank.py --out-dir data/processed --work data/processed/rerank
+```
+
+Không có `data/processed/rerank/model.pkl` thì API rơi về hệ hai tầng cũ và ghi
+`engine: "hybrid"` trong phản hồi. Mô hình hai tháp (`two_tower_*.pt`) chỉ dùng
+để so sánh. Trên macOS, `lightgbm` cần `libomp` (`brew install libomp`).
 
 ## Thiết kế
 
@@ -137,25 +143,30 @@ Tách mặt vì ba lý do: phần **giải thích** cần biết hai truyện gi
 
 Ablation cộng dồn đã chạy trước đây cho thấy thêm mặt nào cũng không làm giảm điểm ở lát truyện mới, nhưng phụ thuộc thứ tự cộng và chưa có phép bỏ từng mặt hay đối chứng vector ngẫu nhiên, nên không dùng để xếp hạng đóng góp của các mặt. Chi tiết: [research-notes.md](docs/research-notes.md) mục 10.
 
-Chấm điểm bằng **hai tháp**, chấm toàn bộ 34.608 truyện cho mỗi người thay vì xếp lại top-400 ứng viên: `v_i = e_id[i] + P·c_i` cho truyện, lịch sử gộp tuyến tính cho người đọc, cộng một đầu tuyến tính riêng cho thời điểm phát hành. Bản hai tầng (ALS lấy ứng viên rồi xếp lại) giữ làm mốc so sánh và đang phục vụ mặc định.
-
-API nhận tham số `engine`. Mặc định `auto` **hiện đi hệ hai tầng** (`hybrid`): trọng số hai tháp đã lưu được học theo công thức cũ và kém đi sau khi sửa cách chấm lúc phục vụ (M2), nên chờ huấn luyện lại. Khi đã có trọng số mới và chấm đạt, đặt `TRUYEN_RECO_AUTO_ENGINE=routed` (hoặc đổi `AUTO_ENGINE` trong `api/service.py`).
+**Hệ mặc định** gom ứng viên từ bảy nguồn đơn giản (ALS, láng giềng, láng giềng của các bộ đọc gần nhất, EASE, RP3beta, đang nổi, phổ biến) rồi dùng LambdaRank xếp lại; tham số chọn trên validation cắt theo thời gian. Truyện chưa ai đọc có làn riêng, xếp theo chủ đề và người sáng tác. Mô hình hai tháp là thiết kế đầu tiên, giữ lại để so sánh vì nó thua các phương pháp đơn giản mạnh.
 
 | `engine` | Là gì |
 |---|---|
-| **`auto`** (mặc định) | theo cấu hình: `hybrid` (hiện tại), hoặc `routed` = `feed` cho người chưa có lịch sử và `gated` cho người đã có |
-| `feed` | hai tháp có đầu độ phổ biến theo thời điểm |
-| `discover` | hai tháp không có đầu đó, chấm được cả truyện chưa ai đọc |
-| `gated` | mỗi người một mức thích-truyện-phổ-biến riêng |
+| **`auto`** (mặc định) | `rerank` nếu đã huấn luyện, nếu chưa thì `hybrid` |
+| `rerank` | hệ xếp hạng nhiều nguồn; tham số `discovery` (0–2) đẩy truyện ít người đọc lên |
+| `feed`, `discover`, `gated` | ba biến thể hai tháp |
 | `hybrid` | hệ hai tầng: ứng viên ALS rồi xếp lại theo bốn mặt |
 
-Số đo hiện hành, khoảng tin cậy và nguồn của chúng: [docs/report/muc-danh-gia.md](docs/report/muc-danh-gia.md). Các con số trong `docs/research-notes.md` được đo trước khi sửa công thức chấm lúc phục vụ (M2), chỉ nên đọc như nhật ký nghiên cứu.
+NDCG@10, mọi người đọc (giao thức theo thời gian, thăm dò):
+
+| | AniList | Goodreads |
+|---|---|---|
+| ALS | 0,110 | 0,071 |
+| Đối thủ đơn lẻ tốt nhất | 0,137 | 0,102 |
+| **Nhiều nguồn** | **0,150** | **0,137** |
+
+Số đo hiện hành, khoảng tin cậy và nguồn của chúng: [docs/report/latex/chapters/ch4.tex](docs/report/latex/chapters/ch4.tex) và `docs/report/ket-qua/`. Các con số trong `docs/research-notes.md` được đo trước khi sửa công thức chấm lúc phục vụ (M2), chỉ nên đọc như nhật ký nghiên cứu.
 
 **Người đọc mới** không phải chọn thể loại mà chọn vài ảnh bìa từ lưới trải đều các cụm nét vẽ — vài giây là dựng được hồ sơ về mặt nét vẽ, thứ mà "chọn 3 thể loại" không lấy được.
 
 Một chỉ tiêu chốt trước đã bị **chính dữ liệu bác bỏ cả về giá trị lẫn về dấu**: "ít nhất 2 nước trong top-10". Người đọc thật chỉ đạt **1,94** nước trong 10 bộ gần nhất (29,6% chỉ đọc một nước), nên ngưỡng đó đòi hệ đa dạng *hơn* người nó phục vụ. Nó được thay bằng khoảng cách hiệu chỉnh theo Steck 2018. Chi tiết: [docs/success-criteria.md](docs/success-criteria.md).
 
-Truyện gắn nhãn 18+ (`isAdult` của AniList) bị lọc ở lưới chọn bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Lời giải thích là **hậu kiểm**: nói truyện được gợi giống ở đâu, không phải cách mô hình tính điểm.
+Truyện gắn nhãn 18+ (`isAdult` của AniList) bị lọc ở lưới chọn bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Lời giải thích nêu truyện trong lịch sử có nhiều người đọc chung nhất với truyện được gợi: một trong nhiều tín hiệu mô hình dùng, không phải toàn bộ phép tính.
 
 ## Dữ liệu, bản quyền, trích dẫn
 
