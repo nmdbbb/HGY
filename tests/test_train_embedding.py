@@ -52,6 +52,15 @@ def test_popularity_bias_is_inside_the_temperature():
     assert torch.allclose(logits[:, 1:], (negative + gate * neg_bias) / TEMPERATURE)
 
 
+def test_log_q_also_corrects_the_positive_column():
+    """Yi 2019: mẫu dương cũng phải trừ log q, nếu không truyện hiếm bị đẩy điểm."""
+    positive, negative, log_q = batch()
+    positive_log_q = torch.tensor([[-2.0], [-9.0]])
+    logits = training_logits(positive, negative, correction=log_q,
+                             positive_correction=positive_log_q)
+    assert torch.allclose(logits[:, :1], positive / TEMPERATURE - positive_log_q)
+
+
 def test_false_negatives_stay_blocked_after_correction():
     positive, negative, log_q = batch()
     blocked = torch.tensor([[True, False, False], [False, False, True]])

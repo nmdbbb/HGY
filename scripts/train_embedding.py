@@ -354,14 +354,16 @@ def train_model(train, item_index, content, times, cutoff, train_counts,
                 positive_bias = bias[:len(batch_items)].unsqueeze(1)
                 negative_bias = bias.unsqueeze(0)
 
-            # Trừ log q ở vế mẫu âm: bù việc truyện phổ biến hay bị rút làm mẫu
-            # âm. Trừ sau khi chia nhiệt độ (xem `training_logits`).
+            # Trừ log q ở mọi cột: bù việc truyện phổ biến hay bị rút làm ứng
+            # viên. Trừ sau khi chia nhiệt độ (xem `training_logits`).
             logits = training_logits(
                 logits_positive, logits_negative, positive_bias, negative_bias,
                 gate,
                 correction=(None if correction is None
                             else correction[all_items].unsqueeze(0)),
-                blocked=same)
+                blocked=same,
+                positive_correction=(None if correction is None
+                                     else correction[batch_items].unsqueeze(1)))
             target = torch.zeros(len(logits), dtype=torch.long)
             losses = torch.nn.functional.cross_entropy(
                 logits, target, reduction="none")

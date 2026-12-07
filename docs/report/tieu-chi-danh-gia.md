@@ -75,3 +75,12 @@ Có file JSON nguồn, mã commit, số người chấm, và (nếu là phép so
 
 - Phát hiện: `discover` đã lưu dùng mặt `pace` có `log_popularity` chụp lúc crawl (L2), còn các baseline truyện mới thì không. Người dùng quyết định huấn luyện lại riêng `discover` trên `data/processed_v3` (pace đã sửa), seed 0, 1, 2.
 - Phán quyết T4, T5 **chờ** bản huấn luyện lại. Khi chấm lại giữ nguyên: rổ chính chỉ gồm truyện không có trong train (AniList: 572 truyện), toàn bộ 3.331 người, cùng 5 baseline và họ phép so B; NDCG từng người lấy trung bình qua 3 seed rồi mới bootstrap.
+
+## Bổ sung 2 (08/12, 00:50, **trước** khi có bất kỳ số nào của trọng số huấn luyện lại)
+
+Luật quyết định, ghi trước để không sa vào chỉnh mãi một hướng:
+
+1. `feed`/`gated` huấn luyện lại mà vẫn không đạt T1 so ALS/KNN: dừng phát triển hai tháp cho người đã có lịch sử, báo cáo là **kết quả âm**.
+2. `discover` (trung bình 3 seed) không đạt T4 so tag TF-IDF: gợi ý truyện mới dùng baseline nội dung tốt nhất.
+3. Phương pháp mới nào (tổ hợp điểm...) chỉ được **chọn tham số trên tập validation cắt từ cuối train** (theo thời gian), rồi mới chấm test một lần. Không chỉnh theo test. Vì test đã bị xem trước đó (M6), kết quả vẫn ghi là thăm dò.
+4. Sửa M1 lần hai trước khi huấn luyện `feed`/`gated`: hiệu chỉnh log q ở cả cột dương (Yi 2019). `discover` tắt logQ nên không bị ảnh hưởng; cả 3 seed của nó cùng một công thức.
