@@ -162,6 +162,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", default="data/processed", type=Path)
     parser.add_argument("--work", required=True, type=Path)
+    parser.add_argument("--no-art", action="store_true",
+                        help="bỏ mặt bìa ở MỌI phương pháp. Bắt buộc với AniList: "
+                             "bìa chỉ được tải cho truyện phổ biến lúc crawl nên "
+                             "việc CÓ bìa rò rỉ độ phổ biến (86%% truyện mới "
+                             "không bìa).")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
 
@@ -170,6 +175,9 @@ def main():
     full = load_data(args.out_dir)
     data_v, targets, cutoff = validation_data(full, train)
     reverse = full["reverse"]
+    if args.no_art:
+        full, data_v = ablated(full, "không bìa"), ablated(data_v, "không bìa")
+    ablations = [a for a in ABLATIONS if not (args.no_art and "bìa" in a)]
 
     def fit_ranker(data):
         """Học bộ trộn trên mô phỏng validation của `data`."""
@@ -231,7 +239,7 @@ def main():
     evaluate("học trộn", recommender(model, ranker))
     with open(args.work / "model.pkl", "wb") as handle:
         pickle.dump(model, handle)
-    for name in ABLATIONS:
+    for name in ablations:
         smaller, _ = fit_ranker(ablated(data_v, name))
         evaluate(name, recommender(smaller, NewItemRanker(ablated(full, name))))
 

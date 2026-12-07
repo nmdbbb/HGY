@@ -1,0 +1,16 @@
+\begin{table}[H]
+  \centering\small
+  \caption{Hiệu NDCG@10 của hệ xếp hạng nhiều nguồn trừ từng đối thủ, AniList. Dấu $^{\circ}$: chưa khác biệt sau hiệu chỉnh Holm; không dấu: khác biệt có ý nghĩa theo chiều của dấu}
+  \label{tab:anilist-ci}
+  \begin{tabularx}{\textwidth}{Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}}
+    \toprule
+    \textbf{Trừ đi} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \midrule
+    ALS & $+0{,}0406$ & $+0{,}0554$ & $+0{,}0231$ & $+0{,}0834$\\
+    EASE & $+0{,}0130$ & $+0{,}0172$ & $+0{,}0264$ & $+0{,}0837$\\
+    RP3beta & $+0{,}0251$ & $+0{,}0355$ & $+0{,}0047$$^{\circ}$ & $+0{,}0171$\\
+    Item-KNN & $+0{,}0425$ & $+0{,}0579$ & $+0{,}0285$ & $+0{,}0630$\\
+    Session-KNN & $+0{,}0406$ & $+0{,}0539$ & $+0{,}0338$ & $+0{,}0726$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
