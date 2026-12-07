@@ -11,7 +11,7 @@ from truyen_reco.models.two_tower import TEMPERATURE, training_logits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from train_embedding import blob_path, train_model
+from train_embedding import TIME_COLUMNS, blob_path, time_features, train_model
 
 
 # ---- B1: hai mục tiêu không ghi đè trọng số của nhau --------------------
@@ -85,3 +85,20 @@ def test_training_loop_runs_with_every_term_switched_on():
 
     assert len(losses) == 1
     assert all(torch.isfinite(p).all() for p in state["model"].parameters())
+
+
+# ---- L3: nhánh taste không được đếm lượt sau mốc cắt vào "60 ngày gần" ---
+def test_recent_popularity_ignores_events_after_the_cutoff():
+    cutoff = pd.Timestamp("2024-03-01", tz="UTC")
+    media = pd.DataFrame({"media_id": [0, 1], "pub_status": ["FINISHED"] * 2,
+                          "start_year": [2020, 2020]})
+    train = pd.DataFrame({
+        "media_id": [0, 1],
+        "event_time": [cutoff - pd.Timedelta(days=5),
+                       cutoff + pd.Timedelta(days=5)],
+    })
+    table, counts = time_features(media, train, {0: 0, 1: 1}, cutoff)
+    recent = table[:, TIME_COLUMNS.index("log_pop_60d")]
+
+    assert counts.tolist() == [1, 1]       # tổng lượt vẫn là của cả train
+    assert recent[0] > recent[1]

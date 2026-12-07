@@ -32,6 +32,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 torch.set_num_threads(min(4, torch.get_num_threads()))
 
 from truyen_reco.evaluation import metrics  # noqa: E402
+from truyen_reco.evaluation.als_refit import fit_als  # noqa: E402
 from truyen_reco.models.two_tower import (  # noqa: E402
     ServedTwoTower, TwoTower, build_history_tensors, log_q, pack_for_serving,
     pool_history, training_logits, unit)
@@ -165,7 +166,9 @@ def time_features(media, train, item_index, cutoff, window_days=60):
     valid = positions.notna()
     counts = np.bincount(positions[valid].astype(int), minlength=n_items)
 
-    recent = train[train["event_time"] > cutoff - pd.Timedelta(days=window_days)]
+    # Chặn cả hai đầu: nhánh `taste` có dòng sau mốc cắt trong train.
+    recent = train[(train["event_time"] > cutoff - pd.Timedelta(days=window_days))
+                   & (train["event_time"] <= cutoff)]
     recent_positions = recent["media_id"].map(item_index).dropna().astype(int)
     recent_counts = np.bincount(recent_positions, minlength=n_items)
 
@@ -533,6 +536,10 @@ def main():
     else:
         pooled = pd.concat([state["train"], state["test"]])
         train, test = taste_split(pooled)
+        # ALS đã lưu học trên train cắt theo thời gian; học lại trên đúng train
+        # này thì phép so mới cùng dữ liệu (L3).
+        (state["als_user"], state["als_item"],
+         state["als_user_index"]) = fit_als(train, item_index)
         cold_users = state["cold_users"]
         print("chia theo gu: giữ ngẫu nhiên 20% mục mỗi người, thời gian trung hoà")
 
