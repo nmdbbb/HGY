@@ -69,11 +69,12 @@ pip install -e ".[dev,demo]"
 python scripts/train.py
 python scripts/train_embedding.py --epochs 30 --save
 python scripts/train_rerank.py --out-dir data/processed --work data/rr
-python scripts/train_newitem.py --out-dir data/processed --work data/ni --no-art
-python scripts/bootstrap_score.py --out-dir data/processed_v2 \
+python scripts/train_newitem.py --out-dir data/processed \textbackslash{}
+    --work data/ni --no-art
+python scripts/bootstrap_score.py --out-dir data/processed_v2 \textbackslash{}
     --tag nen --baselines
-python scripts/bootstrap_rerank.py --rerank data/rr \
-    --baselines data/processed_v2/per_user/nen.npz \
+python scripts/bootstrap_rerank.py --rerank data/rr \textbackslash{}
+    --baselines data/processed_v2/per_user/nen.npz \textbackslash{}
     --out docs/report/ket-qua/anilist_rerank.json
 python scripts/eval_discover_clean.py --out-dir data/processed_v3
 python scripts/make_report_tables.py

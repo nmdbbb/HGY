@@ -3,7 +3,11 @@
 \chapter{Hệ thống và sản phẩm}
 \label{chap:system}
 
+\section*{Tổng quan}
+\noindent Chương~\ref{chap:eval} đã chọn được phương án cho từng nhóm người đọc. Chương này trình bày cách phương án đó đi tới người dùng: kiến trúc, các kịch bản trong demo, cách giải thích gợi ý, các ràng buộc đạo đức và phép đo vận hành.
+
 \section{Kiến trúc và API}
+\noindent Hình~\ref{fig:arch} cho thấy hai pha: huấn luyện theo lô tạo ra các tệp mô hình, còn API chỉ đọc chúng khi phục vụ.
 \begin{figure}[H]
   \centering\small
   \setlength{\unitlength}{1mm}
@@ -23,20 +27,25 @@
     \put(36,0){\framebox(30,12){Demo Streamlit}}
   \end{picture}
   \caption{Kiến trúc hệ thống: huấn luyện theo lô và phục vụ}
+  \label{fig:arch}
 \end{figure}
 \noindent API gồm \id{GET /onboarding} (lưới bìa) và \id{POST /recommend} (danh sách kèm lý do và engine thực dùng). Chế độ mặc định là hệ xếp hạng nhiều nguồn (Mục~\ref{sec:rerank}); thiếu tệp mô hình thì hệ rơi về hệ hai tầng ALS và nội dung. Mô hình cây được xuất thành mảng và chấm bằng numpy, nên máy phục vụ không cần \id{lightgbm} (thư viện này xung đột đa luồng với \id{torch} trên macOS).
 
 \section{Kịch bản sử dụng}
 \noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. Nút chọn nhịp ``ngắn/dài'' không có tác dụng lên kết quả đã được bỏ. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn.
 \subsection{Người đọc mới}
+\noindent Người mới chọn vài bìa và nhận ngay danh sách kèm lý do (Hình~\ref{fig:demo-cold}).
 \begin{figure}[H]\centering
   \smartimage{assets/demo-nguoi-moi.png}{Ảnh demo: chọn bìa và nhận gợi ý}
   \caption{Gợi ý cho người đọc mới}
+  \label{fig:demo-cold}
 \end{figure}
 \subsection{Người đọc có lịch sử}
+\noindent Với người đã có lịch sử, lý do nêu đúng một truyện họ đã đọc (Hình~\ref{fig:demo-history}).
 \begin{figure}[H]\centering
   \smartimage{assets/demo-nguoi-mau.png}{Ảnh demo: người đọc mẫu}
   \caption{Gợi ý cho người đọc có lịch sử}
+  \label{fig:demo-history}
 \end{figure}
 \subsection{Làn truyện mới}
 \noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS (đơn giản hơn bộ xếp học trộn, vốn đạt $0{,}105$ ở Chương~\ref{chap:eval}), đạt NDCG@10 $0{,}093$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do rò rỉ đã nêu ở Chương~\ref{chap:eval}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
@@ -46,22 +55,25 @@
   \label{fig:demo-new}
 \end{figure}
 \subsection{Lọc theo nước xuất xứ}
+\noindent Khi chỉ chọn manhua, danh sách vẫn đủ mười truyện (Hình~\ref{fig:demo-filter}).
 \begin{figure}[H]\centering
   \smartimage{assets/demo-loc-nuoc.png}{Ảnh demo: chỉ manhua, đủ 10 truyện}
   \caption{Lọc trước khi cắt danh sách}
+  \label{fig:demo-filter}
 \end{figure}
 
 \section{Giải thích gợi ý}
 \noindent Ở chế độ mặc định, mỗi gợi ý nêu một truyện cụ thể trong lịch sử: ``Nhiều người đọc \textit{One Piece} (bạn đã chọn) cũng đọc bộ này''. Truyện được nêu là truyện có độ đồng đọc cao nhất với truyện được gợi, tức đúng một trong các tín hiệu mô hình dùng, kèm độ giống nội dung theo từng mặt. Đây vẫn là \textbf{giải thích một phần}: mô hình xếp hạng còn dùng nhiều tín hiệu khác, và lời giải thích chưa được khảo sát với người dùng.
 
 \section{Đạo đức và tuân thủ}
-\begin{itemize}[leftmargin=1.8em]
-  \item \textbf{Điều khoản AniList} hạn chế thu thập hàng loạt và tích trữ, đồng thời nới tay với dự án thuần giáo dục. Nới tay không phải là cho phép; nhóm chưa xin phép. \pending{Gửi thư xin phép và ghi lại trả lời}
-  \item \textbf{Quyền riêng tư:} băm kèm muối là giả danh hoá, không phải ẩn danh. Tệp tên thô và muối không được chia sẻ.
-  \item \textbf{Ảnh bìa} thuộc bản quyền tác giả và nhà phát hành, chỉ dùng cho đồ án học tập, phi thương mại.
-  \item \textbf{Goodreads} chỉ dùng học thuật, không phát hành lại~\cite{wan2018,wan2019}.
-  \item \textbf{Công bằng giữa xuất xứ:} manhua thưa dữ liệu nhất và dễ bị mô hình thiên về phổ biến đẩy xuống; bộ lọc nước cho người đọc chủ động chọn nhưng không sửa được thiên lệch này.
-\end{itemize}
+\noindent Điều khoản của AniList hạn chế thu thập hàng loạt và tích trữ, đồng thời nới tay với dự án thuần giáo dục. Nới tay không phải là cho phép, và nhóm chưa xin phép. \pending{Gửi thư xin phép và ghi lại trả lời}
+
+\noindent Tên người dùng được băm kèm muối, đây là giả danh hoá chứ không phải ẩn danh, nên tệp tên thô và muối không được chia sẻ. Ảnh bìa thuộc bản quyền của tác giả và nhà phát hành, chỉ dùng cho đồ án học tập phi thương mại và không được đưa vào kho mã công khai. Dữ liệu Goodreads chỉ dùng cho mục đích học thuật và không được phát hành lại~\cite{wan2018,wan2019}.
+
+\noindent Về công bằng giữa các xuất xứ, manhua thưa dữ liệu nhất và dễ bị phương pháp thiên về phổ biến đẩy xuống. Bộ lọc nước và núm khám phá cho người đọc chủ động chọn, nhưng không sửa được thiên lệch này.
 
 \section{Kiểm thử và độ trễ}
 \noindent Đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) trong lúc máy đang chạy huấn luyện, với $25$ yêu cầu của người đọc mẫu: danh sách chính có trung vị $28$~ms và p95 là $45$~ms, làn truyện mới có trung vị $16$~ms và p95 là $23$~ms, thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ khoảng $4$ giây. Đây là phép đo nhỏ, không phải kiểm thử tải. Kho mã có $133$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
+
+\section*{Kết chương}
+\noindent Hệ thống chạy được trên một máy tính cá nhân không có GPU và trả lời trong vài chục mili giây. Chương cuối tổng kết các câu trả lời và những gì còn bỏ ngỏ.

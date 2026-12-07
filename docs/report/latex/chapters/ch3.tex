@@ -4,11 +4,15 @@
 \chapter{Phương pháp}
 \label{chap:method}
 
+\section*{Tổng quan}
+\noindent Chương~\ref{chap:data} đã mô tả dữ liệu và bốn mặt nội dung. Chương này đi theo đúng thứ tự nhóm đã làm: các đối thủ đơn giản, hệ hai tầng ban đầu, mô hình hai tháp, cách xử lý cold-start, rồi hệ xếp hạng nhiều nguồn ra đời khi hai tháp không đạt.
+
 \section{Bài toán và các phương pháp đối chiếu}
-\noindent Phản hồi ngầm: mỗi dòng train là cặp (người $u$, truyện $i$) kèm độ tin cậy $c$. Hệ xếp hạng toàn bộ danh mục cho mỗi người. Đối thủ gồm: phổ biến, đang nổi $60$ ngày, ALS ($64$ nhân tố), Item-KNN và Session-KNN.
+\noindent Phản hồi ngầm: mỗi dòng train là cặp (người $u$, truyện $i$) kèm độ tin cậy $c$. Hệ xếp hạng toàn bộ danh mục cho mỗi người. Đối thủ gồm: phổ biến, đang nổi $60$ ngày, ALS ($64$ nhân tố), Item-KNN và Session-KNN. Bảng~\ref{tab:baselines} nêu cách chấm và điểm mù của từng phương pháp.
 \begin{table}[H]
   \centering\small
   \caption{Các phương pháp đối chiếu ở giao thức A}
+  \label{tab:baselines}
   \begin{tabularx}{\textwidth}{L{3.2cm} Y Y}
     \toprule
     \textbf{Phương pháp} & \textbf{Cách chấm điểm} & \textbf{Điểm mù}\\
@@ -52,10 +56,12 @@ Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập 
 \end{equation}
 Đây là hiệu chỉnh logQ~\cite{yi2019}, áp cho cả mẫu dương lẫn mẫu âm (xem thêm~\cite{khrylchenko2025}); trọng số huấn luyện trước ngày 08/12 chỉ hiệu chỉnh mẫu âm. Tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo cosine.
 
-\section{Các chế độ phục vụ}
+\section{Các biến thể của mô hình hai tháp}
+\noindent Mô hình hai tháp có bốn chế độ ở Bảng~\ref{tab:engines}. Chúng được giữ trong demo để so sánh; hệ mặc định hiện nay là hệ ở Mục~\ref{sec:rerank}.
 \begin{table}[H]
   \centering\small
-  \caption{Bốn chế độ phục vụ (engine)}
+  \caption{Bốn chế độ của mô hình hai tháp}
+  \label{tab:engines}
   \begin{tabularx}{\textwidth}{L{2.2cm} C{2.3cm} C{1.4cm} C{1.4cm} Y}
     \toprule
     \textbf{Engine} & \textbf{Đầu thời điểm} & \textbf{logQ} & \textbf{Cổng} & \textbf{Dùng cho}\\
@@ -75,7 +81,7 @@ Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập 
 \subsection{Truyện mới và các đối thủ cùng loại}
 \noindent Lọc cộng tác thuần cho truyện mới điểm bằng $0$ do cấu trúc, nên thắng nó không chứng minh gì. Năm đối thủ xếp được truyện mới: ngẫu nhiên; mới ra trước; cùng người sáng tác; cosine TF-IDF của tag; hồi quy nội dung sang vector ALS.
 
-\section{Hệ xếp hạng hai tầng nhiều nguồn}
+\section{Hệ xếp hạng nhiều nguồn}
 \label{sec:rerank}
 \noindent Sau khi hai tháp không vượt được các phương pháp đơn giản, nhóm đổi cách kết hợp: thay vì một mô hình học mọi thứ, mỗi nguồn tín hiệu đơn giản đề cử ứng viên rồi một mô hình nhỏ học cách trộn. Đây là kiến trúc hai tầng thường gặp trong hệ gợi ý thực tế.
 
@@ -87,3 +93,6 @@ Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập 
 
 \subsection{Xếp truyện mới}
 \noindent Truyện mới không có người đọc nên chỉ nội dung dùng được. Nhóm mô phỏng tình huống này trên validation: truyện chỉ xuất hiện sau mốc cắt được coi là truyện mới, và một LambdaRank học trộn bốn tín hiệu của các đối thủ ở trên với độ giống tag gần đây, chủ đề, nét vẽ bìa, nước, định dạng và năm phát hành. Riêng trên AniList, bản được báo cáo bỏ mặt nét vẽ bìa vì lý do rò rỉ vừa nêu.
+
+\section*{Kết chương}
+\noindent Chương này đã mô tả từ phương pháp đơn giản nhất đến hệ được chọn. Chương tiếp theo đo chúng theo cùng một luật.

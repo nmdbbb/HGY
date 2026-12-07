@@ -3,11 +3,15 @@
 \chapter{Dữ liệu và đặc trưng}
 \label{chap:data}
 
+\section*{Tổng quan}
+\noindent Chương~\ref{chap:intro} đặt ra câu hỏi nội dung giúp được gì khi hành vi đọc còn thiếu. Để trả lời, cần dữ liệu mang được các tín hiệu đó. Chương này trình bày hai nguồn dữ liệu, cách xử lý, các lát đánh giá, bốn mặt nội dung và những hạn chế, kể cả các đường rò rỉ nhóm tự phát hiện.
+
 \section{Chọn nguồn dữ liệu}
-\noindent AniList là nguồn chính vì tách được nước xuất xứ, có tiến độ đọc theo chương và tách vai người viết, người vẽ. Bộ Goodreads Comics \& Graphic~\cite{wan2018,wan2019} làm nhánh đối chứng, dùng chung pipeline.
+\noindent AniList là nguồn chính vì tách được nước xuất xứ, có tiến độ đọc theo chương và tách vai người viết, người vẽ. Bộ Goodreads Comics \& Graphic~\cite{wan2018,wan2019} làm nhánh đối chứng, dùng chung pipeline. Bảng~\ref{tab:sources} so hai nguồn theo những thuộc tính quyết định cách dùng chúng.
 \begin{table}[H]
   \centering\small
   \caption{So sánh hai nguồn dữ liệu}
+  \label{tab:sources}
   \begin{tabularx}{\textwidth}{L{4cm} Y Y}
     \toprule
     \textbf{Tiêu chí} & \textbf{AniList (chính)} & \textbf{Goodreads (đối chứng)}\\
@@ -30,10 +34,11 @@
 \noindent Trạng thái đọc được đổi thành độ tin cậy $c$: COMPLETED $3$; REPEATING $3{,}5$; CURRENT từ $1$ đến $3$ theo tiến độ; PAUSED từ $0{,}5$ đến $1{,}5$; cộng $(\text{score}-70)/30$ nếu có điểm, chặn dưới $0{,}1$. PLANNING không phải tín hiệu dương.
 
 \section{Chia tập và các lát đánh giá}
-\noindent Giao thức A cắt theo một mốc thời gian chung. Giao thức B chia $70/10/20$ theo thời gian của từng người.
+\noindent Giao thức A cắt theo một mốc thời gian chung. Giao thức B chia $70/10/20$ theo thời gian của từng người. Bảng~\ref{tab:slices} cho thấy Goodreads có nhiều người lịch sử thưa hơn AniList rất nhiều, nên hai bộ kiểm tra hai tình huống khác nhau.
 \begin{table}[H]
   \centering\small
   \caption{Các lát đánh giá ở giao thức A và số người được chấm}
+  \label{tab:slices}
   \begin{tabularx}{\textwidth}{L{3cm} Y R{2cm} R{2.4cm}}
     \toprule
     \textbf{Lát} & \textbf{Ý nghĩa} & \textbf{AniList} & \textbf{Goodreads}\\
@@ -48,10 +53,11 @@
 \end{table}
 
 \section{Bốn mặt nội dung}
-\noindent Mỗi truyện có bốn vector tách riêng, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt.
+\noindent Mỗi truyện có bốn vector tách riêng, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt. Bảng~\ref{tab:facets} liệt kê bốn mặt cùng số chiều.
 \begin{table}[H]
   \centering\small
   \caption{Bốn mặt đặc trưng nội dung (tổng $220$ chiều)}
+  \label{tab:facets}
   \begin{tabularx}{\textwidth}{L{3.4cm} C{1.4cm} Y}
     \toprule
     \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng}\\
@@ -69,7 +75,7 @@
 \noindent Để kiểm đặc trưng này tách khỏi hệ gợi ý, nhóm hỏi: láng giềng gần nhất của một bìa trong không gian nét vẽ có phải tác phẩm cùng hoạ sĩ không? Trên $2.106$ truy vấn, precision@10 đạt $0{,}0033$ so với $0{,}00028$ khi chọn ngẫu nhiên ($11{,}8$ lần). Loại các trường hợp cùng bộ truyện thì còn khoảng $7{,}6$ lần; vì ``cùng bộ'' chỉ nhận ra qua tên, đây là cận trên. Bìa cũng không đại diện đầy đủ cho nét vẽ ở trang trong.
 
 \subsection{Sửa đặc trưng nhịp truyện}
-\noindent Tự soát phát hiện hai lỗi: tín hiệu bỏ dở bị mất ở bước tiền xử lý (L1) và độ phổ biến chụp lúc thu thập lọt vào đặc trưng (L2). Bản dựng lại đưa vào $109.393$ lượt bỏ dở trước mốc cắt trên $16.430$ truyện (chỉ để tính đặc trưng, không làm mẫu dương) và đếm độ phổ biến từ train. Số giá trị khác nhau của tỷ lệ bỏ dở tăng từ $1$ lên $2.651$. Trọng số hai tháp dùng trong Chương~\ref{chap:eval} \textbf{vẫn học trên đặc trưng cũ}.
+\noindent Tự soát phát hiện hai lỗi: tín hiệu bỏ dở bị mất ở bước tiền xử lý (L1) và độ phổ biến chụp lúc thu thập lọt vào đặc trưng (L2). Bản dựng lại đưa vào $109.393$ lượt bỏ dở trước mốc cắt trên $16.430$ truyện (chỉ để tính đặc trưng, không làm mẫu dương) và đếm độ phổ biến từ train. Số giá trị khác nhau của tỷ lệ bỏ dở tăng từ $1$ lên $2.651$. Hai tháp trên AniList đã được huấn luyện lại trên đặc trưng mới; số ghi ``trọng số cũ'' trong Chương~\ref{chap:eval} và toàn bộ hai tháp trên Goodreads vẫn dùng đặc trưng cũ.
 
 \noindent Một đường rò rỉ thứ ba được phát hiện muộn hơn (L5). Do giới hạn số bìa tải về, bìa chỉ được lấy cho các truyện đứng đầu theo độ phổ biến lúc thu thập: $57{,}8\%$ danh mục AniList có đặc trưng nét vẽ, nhưng ở nhóm truyện mới chỉ $8{,}6\%$. Việc một truyện có hay không có đặc trưng này vì thế mang thông tin về độ phổ biến sau mốc cắt; Chương~\ref{chap:eval} đo hệ quả và cách xử lý.
 
@@ -77,10 +83,7 @@
 \noindent Ở lần đo đầu, $82{,}4\%$ mục kiểm tra là truyện vừa bắt đầu đọc, tức mục tiêu ``sắp đọc gì'' chịu ảnh hưởng mạnh của thời điểm; chỉ $35{,}6\%$ truyện trong tập kiểm tra lọt vào $400$ ứng viên của ALS. Hai quan sát này dẫn tới đầu thời điểm và việc chấm toàn danh mục ở Chương~\ref{chap:method}.
 
 \section{Hạn chế của dữ liệu}
-\begin{itemize}[leftmargin=1.8em]
-  \item Khoảng $9{,}7\%$ dòng train AniList thiếu mốc thời gian (mang ngày 1970), luôn rơi vào train.
-  \item Manhua chỉ chiếm khoảng $7\%$ lõi dữ liệu.
-  \item $6.688/34.608$ truyện ($19{,}3\%$) gắn nhãn 18+.
-  \item Một số trường chụp tại thời điểm thu thập, không phải tại mốc cắt.
-  \item Dữ liệu tự thu không đóng băng phiên bản công khai nên người ngoài khó tái lập đúng số.
-\end{itemize}
+\noindent Dữ liệu có năm hạn chế cần nhớ khi đọc kết quả: (i) khoảng $9{,}7\%$ dòng train AniList thiếu mốc thời gian (mang ngày 1970) và luôn rơi vào train; (ii) manhua chỉ chiếm khoảng $7\%$ lõi dữ liệu; (iii) $6.688/34.608$ truyện ($19{,}3\%$) gắn nhãn 18+; (iv) một số trường chụp tại thời điểm thu thập chứ không phải tại mốc cắt; (v) dữ liệu tự thu không công bố phiên bản đóng băng nên người ngoài khó tái lập đúng số.
+
+\section*{Kết chương}
+\noindent Hai bộ dữ liệu cho phép tách riêng ba nhóm khó và kiểm tra kết luận có lặp lại không. Chương tiếp theo mô tả các phương pháp được so trên chúng.
