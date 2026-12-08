@@ -33,6 +33,10 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 5. Mọi số là offline, chưa nói được gì về giữ chân hay doanh thu.
 6. **Tôi đã ghi vào một thư mục thuộc danh sách chỉ đọc:** tạo mới `data/processed/rerank/` (chứa `model.pkl` và bản gốc `model.pkl.lgbm`) để demo chạy từ đường dẫn mặc định. Không tệp nào có sẵn bị sửa hay xoá. README cũng hướng dẫn huấn luyện vào đúng chỗ đó. Nếu không muốn vậy, chuyển thư mục đi và đặt biến `TRUYEN_RECO_RERANK` trỏ tới tệp mô hình.
 
+## Bổ sung ngày 08/12: đo lại và thử cải tiến
+
+Báo cáo đã đổi bố cục thành 7 chương (Giới thiệu, Dữ liệu, Đề xuất phương pháp, Thiết lập thí nghiệm và độ đo, Kết quả, Hệ thống và sản phẩm, Kết luận). Mục 5.4 (chỉ số bổ sung, đổi định nghĩa đáp án) và 5.5 (trần ứng viên, bộ xếp hạng mở rộng) là phần mới. Điểm yếu mới: khi đáp án chỉ gồm truyện chấm từ 70 điểm, hệ nhiều nguồn (0,093) và bản mở rộng (0,098) đều **thua EASE** (0,111). Bản mở rộng đạt 0,156 (AniList) và 0,144 (Goodreads), chỉ là thử nghiệm: API, demo, slide và số chính vẫn dùng bản cũ.
+
 ## Đã làm trong đợt này
 
 | Nhóm | Việc |
@@ -45,8 +49,8 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 ## Việc bạn cần làm (tôi không làm thay được)
 
 1. Điền tên học phần, giảng viên, họ tên, MSSV và cột đánh giá trong `latex/main.tex` và `slides/slides.tex`.
-2. Quyết định và gửi thư xin phép AniList (Chương 5 còn `\pending`).
-3. Đối chiếu cấu hình tinh chỉnh của bảng giao thức B (Phụ lục B còn `\pending`).
+2. Quyết định và gửi thư xin phép AniList (Chương 6 còn `\pending`).
+3. Đối chiếu cấu hình tinh chỉnh của bảng chia theo mốc từng người (Phụ lục B còn `\pending`).
 4. Đọc lại toàn văn; mở PR vào `main` nếu đồng ý.
 5. Chạy thử demo trên máy dùng để thuyết trình (xem lệnh bên dưới).
 

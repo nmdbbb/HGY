@@ -83,3 +83,33 @@ def test_discovery_strength_zero_keeps_order_and_large_prefers_rare():
     counts = np.array([1000, 100, 1])
     assert np.argsort(-discovery_scores(scores, counts, 0.0)).tolist() == [0, 1, 2]
     assert np.argsort(-discovery_scores(scores, counts, 10.0)).tolist() == [2, 1, 0]
+
+
+def test_extra_features_ignore_undated_rows_when_dating_items():
+    import pandas as pd
+
+    import truyen_reco.models.rerank as rerank
+
+    # truyện 0: một dòng thiếu ngày, một dòng thật; truyện 1: chỉ thiếu ngày
+    frame = pd.DataFrame({
+        "user": ["a", "a", "b", "b"],
+        "media_id": [0, 1, 0, 2],
+        "event_time": pd.to_datetime(
+            ["1970-01-01", "1970-01-01", "2025-01-01", "2025-01-01"]),
+    })
+
+    class Model:
+        pass
+
+    original = rerank.ease_weights
+    rerank.ease_weights = lambda *_: np.zeros((4, 4), np.float32)
+    try:
+        extra = rerank.ExtraFeatures(Model(), frame, {i: i for i in range(4)},
+                                     pd.Timestamp("2026-01-01"),
+                                     log=lambda *_: None)
+    finally:
+        rerank.ease_weights = original
+    assert np.allclose(extra.first[[0, 2]], 1.0, atol=0.01)  # một năm trước mốc
+    assert np.isclose(extra.first[1], extra.first[0])  # giá trị điển hình
+    assert extra.first[3] == 0.0  # chưa có dòng nào
+    assert extra.session[1].nnz == 0  # dòng thiếu ngày không tạo đợt đọc chung

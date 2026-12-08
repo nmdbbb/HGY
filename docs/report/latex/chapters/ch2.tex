@@ -1,89 +1,50 @@
-% MẠCH (hồi 2 - giả thuyết): nội dung bốn mặt có thể lấp điểm mù; cần dữ liệu mang được tín hiệu đó.
-% Người viết: O3. Nguồn: docs/data-sources.md, goodreads-arm.md, data-diagnosis.md, content-features.md.
-\chapter{Dữ liệu và đặc trưng}
+% Người viết: O3. Nguồn: docs/data-sources.md, goodreads-arm.md, data-diagnosis.md.
+% Quy tắc: chương này không dùng khái niệm của chương sau nếu chưa giải thích.
+\chapter{Dữ liệu}
 \label{chap:data}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:intro} đặt ra câu hỏi nội dung giúp được gì khi hành vi đọc còn thiếu. Để trả lời, cần dữ liệu mang được các tín hiệu đó. Chương này trình bày hai nguồn dữ liệu, cách xử lý, các lát đánh giá, bốn mặt nội dung và những hạn chế, kể cả các đường rò rỉ nhóm tự phát hiện.
+\noindent Chương~\ref{chap:intro} cho thấy gợi ý truyện tranh cần cả hành vi đọc lẫn thông tin về nội dung. Chương này giới thiệu hai nguồn dữ liệu, lý do chọn chúng, cách thu thập, phần dữ liệu được đưa vào đồ án và các vấn đề phải lưu ý khi đọc kết quả.
 
-\section{Chọn nguồn dữ liệu}
-\noindent AniList là nguồn chính vì tách được nước xuất xứ, có tiến độ đọc theo chương và tách vai người viết, người vẽ. Bộ Goodreads Comics \& Graphic~\cite{wan2018,wan2019} làm nhánh đối chứng, dùng chung pipeline. Bảng~\ref{tab:sources} so hai nguồn theo những thuộc tính quyết định cách dùng chúng.
+\section{Nguồn dữ liệu}
+\noindent AniList là một trang cộng đồng để người dùng lưu danh sách anime và manga của mình. Mỗi mục trong danh sách ghi một truyện kèm trạng thái đọc (đang đọc, đã đọc xong, tạm dừng, bỏ dở, định đọc), số chương đã đọc và điểm nếu người dùng chấm. Trang cung cấp giao diện lập trình công khai, trong đó mỗi truyện có nước xuất xứ, thể loại, nhãn chủ đề, người sáng tác và ảnh bìa.
+
+\noindent Goodreads là một mạng xã hội đọc sách. Bộ Goodreads Comics \& Graphic là phần truyện tranh trong bộ dữ liệu học thuật do nhóm nghiên cứu của Đại học California San Diego công bố~\cite{wan2018,wan2019}. Bộ này lập theo sách in có mã ISBN và dừng ở cuối năm 2017.
+
+\noindent Đồ án chọn AniList làm nguồn chính vì nó phân biệt được truyện Nhật, Hàn và Trung, có các manhwa hiện đại, ghi tiến độ theo chương và tách vai người viết, người vẽ. Goodreads được dùng làm nguồn đối chứng, để kiểm tra kết luận rút ra trên AniList có lặp lại trên một cộng đồng đọc khác hay không. Bảng~\ref{tab:sources} so hai nguồn theo những thuộc tính quyết định cách dùng chúng.
 \begin{table}[H]
   \centering\small
   \caption{So sánh hai nguồn dữ liệu}
   \label{tab:sources}
-  \begin{tabularx}{\textwidth}{L{4cm} Y Y}
+  \begin{tabularx}{\textwidth}{L{4.6cm} Y Y}
     \toprule
-    \textbf{Tiêu chí} & \textbf{AniList (chính)} & \textbf{Goodreads (đối chứng)}\\
+    \textbf{Thuộc tính} & \textbf{AniList (chính)} & \textbf{Goodreads (đối chứng)}\\
     \midrule
-    Cách có & Tự thu qua API công khai & Bộ học thuật có sẵn\\
-    Tách JP/KR/CN & Có & Không\\
-    Trạng thái đọc & Nhiều mức, có bỏ dở & Chỉ đã đọc hoặc định đọc\\
-    Tiến độ chương & Có & Không\\
-    Lịch sử trung vị & $117$ mục/người & $13$ mục/người\\
-    Dòng train (giao thức A) & $1{,}52$ triệu; $6.535$ người & $1{,}46$ triệu; $40.855$ người\\
+    Phương pháp thu thập & Nhóm tự thu qua API công khai & Bộ dữ liệu học thuật có sẵn\\
+    Phân biệt xuất xứ Nhật, Hàn, Trung & Có & Không\\
+    Mức độ chi tiết của trạng thái đọc & Nhiều mức, gồm cả bỏ dở & Chỉ đã đọc hoặc định đọc\\
+    Tiến độ đọc theo chương & Có & Không\\
+    Độ dài lịch sử trung vị mỗi người & $117$ truyện & $13$ truyện\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Thu thập và tiền xử lý}
-\noindent Dữ liệu AniList được thu qua GraphQL API công khai theo bốn bước: liệt kê truyện, lấy mẫu người đọc, lấy danh sách đọc và lấy siêu dữ liệu kèm ảnh bìa. Người đọc được lấy mẫu có chủ đích theo xuất xứ (Hàn $0{,}35$; Trung $0{,}35$; Nhật $0{,}30$) để manhwa và manhua không bị manga áp đảo. Dữ liệu thô gồm $37.282$ người đọc và khoảng $14{,}66$ triệu mục danh sách. Tên người dùng được băm kèm muối trước khi xử lý.
+\section{Thu thập và làm sạch}
+\noindent Dữ liệu AniList được thu theo bốn bước: liệt kê truyện, lấy mẫu người đọc, lấy danh sách đọc của từng người và lấy thông tin truyện kèm ảnh bìa. Người đọc được lấy mẫu có chủ đích theo xuất xứ (Hàn $0{,}35$; Trung $0{,}35$; Nhật $0{,}30$) để manhwa và manhua không bị manga áp đảo. Việc thu thập diễn ra theo nhiều đợt, đạt $37.282$ người đọc và khoảng $14{,}66$ triệu mục danh sách. Các thí nghiệm của đồ án dùng một bản chụp từ giai đoạn đầu, nhỏ hơn đáng kể. Tên người dùng được băm kèm muối trước khi xử lý.
 
-\noindent Ở giao thức A, tập dữ liệu được lọc lõi (người và truyện có ít nhất $5$ tương tác), giữ riêng $10\%$ người đọc làm người mới, rồi chia theo một mốc thời gian chung. Tập train gồm $1.520.121$ dòng của $6.535$ người; danh mục chấm điểm gồm $34.608$ truyện. Trong lượt đọc train, manga chiếm $59{,}3\%$, manhwa $34{,}3\%$ và manhua $6{,}3\%$.
+\noindent Dữ liệu được lọc lấy phần lõi, tức chỉ giữ người đọc và truyện có ít nhất $5$ tương tác, vì các đối tượng quá thưa không đủ để học hay để chấm. Sau khi lọc, bản dùng cho thí nghiệm gồm $8.977$ người đọc, $34.608$ truyện và khoảng $2{,}11$ triệu lượt tương tác. Mục ``định đọc'' không được tính là đã đọc. Riêng Goodreads, bộ đối chứng được lấy mẫu để có số tương tác và cỡ danh mục xấp xỉ AniList.
 
-\noindent Trạng thái đọc được đổi thành độ tin cậy $c$: COMPLETED $3$; REPEATING $3{,}5$; CURRENT từ $1$ đến $3$ theo tiến độ; PAUSED từ $0{,}5$ đến $1{,}5$; cộng $(\text{score}-70)/30$ nếu có điểm, chặn dưới $0{,}1$. PLANNING không phải tín hiệu dương.
+\section{Các vấn đề của dữ liệu}
+\label{sec:data-issues}
+\noindent Vấn đề thứ nhất là mất cân bằng. Hình~\ref{fig:country} đã cho thấy manhua chỉ chiếm khoảng $7\%$ danh mục, và Hình~\ref{fig:longtail} cho thấy lượt đọc dồn vào một nhóm nhỏ truyện. Ngoài ra, $6.688$ trong $34.608$ truyện ($19{,}3\%$) gắn nhãn 18+, nên hệ thống phải lọc được chúng.
 
-\section{Chia tập và các lát đánh giá}
-\noindent Giao thức A cắt theo một mốc thời gian chung. Giao thức B chia $70/10/20$ theo thời gian của từng người. Bảng~\ref{tab:slices} cho thấy Goodreads có nhiều người lịch sử thưa hơn AniList rất nhiều, nên hai bộ kiểm tra hai tình huống khác nhau.
-\begin{table}[H]
-  \centering\small
-  \caption{Các lát đánh giá ở giao thức A và số người được chấm}
-  \label{tab:slices}
-  \begin{tabularx}{\textwidth}{L{3cm} Y R{2cm} R{2.4cm}}
-    \toprule
-    \textbf{Lát} & \textbf{Ý nghĩa} & \textbf{AniList} & \textbf{Goodreads}\\
-    \midrule
-    all & Mọi người trong tập kiểm tra & $7.510$ & $22.892$\\
-    warm & Đã có lịch sử đủ dài & $5.518$ & $11.492$\\
-    sparse\_user & Lịch sử ngắn & $398$ & $7.471$\\
-    new\_user & Người mới, $3$ mục mồi & $893$ & $4.441$\\
-    new\_item & Truyện chưa có trong train & $3.331$ & $8.791$\\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\noindent Vấn đề thứ hai là mốc thời gian không đầy đủ. Khoảng $9{,}7\%$ số mục trong phần dữ liệu dùng để học thiếu ngày thêm vào danh sách và mang ngày mặc định năm 1970. Khi chia dữ liệu theo thời gian, các mục này luôn rơi vào phần quá khứ.
 
-\section{Bốn mặt nội dung}
-\noindent Mỗi truyện có bốn vector tách riêng, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt. Bảng~\ref{tab:facets} liệt kê bốn mặt cùng số chiều.
-\begin{table}[H]
-  \centering\small
-  \caption{Bốn mặt đặc trưng nội dung (tổng $220$ chiều)}
-  \label{tab:facets}
-  \begin{tabularx}{\textwidth}{L{3.4cm} C{1.4cm} Y}
-    \toprule
-    \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng}\\
-    \midrule
-    Chủ đề (theme) & $128$ & TF-IDF trên tag và thể loại, rút gọn bằng SVD\\
-    Người sáng tác (creator) & $64$ & SVD riêng cho người viết và người vẽ\\
-    Nhịp truyện (pace) & $13$ & Độ dài, thời gian phát hành, hành vi đọc\\
-    Nét vẽ (art) & $15$ & Thống kê mực và màu từ ảnh bìa\\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-\subsection{Nét vẽ và phép kiểm độc lập}
-\noindent Mười lăm thống kê gồm: tỷ lệ mực, mật độ cạnh, độ dày nét (trung bình, độ lệch), năng lượng screentone, năng lượng tần số cao, độ tương phản, entropy, độ bão hoà (trung bình, độ lệch), độ sáng (trung bình, độ lệch), độ sặc sỡ, số màu trội và tỷ lệ màu ấm. Chúng không cần nhãn, chạy trên CPU và dịch được thành câu giải thích.
+\noindent Vấn đề thứ ba là một số trường phản ánh thời điểm thu thập chứ không phải thời điểm người đọc tương tác. Trạng thái đọc, điểm chấm và độ phổ biến của truyện đều được chụp một lần lúc thu thập. Dùng chúng để dự đoán một thời điểm trước đó có thể đưa thông tin tương lai vào mô hình.
 
-\noindent Để kiểm đặc trưng này tách khỏi hệ gợi ý, nhóm hỏi: láng giềng gần nhất của một bìa trong không gian nét vẽ có phải tác phẩm cùng hoạ sĩ không? Trên $2.106$ truy vấn, precision@10 đạt $0{,}0033$ so với $0{,}00028$ khi chọn ngẫu nhiên ($11{,}8$ lần). Loại các trường hợp cùng bộ truyện thì còn khoảng $7{,}6$ lần; vì ``cùng bộ'' chỉ nhận ra qua tên, đây là cận trên. Bìa cũng không đại diện đầy đủ cho nét vẽ ở trang trong.
+\noindent Vấn đề thứ tư nằm ở ảnh bìa. Do giới hạn số ảnh tải về, bìa chỉ được lấy cho các truyện đứng đầu theo độ phổ biến lúc thu thập, tương ứng $57{,}8\%$ danh mục. Việc một truyện có hay không có bìa vì thế cũng mang thông tin về độ phổ biến của nó. Trong $572$ truyện chỉ xuất hiện sau mốc chia của AniList, chỉ $8{,}6\%$ có bìa, và mỗi truyện có bìa nhận trung bình khoảng $181$ lượt đọc sau mốc so với $14$ của truyện không bìa. Vì vậy trên AniList, ảnh bìa không được đưa vào bất kỳ mô hình xếp hạng nào; ảnh hưởng của nét vẽ được đo trên Goodreads.
 
-\subsection{Sửa đặc trưng nhịp truyện}
-\noindent Tự soát phát hiện hai lỗi: tín hiệu bỏ dở bị mất ở bước tiền xử lý (L1) và độ phổ biến chụp lúc thu thập lọt vào đặc trưng (L2). Bản dựng lại đưa vào $109.393$ lượt bỏ dở trước mốc cắt trên $16.430$ truyện (chỉ để tính đặc trưng, không làm mẫu dương) và đếm độ phổ biến từ train. Số giá trị khác nhau của tỷ lệ bỏ dở tăng từ $1$ lên $2.651$. Hai tháp đã được huấn luyện lại trên đặc trưng mới ở cả hai bộ; chỉ các số ghi ``trọng số cũ'' trong Chương~\ref{chap:eval} còn dùng đặc trưng cũ.
-
-\noindent Một đường rò rỉ thứ ba được phát hiện muộn hơn (L5). Do giới hạn số bìa tải về, bìa chỉ được lấy cho các truyện đứng đầu theo độ phổ biến lúc thu thập: $57{,}8\%$ danh mục AniList có đặc trưng nét vẽ, nhưng ở nhóm truyện mới chỉ $8{,}6\%$. Việc một truyện có hay không có đặc trưng này vì thế mang thông tin về độ phổ biến sau mốc cắt; Chương~\ref{chap:eval} đo hệ quả và cách xử lý.
-
-\section{Chẩn đoán dữ liệu}
-\noindent Ở lần đo đầu, $82{,}4\%$ mục kiểm tra là truyện vừa bắt đầu đọc, tức mục tiêu ``sắp đọc gì'' chịu ảnh hưởng mạnh của thời điểm; chỉ $35{,}6\%$ truyện trong tập kiểm tra lọt vào $400$ ứng viên của ALS. Hai quan sát này dẫn tới đầu thời điểm và việc chấm toàn danh mục ở Chương~\ref{chap:method}.
-
-\section{Hạn chế của dữ liệu}
-\noindent Dữ liệu có năm hạn chế cần nhớ khi đọc kết quả: (i) khoảng $9{,}7\%$ dòng train AniList thiếu mốc thời gian (mang ngày 1970) và luôn rơi vào train; (ii) manhua chỉ chiếm khoảng $7\%$ lõi dữ liệu; (iii) $6.688/34.608$ truyện ($19{,}3\%$) gắn nhãn 18+; (iv) một số trường chụp tại thời điểm thu thập chứ không phải tại mốc cắt; (v) dữ liệu tự thu không công bố phiên bản đóng băng nên người ngoài khó tái lập đúng số.
+\noindent Cuối cùng, dữ liệu tự thu không có phiên bản đóng băng được công bố, nên người ngoài khó tái lập đúng từng con số.
 
 \section*{Kết chương}
-\noindent Hai bộ dữ liệu cho phép tách riêng ba nhóm khó và kiểm tra kết luận có lặp lại không. Chương tiếp theo mô tả các phương pháp được so trên chúng.
+\noindent AniList cung cấp các tín hiệu cần cho bài toán, còn Goodreads cho phép kiểm tra lại kết luận. Chương tiếp theo mô tả phương pháp gợi ý được xây trên dữ liệu này.

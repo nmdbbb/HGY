@@ -1,13 +1,13 @@
 \begin{table}[H]
   \centering\small
-  \caption{Hiệu NDCG@10 giữa bộ xếp hạng có và không có đặc trưng nội dung. Dấu $^{\circ}$: chưa khác biệt}
+  \caption{NDCG@10 của phương pháp đề xuất trừ đi bản học không có đặc trưng nội dung. Dấu $^{\circ}$: chưa khác biệt sau hiệu chỉnh Holm}
   \label{tab:content}
-  \begin{tabularx}{\textwidth}{Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}}
+  \begin{tabularx}{\textwidth}{L{1.9cm} Y C{1.9cm} C{1.9cm} C{2.3cm} C{1.9cm}}
     \toprule
-    \textbf{Dữ liệu} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \textbf{Dữ liệu} & \textbf{Phần bị bỏ} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
     \midrule
-    AniList & $-0{,}0006$$^{\circ}$ & $-0{,}0010$$^{\circ}$ & $+0{,}0009$$^{\circ}$ & $-0{,}0063$$^{\circ}$\\
-    Goodreads & $+0{,}0058$ & $+0{,}0090$ & $+0{,}0052$ & $+0{,}0301$\\
+    AniList & Cả bốn đặc trưng & $+0{,}0005$$^{\circ}$ & $+0{,}0003$$^{\circ}$ & $+0{,}0046$$^{\circ}$ & $+0{,}0041$$^{\circ}$\\
+    Goodreads & Cả bốn đặc trưng & $+0{,}0058$ & $+0{,}0090$ & $+0{,}0052$ & $+0{,}0301$\\
     \bottomrule
   \end{tabularx}
 \end{table}

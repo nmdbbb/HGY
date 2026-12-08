@@ -1,6 +1,6 @@
 % MẠCH (hồi 1 - khó khăn): vì sao gợi ý truyện tranh khó, và vì sao phải đo cẩn thận.
 % Số ở Hình 1.1, 1.2 và mục 1.1: docs/report/ket-qua/thong_ke_du_lieu.json
-% (sinh bởi figures/thong_ke_ch1.py).
+% (sinh bởi figures/thong_ke_ch1.py); Hình 1.1 cũ đã bỏ vì thiếu số 1996--2010.
 \chapter{Giới thiệu đề tài}
 \label{chap:intro}
 
@@ -9,14 +9,7 @@
 
 Truyện tranh châu Á là một thị trường nội dung số lớn. Tại Nhật Bản, doanh số manga năm 2024 đạt khoảng $704{,}3$ tỷ yên, trong đó bản số chiếm $72{,}7\%$~\cite{nippon2025}. Tại Hàn Quốc, doanh thu ngành webtoon cùng năm ước đạt $2.286$ tỷ won theo khảo sát của Bộ Văn hóa, Thể thao và Du lịch~\cite{upi2025}. Khi việc đọc chuyển sang nền tảng số, người đọc tiếp cận cùng lúc manga của Nhật Bản, manhwa của Hàn Quốc và manhua của Trung Quốc.
 
-Số lượng truyện phát hành cũng ở mức rất cao. Tại Nhật Bản, số tập truyện tranh phát hành mới tăng từ $6.721$ tập năm 1995 lên $13.420$ tập năm 2021~\cite{oda2022}, và Hình~\ref{fig:manga-year} cho thấy trong giai đoạn 2011--2021 mỗi năm có thêm từ $12.000$ tập trở lên. Con số này chưa tính các tác phẩm chỉ phát hành trên nền tảng số~\cite{soorce2022}. Tại Hàn Quốc, các nền tảng ghi nhận $14.723$ lượt ra mắt webtoon mới trong năm 2024, tuy giảm so với $17.245$ của năm trước~\cite{koreaherald2025}. Truyện mới liên tục được bổ sung trong khi truyện cũ vẫn còn đó, nên danh mục mà người đọc phải chọn ngày càng lớn.
-
-\begin{figure}[H]
-  \centering
-  \input{figures/fig_manga_theo_nam}
-  \caption{Số tập truyện tranh phát hành mới mỗi năm tại Nhật Bản~\cite{oda2022}}
-  \label{fig:manga-year}
-\end{figure}
+Số lượng truyện phát hành cũng ở mức rất cao. Tại Nhật Bản, số tập truyện tranh phát hành mới tăng từ $6.721$ tập năm 1995 lên $13.420$ tập năm 2021~\cite{oda2022}. Con số này chưa tính các tác phẩm chỉ phát hành trên nền tảng số~\cite{soorce2022}. Tại Hàn Quốc, các nền tảng ghi nhận $14.723$ lượt ra mắt webtoon mới trong năm 2024, tuy giảm so với $17.245$ của năm trước~\cite{koreaherald2025}. Truyện mới liên tục được bổ sung trong khi truyện cũ vẫn còn đó, nên danh mục mà người đọc phải chọn ngày càng lớn.
 
 Các truyện này lại khác nhau về thể loại, đề tài và phong cách vẽ. Người đọc không thể tìm hiểu hết từng bộ truyện để chọn ra bộ phù hợp với mình. Do đó, việc họ tiếp cận được truyện nào phụ thuộc lớn vào cách hệ thống sắp xếp và gợi ý.
 
@@ -91,8 +84,6 @@ Về phía sản phẩm, nền tảng Naver Webtoon công bố nghiên cứu c�
     VBPR~\cite{vbpr2016} & Hành vi, ảnh & Có & Thiết kế cho ảnh sản phẩm, không riêng nét vẽ\\
     \addlinespace
     BALSE~\cite{balse2017} & Hành vi, nhãn từ ảnh bìa & Có & Tập trung vào một nguồn nội dung là ảnh\\
-    \addlinespace
-    Hệ của nền tảng~\cite{asiae2024} & Không công bố đầy đủ & Không rõ & Không tái lập được\\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -101,32 +92,32 @@ Từ khảo sát trên, đồ án rút ra ba hạn chế cần xử lý. Thứ n
 
 Mục tiêu của đồ án là xây dựng và đánh giá một hệ gợi ý lai ghép cho manga, manhwa và manhua. Hệ thống cần có các chức năng chính sau: (i) gợi ý cho người đã có lịch sử đọc, (ii) gợi ý cho người mới từ vài ảnh bìa được chọn, (iii) đưa ra được truyện chưa có lượt đọc, (iv) giải thích lý do của từng gợi ý và (v) lọc theo xuất xứ và độ tuổi.
 
-Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi giao thức đánh giá thì con số và thứ hạng mô hình thay đổi bao nhiêu.
+Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi độ đo và định nghĩa đáp án thì kết luận có còn đứng không.
 
 Phạm vi của đồ án là gợi ý ở mức đầu truyện, tức giúp khám phá một bộ truyện mới. Việc gợi ý đọc tiếp chương hay tập kế tiếp không thuộc phạm vi. Mô hình được huấn luyện theo lô và chỉ đánh giá ngoại tuyến, nên đồ án không kết luận về tỷ lệ giữ chân hay doanh thu.
 
 \section{Định hướng giải pháp}
 \label{sec:approach}
 
-Đồ án đi theo hướng gợi ý lai ghép, kết hợp hành vi đọc với đặc trưng nội dung. Thiết kế đầu tiên là mô hình hai tháp. Hướng này được chọn vì một tháp mã hóa người đọc, một tháp mã hóa truyện, nên truyện chưa có lượt đọc vẫn có biểu diễn từ nội dung của nó. Kỹ thuật bỏ ngẫu nhiên định danh theo ý tưởng DropoutNet~\cite{volkovs2017} giúp đường đi này được huấn luyện trực tiếp. Khi đo thấy mô hình này thua các phương pháp đơn giản mạnh, đồ án chuyển sang kiến trúc hai tầng: nhiều nguồn đơn giản đề cử ứng viên, rồi một mô hình học xếp hạng quyết định thứ tự.
+Đồ án đi theo hướng gợi ý lai ghép, tức kết hợp hành vi đọc với thông tin nội dung. Giải pháp được tổ chức thành hai tầng: nhiều phương pháp đơn giản cùng đề cử truyện, sau đó một mô hình học xếp hạng quyết định thứ tự. Truyện chưa ai đọc có một làn riêng chỉ dựa vào nội dung.
 
-Giải pháp mô tả mỗi truyện bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một truyện trong lịch sử làm lý do và độ giống theo từng mặt.
+Mỗi truyện được mô tả bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một lý do mà người đọc hiểu được.
 
-Đóng góp chính của đồ án nằm ở cách thực nghiệm. Đồ án đánh giá trên hai bộ dữ liệu được khớp quy mô, ghi tiêu chí đạt trước khi chấm số mới, dựng các đối thủ xếp được truyện mới thay vì so với một phương pháp luôn bằng không, và công khai các lỗi tự phát hiện cùng những kết luận phải rút.
-
-Kết quả cho thấy hệ xếp hạng nhiều nguồn hơn mọi đối thủ ở người đã có lịch sử trên cả hai bộ dữ liệu, và ở người mới trên AniList. Mô hình hai tháp, dù được huấn luyện lại sau khi sửa lỗi, vẫn thấp hơn các phương pháp đóng dạng đơn giản, và biến thể dành cho truyện mới không vượt được phương pháp nội dung đơn giản. Nội dung có ích rõ ở truyện mới, còn ở truyện đã có người đọc thì ít.
+Đồ án có ba đóng góp chính. (i) Một quy trình thu thập và bộ dữ liệu AniList dùng trong đồ án, gồm cả manga, manhwa và manhua, có trạng thái đọc và tiến độ theo chương. (ii) Một hệ gợi ý chạy được trên máy tính cá nhân, gợi ý được cho người đã đọc nhiều, người mới và cả truyện chưa ai đọc. (iii) Một cách đánh giá chặt chẽ: dữ liệu được chia theo mốc thời gian chung, phương pháp đề xuất được so với các cách làm đơn giản nhưng mạnh, kết quả được kiểm định thống kê trên hai bộ dữ liệu và kiểm tra lại với nhiều định nghĩa đáp án.
 
 \section{Bố cục đồ án}
 \label{sec:outline}
 
 Phần còn lại của báo cáo được tổ chức như sau.
 
-Chương~\ref{chap:data} trình bày hai nguồn dữ liệu, cách chuyển trạng thái đọc thành độ tin cậy, các nhóm người đọc dùng để đánh giá, bốn mặt đặc trưng nội dung và những hạn chế của dữ liệu.
+Chương~\ref{chap:data} giới thiệu hai nguồn dữ liệu, lý do chọn chúng, cách thu thập và các vấn đề của dữ liệu.
 
-Chương~\ref{chap:method} mô tả các phương pháp đối chiếu, hệ hai tầng ban đầu, mô hình hai tháp cùng hàm mất mát, hệ xếp hạng nhiều nguồn và cách xử lý người đọc mới, truyện mới.
+Chương~\ref{chap:method} đề xuất phương pháp, bắt đầu từ luồng xử lý tổng quan rồi đi vào từng khối.
 
-Chương~\ref{chap:eval} trình bày giao thức, tiêu chí chốt trước, kết quả theo từng nhóm người đọc, kết quả trên bộ dữ liệu thứ hai và quá trình tự soát lỗi.
+Chương~\ref{chap:setup} trình bày cách chia dữ liệu, độ đo, các phương pháp đối chiếu và danh sách thí nghiệm.
+
+Chương~\ref{chap:eval} trình bày kết quả của các thí nghiệm cùng phân tích và thảo luận.
 
 Chương~\ref{chap:system} giới thiệu kiến trúc hệ thống, các kịch bản sử dụng, cách giải thích gợi ý và các vấn đề đạo đức, tuân thủ.
 
-Chương~\ref{chap:conclusion} trả lời ba câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển. Các phụ lục liệt kê lỗi đã soát, kết quả của các phương pháp ở giao thức thứ hai và cách tái lập thí nghiệm.
+Chương~\ref{chap:conclusion} trả lời ba câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.

@@ -24,7 +24,7 @@ USER_AGENT = "truyen-reco-academic/0.1 (IT4613 course project)"
 TARGET_SIZE = 320
 
 FEATURE_NAMES = [
-    "ink_ratio", "edge_density", "stroke_mean", "stroke_std",
+    "stroke_mean", "stroke_std",
     "screentone_energy", "high_freq_energy", "contrast", "entropy",
     "saturation_mean", "saturation_std", "value_mean", "value_std",
     "colorfulness", "color_count", "warm_ratio",
@@ -90,7 +90,7 @@ def download_covers(media, cache_dir, max_items=20_000, workers=8):
 
 
 def extract_features(path):
-    """Mười lăm thống kê về cách vẽ, không phải về nội dung vẽ gì."""
+    """Mười ba thống kê về cách vẽ, không phải về nội dung vẽ gì."""
     try:
         image = Image.open(path).convert("RGB")
     except (OSError, ValueError):
@@ -106,12 +106,8 @@ def extract_features(path):
     # Mực: ngưỡng hoá theo phân vị để không phụ thuộc độ sáng bản scan
     threshold = np.quantile(grey, 0.25)
     ink = grey < threshold
-    ink_ratio = float(ink.mean())
 
-    # Biên và độ dày nét
-    gy, gx = np.gradient(grey)
-    gradient = np.hypot(gx, gy)
-    edge_density = float((gradient > np.quantile(gradient, 0.9)).mean())
+    # Độ dày nét
     if ink.any():
         distance = ndimage.distance_transform_edt(ink)
         strokes = distance[distance > 0]
@@ -153,7 +149,7 @@ def extract_features(path):
     warm_ratio = float((red > blue).mean())
 
     return [
-        ink_ratio, edge_density, stroke_mean, stroke_std,
+        stroke_mean, stroke_std,
         screentone_energy, high_freq_energy, contrast, entropy,
         float(saturation.mean()), float(saturation.std()),
         float(maximum.mean()), float(maximum.std()),

@@ -60,10 +60,12 @@ def main():
         [(a, b, s, ours[f"{a}|{s}"], theirs[f"{b}|{s}"])
          for s in SLICES for a, b in (("ease", "als"), ("rp3", "itemknn"),
                                       ("rp3", "sessionknn10"))])
-    if f"rerank_no_content|{SLICES[0]}" in ours:
-        report["content"] = compare(
-            [("rerank", "rerank_no_content", s, ours[f"rerank|{s}"],
-              ours[f"rerank_no_content|{s}"]) for s in SLICES])
+    for key, other in (("content", "rerank_no_content"),
+                       ("art", "rerank_no_art")):
+        if f"{other}|{SLICES[0]}" in ours:
+            report[key] = compare(
+                [("rerank", other, s, ours[f"rerank|{s}"],
+                  ours[f"{other}|{s}"]) for s in SLICES])
     for name in EXTERNAL:
         report["methods"][name] = {
             s: {"ndcg": float(theirs[f"{name}|{s}"].mean()),

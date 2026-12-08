@@ -13,7 +13,7 @@ Nội dung cần cho truyện mới; với truyện đã có người đọc th�
 ## Câu hỏi khó và cách trả lời
 
 **Vậy bốn mặt nội dung, điểm mới của đề tài, rốt cuộc có ích không?**
-Có ở truyện mới (tag và chủ đề rõ nhất), gần như không ở truyện cũ. Nét vẽ: khoảng 5% ở truyện mới trên Goodreads, bằng 0 ở truyện cũ. Đây là kết quả đo được, không phải điều chúng em mong đợi.
+Có ở truyện mới (tag và chủ đề rõ nhất), gần như không ở truyện cũ. Nét vẽ: khoảng 5% ở truyện mới trên Goodreads, bằng 0 ở truyện cũ. Đây là kết quả đo được, không phải điều chúng em mong đợi. Lưu ý khi bị hỏi sâu: bộ xếp hạng chỉ dùng ba mặt (không dùng nhịp truyện), và 2 trong 15 thống kê nét vẽ (tỉ lệ mực, mật độ cạnh) gần như hằng số do lấy ngưỡng theo phân vị của chính ảnh (Phụ lục A, lỗi A1, chưa sửa).
 
 **Hệ nhiều nguồn là kỹ thuật cũ, đóng góp ở đâu?**
 Không nhận là thuật toán mới. Đóng góp là quy trình đo: tiêu chí ghi trước, đối thủ đủ mạnh, đối chứng xáo trộn, hai bộ dữ liệu, và việc phát hiện rò rỉ qua phạm vi tải bìa.
@@ -54,6 +54,6 @@ Khởi động trước giờ trình bày: `PYTHONPATH=src .venv/bin/streamlit r
 3. Kéo "Ưu tiên truyện ít người biết" từ 0 lên 0,4: danh sách đổi ngay, không học lại.
 4. Chuyển sang người đọc mẫu, chỉ giữ Manhua: vẫn đủ mười truyện.
 
-Nếu mạng hỏng thì dùng các hình ở Chương 5 trong `data/processed_v3/ban-giao/bao-cao.pdf`.
+Nếu mạng hỏng thì dùng các hình ở Chương 6 trong `data/processed_v3/ban-giao/bao-cao.pdf`.
 
 Đừng bấm các lựa chọn "So sánh · hai tháp" trong lúc demo: trên máy này `data/processed` còn trọng số cũ, kết quả kém và không đại diện cho bản đã huấn luyện lại.

@@ -1,9 +1,9 @@
 \documentclass[12pt,a4paper]{report}
 % ============================================================================
 % BÁO CÁO ĐỒ ÁN IT4613 - Hệ gợi ý truyện tranh. Biên dịch: latexmk -pdf main.tex
-% Mỗi chương một tệp trong chapters/. O1: ch3. O2: ch4. O3: ch1, ch2, ch5.
+% Mỗi chương một tệp trong chapters/. O1: ch3, ch4. O2: ch4, ch5. O3: ch1, ch2, ch6.
 % MẠCH CHUNG: truyện tranh khó gợi ý -> thử bù bằng nội dung bốn mặt ->
-% đặt tiêu chí trước rồi đo -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
+% đo trên cách chia theo thời gian -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
 % đứng được, cái gì không.
 % QUY TẮC SỐ: số chỉ được điền khi có tệp JSON nguồn, mã commit, số người
 % chấm (và KTC nếu là phép so). Chưa có thì dùng \pending{...}.
@@ -18,6 +18,7 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{setspace}
@@ -88,50 +89,88 @@
 \end{center}
 \end{titlepage}
 
-\chapter*{Bảng phân công đóng góp của nhóm}
-\addcontentsline{toc}{chapter}{Bảng phân công đóng góp của nhóm}
-\begin{table}[H]
-  \centering\small\renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\textwidth}{L{3.6cm} C{2.2cm} Y C{2.2cm}}
-    \toprule
-    \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Đánh giá}\\
-    \midrule
-    \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method} & \\
-    \addlinespace
-    \pending{O2} & & Đánh giá: tiêu chí, kiểm định, bảng số, Chương~\ref{chap:eval} & \\
-    \addlinespace
-    \pending{O3} & & Dữ liệu, đặc trưng, sản phẩm: Chương~\ref{chap:intro}, \ref{chap:data}, \ref{chap:system} & \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-\noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng và đánh giá hệ gợi ý cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), lặp lại trên Goodreads Comics \& Graphic, với tiêu chí đạt được ghi trước.
+\noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng và đánh giá hệ gợi ý cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), lặp lại trên Goodreads Comics \& Graphic.
 
-\noindent Mô hình hai tháp dùng bốn mặt nội dung, kể cả sau khi sửa lỗi và huấn luyện lại, vẫn thấp hơn các phương pháp đóng dạng đơn giản. Hệ xếp hạng hai tầng gom ứng viên từ bảy nguồn rồi học cách xếp đạt NDCG@10 bằng $0{,}150$ trên AniList (cao hơn đối thủ đơn lẻ tốt nhất $9{,}5\%$) và $0{,}137$ trên Goodreads (cao hơn $35\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, đổi lại độ phủ danh mục giảm.
+\noindent Đồ án đề xuất hệ xếp hạng hai tầng: gom ứng viên từ bảy nguồn rồi dùng LambdaRank trên $41$ đặc trưng để xếp thứ tự. Đánh giá theo mốc thời gian chung, trên người đã có lịch sử, phương pháp đạt NDCG@10 bằng $0{,}158$ trên AniList (hơn phương pháp đối chiếu tốt nhất $15\%$) và $0{,}137$ trên Goodreads (hơn $35\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười đạt $55{,}6\%$, so với $46{,}4\%$ của EASE. Lợi thế này đúng với việc dự đoán truyện người đọc sẽ thêm vào danh sách; khi đáp án chỉ gồm truyện được chấm từ $70$ điểm, EASE cao hơn. Mô hình hai tháp theo hướng học sâu thấp hơn các phương pháp đóng dạng đơn giản.
 
-\noindent Với truyện mới, nội dung là nguồn duy nhất dùng được; phép đối chứng xáo bìa cho thấy nét vẽ mang tín hiệu thật nhưng nhỏ ở truyện mới, và không đóng góp gì khi truyện đã có người đọc. Đồ án cũng phát hiện và công bố các lỗi của chính mình, trong đó có một đường rò rỉ thông tin qua việc truyện có hay không có ảnh bìa, và rút các kết luận bị ảnh hưởng.
+\noindent Phân tích thành phần cho thấy lịch sử đọc gần đây là tín hiệu mô hình dùng nhiều nhất, còn nội dung chỉ giúp thêm khi lịch sử thưa. Với truyện mới, nội dung, chủ yếu là nhãn chủ đề, là nguồn duy nhất dùng được. Hệ thống được hiện thực thành dịch vụ và demo chạy trên một máy tính cá nhân.
 
 \tableofcontents
 
-\chapter*{Danh mục từ viết tắt}
-\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\chapter*{Danh mục viết tắt và ký hiệu}
+\addcontentsline{toc}{chapter}{Danh mục viết tắt và ký hiệu}
+\section*{Từ viết tắt}
 \begin{longtable}{L{2.3cm} L{5.6cm} L{6.4cm}}
   \toprule
-  \textbf{Ký hiệu} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Giải nghĩa}\\
+  \textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Giải nghĩa}\\
   \midrule\endhead
   \bottomrule\endfoot
   ALS & Alternating Least Squares & Phân rã ma trận bằng bình phương tối thiểu luân phiên\\
   API & Application Programming Interface & Giao diện lập trình ứng dụng\\
+  BPR & Bayesian Personalized Ranking & Xếp hạng cá nhân hóa theo phương pháp Bayes\\
   CF & Collaborative Filtering & Lọc cộng tác\\
+  CPU, GPU & Central, Graphics Processing Unit & Bộ xử lý trung tâm, bộ xử lý đồ họa\\
+  EASE & Embarrassingly Shallow Autoencoder & Mô hình tuyến tính truyện sang truyện có nghiệm đóng\\
   HR & Hit Rate & Tỷ lệ người có ít nhất một gợi ý đúng\\
   ILD & Intra-List Diversity & Độ đa dạng trong một danh sách\\
   KNN & K-Nearest Neighbors & K láng giềng gần nhất\\
   KTC & Confidence Interval & Khoảng tin cậy\\
   NDCG & Normalized Discounted Cumulative Gain & Độ lợi tích lũy có chiết khấu, đã chuẩn hóa\\
+  RP3beta & Three-step random walk, popularity penalty $\beta$ & Bước đi ngẫu nhiên ba bước, có phạt độ phổ biến\\
+  RQ & Research Question & Câu hỏi nghiên cứu\\
   SVD & Singular Value Decomposition & Phân tích giá trị suy biến\\
   TF-IDF & Term Frequency -- Inverse Document Frequency & Trọng số tần suất và độ hiếm\\
+\end{longtable}
+\section*{Ký hiệu}
+\begin{longtable}{L{3.6cm} L{11.1cm}}
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
+  \midrule\endhead
+  \bottomrule\endfoot
+  \multicolumn{2}{l}{\textit{Dữ liệu và tín hiệu đầu vào}}\\*
+  $U$, $I$ & Tập người đọc và tập truyện\\
+  $u$; $i$, $j$ & Một người đọc; một truyện trong lịch sử và một truyện đang được chấm\\
+  $H_u$ & Lịch sử của người $u$, xếp theo thời điểm thêm vào danh sách\\
+  $X$, $x_{ui}$ & Ma trận nhị phân người $\times$ truyện và phần tử của nó\\
+  $U_i$, $n_i$ & Tập người đã đọc truyện $i$ và số người đó\\
+  $p_{ui}$, $F_i$ & Số chương người $u$ đã đọc và số chương hiện có của truyện $i$\\
+  $r_{ui}$ & Tỉ lệ bắt kịp\\
+  $c^0_{ui}$, $c_{ui}$ & Độ tin cậy cơ sở theo trạng thái và độ tin cậy sau khi cộng điểm\\
+  $z_{ui}$ & Điểm người đọc chấm, thang $100$\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Tầng ứng viên}}\\*
+  $C_u$ & Tập ứng viên của người $u$\\
+  $s^{(k)}_{uj}$ & Điểm của nguồn thứ $k$ cho truyện $j$\\
+  $\mathbf{p}_u$, $\mathbf{q}_i$, $Q$ & Vector người, vector truyện và ma trận vector truyện của ALS\\
+  $w_{ui}$, $\mu$, $E$ & Trọng số sai số, hệ số điều chuẩn của ALS và ma trận đơn vị\\
+  $\mathrm{sim}(i,j)$, $N(i)$ & Độ giống cosine và tập láng giềng của truyện $i$\\
+  $h_t$ & Truyện đứng thứ $t$ kể từ cuối lịch sử\\
+  $B$, $P$, $\rho$ & Ma trận trọng số, ma trận nghịch đảo và hệ số điều chuẩn của EASE\\
+  $W$, $\gamma$, $\beta$ & Ma trận chuyển và hai số mũ của RP3beta\\
+  $m_j$ & Số lượt đọc truyện $j$ trong $60$ ngày cuối của dữ liệu học\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Xếp hạng và truyện mới}}\\*
+  $f(u,j)$, $\hat f(u,j)$ & Điểm của tầng xếp hạng và điểm sau núm khám phá\\
+  $\mathcal{L}_u$ & Hàm mất mát của người đọc $u$\\
+  $\lambda$ & Hệ số ưu tiên truyện ít người biết\\
+  $\mathbf{x}_j$, $M$, $\nu$ & Vector nội dung, ma trận hồi quy ridge và hệ số điều chuẩn\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Độ đo}}\\*
+  $k$ & Độ dài danh sách gợi ý được chấm\\
+  $L_u$, $T_u$ & Danh sách gợi ý và tập đáp án của người $u$\\
+  $G$ & Nhóm truyện đứng đầu chiếm một nửa tổng lượt đọc trong phần học\\
+  $D_u$ & Các truyện người $u$ đã bỏ dở trước mốc\\
+  \multicolumn{2}{l}{\textit{Mô hình hai tháp}}\\*
+  $\mathbf{e}_i$, $\mathbf{f}_i$, $\mathbf{v}_i$ & Vector định danh, vector nội dung và vector truyện\\
+  $\mathbf{h}_u$ & Vector trung bình lịch sử của người $u$\\
+  $A$, $R$ & Hai ma trận chiếu học được\\
+  $o_i$, $o_u$ & Mặt nạ bỏ ngẫu nhiên định danh\\
+  $b_i$, $\mathbf{t}_i$, $\mathbf{w}$ & Số hạng thời điểm, đặc trưng thời điểm và trọng số của chúng\\
+  $g_u$, $a$, $a_0$, $\delta_u$ & Cổng theo người và các tham số của nó\\
+  $\tau$ & Nhiệt độ\\
+  $q_i$ & Xác suất truyện $i$ được rút làm mẫu âm\\
 \end{longtable}
 
 \cleardoublepage
@@ -143,6 +182,7 @@
 \input{chapters/ch4}
 \input{chapters/ch5}
 \input{chapters/ch6}
+\input{chapters/ch7}
 
 \cleardoublepage
 \phantomsection
@@ -187,6 +227,4 @@
 \bibitem{wu2019} C. Wu, F. Wu, S. Ge, T. Qi, Y. Huang, and X. Xie, ``Neural news recommendation with multi-head self-attention,'' in \textit{Proc. EMNLP-IJCNLP}, 2019.
 \end{thebibliography}
 
-\appendix
-\input{chapters/appendix}
 \end{document}

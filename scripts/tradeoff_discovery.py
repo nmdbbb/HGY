@@ -26,6 +26,7 @@ from truyen_reco.models.rerank import (
     History,
     build_histories_with_confidence,
     discovery_scores,
+    ranked_candidates,
 )
 
 LAMBDAS = (0.0, 0.1, 0.2, 0.4, 0.8, 1.6)
@@ -43,7 +44,7 @@ def main():
     cold = state["cold_users"]
     with open(args.model or args.out_dir / "rerank/model.pkl", "rb") as handle:
         blob = pickle.load(handle)
-    sources, ranker = blob["sources"], blob["ranker"]
+    sources, extra = blob["sources"], blob.get("extra")
 
     history, seed, holdout = build_histories(train, cold, item_index)
     combined = dict(history)
@@ -51,6 +52,11 @@ def main():
     users_test = preprocess_slices(train, test)["all"]
     with_conf = build_histories_with_confidence(train, item_index)
     reverse = {v: k for k, v in item_index.items()}
+    seed_times = {}
+    for user, frame in cold[cold["user"].isin(seed)].groupby("user"):
+        frame = frame.sort_values("event_time")
+        frame = frame[frame["media_id"].isin(item_index.keys())]
+        seed_times[user] = frame["event_time"].to_numpy()[:len(seed[user])]
 
     counts = np.bincount(train["media_id"].map(item_index).dropna().astype(int),
                          minlength=len(item_index))
@@ -72,8 +78,14 @@ def main():
                     positions = np.asarray(seed.get(user, ()), dtype=np.int64)
                     past = History(positions, np.ones(len(positions)))
                 if len(past.positions):
-                    ids, table, _ = sources.candidates(past)
-                    cache[user] = (ids, ranker.predict(table))
+                    times, known = None, None
+                    if extra is not None:
+                        if user in seed:
+                            times = seed_times[user]
+                        else:
+                            times = extra.times[user][-len(past.positions):]
+                            known = user
+                    cache[user] = ranked_candidates(blob, past, times, known)
                 else:
                     cache[user] = (np.argsort(-sources.pop_score)[:10], None)
             ids, scores = cache[user]

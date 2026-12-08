@@ -16,6 +16,7 @@ Tài liệu: Steck 2019 (EASE), Paudel và cộng sự 2017 (RP3beta), Burges 20
 from collections import namedtuple
 
 import numpy as np
+import pandas as pd
 from scipy import sparse
 
 from truyen_reco.models.collaborative import ALS
@@ -312,3 +313,188 @@ def item_content(facets, media, item_index, reference_year):
         "country": media[column].map(codes).fillna(0).astype(int).to_numpy(),
         "age": (np.clip(reference_year - year, 0, 60) / 10).astype(np.float32),
     }
+
+
+EXTRA = (
+    # xu hướng nhiều cửa sổ và "đời" của truyện, suy từ chính lượt đọc
+    "trend7", "trend30", "trend180", "ratio30", "growth", "first_seen",
+    "median_lag",
+    # người đọc so với truyện
+    "u_idle", "u_recent_n", "u_pop", "pop_gap", "u_item_age", "age_gap",
+    # điểm theo lịch sử gần
+    "knn_last1", "knn_last3", "ease_decay", "rp3_decay", "session", "ease_recent",
+)
+UNDATED_BEFORE = np.datetime64("1990-01-01")
+DAY = np.timedelta64(1, "D")
+
+
+def dropped_before(path, item_index, cutoff, users=None):
+    """user -> vị trí truyện đã bỏ dở, theo các dòng cập nhật trước mốc."""
+    raw = pd.read_parquet(path, columns=["user", "media_id", "updated_at"],
+                          filters=[("status", "==", "DROPPED")])
+    when = raw["updated_at"]
+    if np.issubdtype(when.dtype, np.number):
+        when = pd.to_datetime(when.where(when > 0), unit="s")
+    raw = raw[(when <= cutoff).to_numpy()]
+    if users is not None:
+        raw = raw[raw["user"].isin(users)]
+    position = raw["media_id"].map(item_index)
+    raw = raw[position.notna().to_numpy()].assign(
+        pos=position.dropna().astype(np.int64).to_numpy())
+    return {u: g.to_numpy() for u, g in raw.groupby("user")["pos"]}
+
+
+class ExtraFeatures:
+    """Đặc trưng ngoài 22 đặc trưng gốc; chỉ dùng các dòng trước mốc.
+
+    `dropped`: user -> vị trí các truyện người đó đã bỏ dở trước mốc.
+    """
+
+    def __init__(self, model, fit, item_index, cut, dropped=None, log=print):
+        n = len(item_index)
+        self.n, self.cut, self.model = n, np.datetime64(cut), model
+        pos = fit["media_id"].map(item_index)
+        keep = pos.notna().to_numpy()
+        frame = pd.DataFrame({
+            "user": fit["user"].to_numpy()[keep],
+            "pos": pos.to_numpy()[keep].astype(np.int64),
+            "t": fit["event_time"].to_numpy()[keep],
+        }).sort_values(["user", "t"], kind="stable")
+        lag = (self.cut - frame["t"].to_numpy()) / DAY
+        self.windows = {}
+        for days in (7, 30, 60, 180):
+            self.windows[days] = np.bincount(
+                frame["pos"][lag <= days], minlength=n).astype(np.float32)
+        # dòng thiếu ngày mang mốc mặc định 1970: không dùng để suy tuổi truyện
+        dated = (frame["t"] >= UNDATED_BEFORE).to_numpy()
+        grouped = pd.Series(lag[dated]).groupby(frame["pos"].to_numpy()[dated])
+        top = grouped.quantile(0.95) / 365.0
+        mid = grouped.median() / 365.0
+        # truyện chỉ có dòng thiếu ngày nhận giá trị điển hình, không phải 0
+        seen = np.bincount(frame["pos"], minlength=n) > 0
+        self.first = np.zeros(n, np.float32)
+        self.median = np.zeros(n, np.float32)
+        for out, values in ((self.first, top), (self.median, mid)):
+            if len(values):
+                out[seen] = values.median()
+            out[values.index] = values.to_numpy()
+        self.times = {u: g.to_numpy() for u, g in
+                      frame.groupby("user", sort=False)["t"]}
+
+        log("  láng giềng theo đợt đọc 30 ngày")
+        known = frame[dated]
+        bucket = ((known["t"] - pd.Timestamp("1970-01-01")).dt.days // 30)
+        row = known.groupby([known["user"], bucket], sort=False).ngroup().to_numpy()
+        sessions = sparse.csr_matrix(
+            (np.ones(len(row), np.float32), (row, known["pos"].to_numpy())),
+            shape=(row.max() + 1, n))
+        sessions.data[:] = 1.0
+        self.session = top_k_neighbours(sessions, k=200, shrink=10.0)
+
+        log("  EASE trên hai năm gần nhất")
+        new = frame[lag <= 730]
+        codes = pd.factorize(new["user"])[0]
+        binary = sparse.csr_matrix(
+            (np.ones(len(new), np.float32), (codes, new["pos"].to_numpy())),
+            shape=(codes.max() + 1, n))
+        binary.data[:] = 1.0
+        counts = np.asarray(binary.sum(axis=0)).ravel()
+        self.recent_ids = np.argsort(-counts, kind="stable")[:6000]
+        self.recent_row = np.full(n, -1)
+        self.recent_row[self.recent_ids] = np.arange(len(self.recent_ids))
+        self.recent_ease = ease_weights(binary, self.recent_ids, 300.0)
+
+        self.dropped = dropped or {}
+
+    def table(self, history, ids, times):
+        n = len(ids)
+        out = np.zeros((n, len(EXTRA)), np.float32)
+        col = {name: i for i, name in enumerate(EXTRA)}
+        counts = self.model.counts[ids]
+        for days in (7, 30, 180):
+            values = self.windows[days]
+            out[:, col[f"trend{days}"]] = (np.log1p(values[ids])
+                                           / np.log1p(max(values.max(), 1)))
+        recent30, recent60 = self.windows[30][ids], self.windows[60][ids]
+        out[:, col["ratio30"]] = recent30 / (counts + 5.0)
+        out[:, col["growth"]] = recent30 / (recent60 - recent30 + 5.0)
+        out[:, col["first_seen"]] = self.first[ids]
+        out[:, col["median_lag"]] = self.median[ids]
+
+        positions = history.positions
+        lag = (self.cut - times) / DAY
+        lag = np.maximum(lag, 0.0)
+        out[:, col["u_idle"]] = np.log1p(lag.min())
+        out[:, col["u_recent_n"]] = np.log1p((lag <= 90).sum())
+        pop = self.model.pop_score
+        out[:, col["u_pop"]] = pop[positions].mean()
+        out[:, col["pop_gap"]] = pop[ids] - pop[positions].mean()
+        out[:, col["u_item_age"]] = self.first[positions].mean()
+        out[:, col["age_gap"]] = self.first[ids] - self.first[positions].mean()
+
+        def put(name, vector):
+            values = vector[ids]
+            peak = np.abs(values).max()
+            if peak > 0:
+                out[:, col[name]] = values / peak
+
+        def total(matrix, rows, weights=None):
+            block = matrix[rows]
+            if weights is None:
+                return np.asarray(block.sum(axis=0)).ravel()
+            return np.asarray(block.T @ weights).ravel()
+
+        put("knn_last1", total(self.model.knn, positions[-1:]))
+        put("knn_last3", total(self.model.knn, positions[-3:]))
+        # trọng số giảm một nửa sau 180 ngày, tính từ lần thêm mới nhất
+        weight = (0.5 ** ((lag - lag.min()) / 180.0)).astype(np.float32)
+        rows = self.model.ease_row[positions]
+        if (rows >= 0).any():
+            vector = np.zeros(self.n, np.float32)
+            vector[self.model.ease_ids] = weight[rows >= 0] @ self.model.ease[rows[rows >= 0]]
+            put("ease_decay", vector)
+        put("rp3_decay", total(self.model.rp3, positions, weight))
+        put("session", total(self.session, positions[-50:], weight[-50:]))
+        rows = self.recent_row[positions]
+        rows = rows[rows >= 0]
+        if len(rows):
+            vector = np.zeros(self.n, np.float32)
+            vector[self.recent_ids] = self.recent_ease[rows].sum(axis=0)
+            put("ease_recent", vector)
+        return out
+
+
+class Ensemble:
+    """Tổng điểm vài mô hình cây trên một tập cột của bảng đặc trưng đầy đủ."""
+
+    def __init__(self, forests, columns):
+        self.forests = list(forests)
+        self.columns = list(columns)
+
+    def predict(self, table):
+        table = table[:, self.columns]
+        return sum(f.predict(table) for f in self.forests)
+
+
+def ranked_candidates(blob, history, times=None, user=None, blocked=(),
+                      allowed=None):
+    """(ứng viên, điểm) của một gói phục vụ, có hoặc không có đặc trưng mở rộng.
+
+    `times`: thời điểm thêm của từng truyện trong lịch sử; None = vừa chọn.
+    `user`: người đã có lịch sử, để chặn truyện họ đã bỏ dở.
+    """
+    sources, ranker, extra = blob["sources"], blob["ranker"], blob.get("extra")
+    ids, table, _ = sources.candidates(history, blocked=blocked, allowed=allowed)
+    if not len(ids):
+        return ids, np.zeros(0)
+    if not len(history.positions):
+        return ids, sources.pop_score[ids].astype(np.float64)
+    if extra is not None:
+        if times is None:
+            times = np.full(len(history.positions), extra.cut)
+        table = np.hstack([table, extra.table(history, ids, times)])
+    scores = ranker.predict(table)
+    if extra is not None and blob.get("block") and user is not None:
+        gone = np.isin(ids, extra.dropped.get(user, []))
+        ids, scores = ids[~gone], scores[~gone]
+    return ids, scores

@@ -1,4 +1,4 @@
-"""Sinh các bảng của Chương Đánh giá từ docs/report/ket-qua/*.json.
+"""Sinh các bảng của Chương Kết quả từ docs/report/ket-qua/*.json.
 
     python scripts/make_report_tables.py
 
@@ -44,8 +44,7 @@ def table(name, caption, label, spec, head, rows):
 
 
 def main_table(ds, title):
-    nen, sau, ours = (load(f"{ds}_{x}") for x in ("nen", "sau", "rerank"))
-    retrain = load(f"{ds}_retrain")
+    nen, ours, tower = (load(f"{ds}_{x}") for x in ("nen", "rerank", "retrain"))
     blocks = []
 
     def row(label, source):
@@ -61,11 +60,8 @@ def main_table(ds, title):
                    for k, label in names])
     blocks.append([row("EASE", ours["methods"]["ease"]),
                    row("RP3beta", ours["methods"]["rp3"])])
-    two = [row("auto, trọng số cũ", sau["methods"]["auto"])]
-    if retrain:
-        two.append(row("auto, huấn luyện lại", retrain["methods"]["auto"]))
-    blocks.append(two)
-    blocks.append([row("Xếp hạng nhiều nguồn", ours["methods"]["rerank"])])
+    blocks.append([row("Hai tháp", tower["methods"]["auto"])])
+    blocks.append([row("Xếp hạng nhiều nguồn (đề xuất)", ours["methods"]["rerank"])])
 
     best = [max(v[i] for block in blocks for _, v in block) for i in range(4)]
     rows = []
@@ -79,7 +75,7 @@ def main_table(ds, title):
     counts = [nen["methods"]["popularity"][s]["n_users"] for s in SLICES]
     people = ", ".join(f"{n:,}".replace(",", ".") for n in counts)
     table(f"{ds}_chinh",
-          f"NDCG@10 trên {title}, giao thức A, chấm toàn bộ người "
+          f"NDCG@10 trên {title}, chấm toàn bộ người "
           f"({people} người theo thứ tự cột)",
           f"tab:{ds}-main", "Y C{2.1cm} C{2.1cm} C{2.3cm} C{2.1cm}",
           ["Phương pháp", *HEAD], rows)
@@ -149,7 +145,7 @@ def business_table():
             rows.append(None)
         for key, label in (("pop", "Phổ biến"), ("als", "ALS"),
                            ("recent", "Láng giềng 10 bộ gần nhất"),
-                           ("ease", "EASE"), ("rerank", "Nhiều nguồn")):
+                           ("ease", "EASE"), ("rerank", "Đề xuất")):
             m = methods[key]
             rows.append([title if key == "pop" else "", label,
                          pct(m["all"]["hit_rate"]),
@@ -160,40 +156,6 @@ def business_table():
           "L{2.2cm} Y C{2.2cm} C{2.2cm} C{2.2cm}",
           ["Dữ liệu", "Phương pháp", "HR@10 all", r"HR@10 new\_user",
            "Độ phủ"], rows)
-
-
-def seed_table():
-    data = load("anilist_rerank_seed")
-    rows = [[str(r["seed"]), str(r["trees"]), *[num(r[s]) for s in SLICES]]
-            for r in data["rows"]]
-    table("seed", "NDCG@10 của hệ nhiều nguồn trên AniList khi đổi hạt giống "
-          "lấy mẫu và học bộ xếp hạng", "tab:seeds",
-          "C{1.2cm} C{1.6cm} Y Y C{2.4cm} Y", ["Seed", "Số cây", *HEAD], rows)
-
-
-def discover_table():
-    """Tháp discover (trung bình các seed) ở rổ truyện mới, so đối thủ."""
-    data = load("anilist_discover")
-    compare = {r["b"]: r for r in data["comparisons"]}
-    labels = (("ngẫu nhiên", "Ngẫu nhiên"), ("mới ra trước", "Mới ra trước"),
-              ("cùng người sáng tác", "Cùng người sáng tác"),
-              ("tag TF-IDF", "Tag TF-IDF"),
-              ("hồi quy nội dung -> ALS", "Hồi quy nội dung sang ALS"),
-              ("discover", "discover, bỏ bìa truyện mới"),
-              ("discover, còn bìa", "discover, còn bìa (có rò rỉ)"))
-    rows = []
-    for key, label in labels:
-        if key == "discover":
-            rows.append(None)
-        m, r = data["methods"][key], compare.get(key)
-        interval = (f"$[{signed(r['ci_low'])};\\ {signed(r['ci_high'])}]$"
-                    if r else "---")
-        rows.append([label, num(m["ndcg"]), num(m["hit_rate"]), interval])
-    table("discover", f"Tháp discover ({data['seeds']} seed) trên rổ truyện mới "
-          "của AniList, $3.331$ người", "tab:discover",
-          "Y C{2.2cm} C{2.2cm} C{4.4cm}",
-          ["Phương pháp", "NDCG@10", "HR@10", r"KTC của (discover $-$ dòng)"],
-          rows)
 
 
 def discovery_table():
@@ -214,83 +176,162 @@ def discovery_table():
 
 def content_table():
     rows = []
-    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
-        found = {r["slice"]: r for r in load(f"{ds}_rerank")["content"]
-                 if r["b"] == "rerank_no_content"}
-        cells = [title]
+    for ds, title, key, other, label in (
+            ("anilist", "AniList", "content", "rerank_no_content", "Cả bốn đặc trưng"),
+            ("goodreads", "Goodreads", "content", "rerank_no_content", "Cả bốn đặc trưng"),
+            ("goodreads", "Goodreads", "art", "rerank_no_art", "Riêng nét vẽ")):
+        found = {r["slice"]: r for r in load(f"{ds}_rerank")[key] if r["b"] == other}
+        cells = [title, label]
         for s in SLICES:
             r = found[s]
             mark = r"$^{\circ}$" if r["verdict"] == "chưa khác biệt" else ""
             cells.append(f"${signed(r['diff'])}${mark}")
         rows.append(cells)
-    table("noi_dung", "Hiệu NDCG@10 giữa bộ xếp hạng có và không có đặc trưng "
-          r"nội dung. Dấu $^{\circ}$: chưa khác biệt", "tab:content",
-          "Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}", ["Dữ liệu", *HEAD], rows)
+    table("noi_dung", "NDCG@10 của phương pháp đề xuất trừ đi bản học không có "
+          r"đặc trưng nội dung. Dấu $^{\circ}$: chưa khác biệt sau hiệu chỉnh Holm",
+          "tab:content", "L{1.9cm} Y C{1.9cm} C{1.9cm} C{2.3cm} C{1.9cm}",
+          ["Dữ liệu", "Phần bị bỏ", *HEAD], rows)
 
 
-def criteria_table():
-    """T1, T2, T3, T6, T7 cho ba hệ. Cùng luật: không kém quá 3% (T1, T3),
-    hơn ALS và Item-KNN (T2), +20% ở người mới (T6, T7)."""
-    old_a = load("anilist_so_sanh")["criteria"]
-    old_g = load("goodreads_so_sanh")["criteria"]
-    new = load("anilist_retrain")
-    ours_a, ours_g = load("anilist_rerank"), load("goodreads_rerank")
+GROUPS = (
+    ("Điểm của bảy nguồn", lambda n: n.endswith("_score")),
+    ("Thứ hạng ở bảy nguồn", lambda n: n.endswith("_rank")),
+    ("So nội dung", lambda n: n in ("theme_sim", "creator_sim", "art_sim",
+                                    "country_share")),
+    ("Bối cảnh", lambda n: n in ("age", "log_count", "trend_ratio",
+                                 "history_len")),
+    ("Xu hướng của truyện", lambda n: n in (
+        "trend7", "trend30", "trend180", "ratio30", "growth", "first_seen",
+        "median_lag")),
+    ("Người đọc so với truyện", lambda n: n in (
+        "u_idle", "u_recent_n", "u_pop", "pop_gap", "u_item_age", "age_gap")),
+    ("Lịch sử gần", lambda n: n in (
+        "knn_last1", "knn_last3", "ease_decay", "rp3_decay", "session",
+        "ease_recent")),
+)
 
-    def word(flag):
-        return "đạt" if flag else r"\textbf{không đạt}"
 
-    def ours_row(data, nen):
-        found = {(r["b"], r["slice"]): r for r in data["comparisons"]}
-        rank = data["methods"]["rerank"]
-        best_ok = all(
-            found[max(("popularity", "als", "itemknn", "sessionknn10"),
-                      key=lambda b: nen[b][s]["ndcg"])
-                  .replace("popularity", "pop"), s]["verdict"] == "hơn"
-            for s in ("all", "warm"))
-        beats = all(found[b, s]["verdict"] == "hơn"
-                    for b in ("als", "itemknn") for s in ("all", "warm"))
-        gains = []
-        for b in ("pop", "itemknn"):
-            base = (data["methods"][b]["new_user"]["ndcg"]
-                    if b in data["methods"] and "new_user" in data["methods"][b]
-                    else nen[b]["new_user"]["ndcg"])
-            gains.append(rank["new_user"]["ndcg"] / base - 1 >= 0.2
-                         and found[b, "new_user"]["ci_low"] > 0)
-        return best_ok, beats, gains[0], gains[1]
+def gain_table():
+    gains = [load(f"{ds}_rerank")["rankers"]["rerank"]["gain"]
+             for ds in ("anilist", "goodreads")]
+    for gain in gains:
+        for name in gain:
+            if sum(test(name) for _, test in GROUPS) != 1:
+                raise SystemExit(f"đặc trưng {name} không thuộc đúng một nhóm")
+    rows = []
+    for label, test in GROUPS:
+        cells = [label]
+        for gain in gains:
+            names = [n for n in gain if test(n)]
+            cells.append(pct(sum(gain[n] for n in names)))
+        rows.append(cells)
+    table("dong_gop",
+          "Tỉ phần độ lợi (gain) của từng nhóm đặc trưng trong mô hình cây",
+          "tab:gain", "Y C{2.8cm} C{2.8cm}",
+          ["Nhóm đặc trưng", "AniList", "Goodreads"], rows)
 
-    nen_a = load("anilist_nen")["methods"]
-    nen_g = load("goodreads_nen")["methods"]
-    a, g = ours_row(ours_a, nen_a), ours_row(ours_g, nen_g)
-    retrain = new["criteria"]
-    t2_new = all(r["verdict"] == "hơn" for r in new["vs_baselines"]
-                 if r["a"] == "auto" and r["b"] in ("als", "itemknn")
-                 and r["slice"] in ("all", "warm"))
-    old1 = old_a["khong_kem_all"]["pass"] and old_a["khong_kem_warm"]["pass"]
-    old2 = all(old_a[k]["pass"] for k in old_a if k.startswith("hon_"))
-    old3 = old_g["khong_kem_all"]["pass"] and old_g["khong_kem_warm"]["pass"]
-    retrain_g = load("goodreads_retrain")
-    t3_new = "chưa huấn luyện lại"
-    if retrain_g:
-        t3_new = word(retrain_g["criteria"]["T1_all"]["pass"]
-                      and retrain_g["criteria"]["T1_warm"]["pass"])
-    rows = [
-        ["T1", word(old1),
-         word(retrain["T1_all"]["pass"] and retrain["T1_warm"]["pass"]),
-         word(a[0])],
-        ["T2", word(old2), word(t2_new), word(a[1])],
-        ["T3", word(old3), t3_new, word(g[0])],
-        ["T4", "---", word(load("anilist_discover")["criteria"]["T4"]), "---"],
-        ["T5", "---", word(load("anilist_discover")["criteria"]["T5"]), "---"],
-        ["T6", word(old_a["nguoi_moi_vs_popularity"]["pass"]),
-         word(retrain["T6"]["pass"]), word(a[2])],
-        ["T7", word(old_a["nguoi_moi_vs_itemknn"]["pass"]),
-         word(retrain["T7"]["pass"]), word(a[3])],
-    ]
-    table("tieu_chi", "Phán quyết theo tiêu chí đã chốt. Cột cuối áp cùng "
-          "ngưỡng cho phương pháp đề xuất sau, nên chỉ có giá trị thăm dò",
-          "tab:verdicts", "C{1.2cm} Y Y Y",
-          ["Mã", "Hai tháp, trọng số cũ", "Hai tháp, huấn luyện lại",
-           "Nhiều nguồn"], rows)
+
+def beyond_table():
+    data = load("anilist_bo_chi_so")
+    if not data:
+        return
+    got = data["slices"]["all"]
+    methods = ("pop", "als", "ease", "rp3", "rerank")
+    rows = []
+    for label, key, kind, best in (
+            ("NDCG@10", "ndcg@10", "num", max), ("HR@10", "hr@10", "pct", max),
+            ("Recall@50", "recall@50", "num", max),
+            ("Độ phủ danh mục", "coverage@10", "pct", max),
+            ("Tỉ lệ đuôi dài", "tail_share@10", "pct", max),
+            ("Đa dạng trong danh sách", "ild@10", "num", max),
+            ("Gợi ý truyện đã bỏ dở", "dropped_before@10", "pct", min)):
+        values = [got[m][key] for m in methods]
+        top = best(values)
+        cells = [num(v) if kind == "num" else pct(v) for v in values]
+        rows.append([label] + [rf"\textbf{{{c}}}" if v == top else c
+                               for c, v in zip(cells, values)])
+    table("chi_so_bo_sung",
+          "Các chỉ số bổ sung trên AniList, lát all", "tab:beyond",
+          "Y C{1.9cm} C{1.7cm} C{1.7cm} C{1.8cm} C{2.1cm}",
+          ["Chỉ số", "Phổ biến", "ALS", "EASE", "RP3beta", "Đề xuất"], rows)
+
+
+def relevance_table():
+    data, same = load("anilist_bo_chi_so"), load("anilist_chi_so_diem_cham")
+    if not data or not same:
+        return
+
+    def row(label, n, ours, rival, low, high):
+        return [label, f"{n:,}".replace(",", "."), num(rival), num(ours),
+                rf"$[{signed(low)};\ {signed(high)}]$"]
+
+    rows = []
+    for label, key in (("Mọi truyện thêm sau mốc", "all"),
+                       ("Bỏ các đợt thêm hàng loạt", "bo_dot_nhap_hang_loat"),
+                       ("Có ngày bắt đầu đọc sau mốc", "bat_dau_doc_sau_moc"),
+                       ("Chấm từ 70 điểm", "cham_tu_70_diem")):
+        block = data["slices" if key == "all" else "relevance"][key]
+        test = next(t for t in data["tests"][key] if t["a"] == "rerank"
+                    and t["b"] == "ease" and t["metric"] == "ndcg@10")
+        rows.append(row(label, block["ease"]["n_users"],
+                        block["rerank"]["ndcg@10"], block["ease"]["ndcg@10"],
+                        test["ci_low"], test["ci_high"]))
+    rows.append(None)
+    for label, key in (("Nhóm chấm cao: mọi truyện", "moi_dap_an"),
+                       ("Nhóm chấm cao: truyện đang đọc", "dang_doc"),
+                       ("Nhóm chấm cao: truyện đã đọc xong", "da_doc_xong")):
+        got = same[key]
+        rows.append(row(label, got["n_users"], got["rerank"], got["ease"],
+                        *got["ci"]))
+    table("doi_dap_an",
+          "NDCG@10 khi đổi định nghĩa đáp án (AniList)",
+          "tab:relevance", "Y C{1.4cm} C{1.5cm} C{1.8cm} C{3.6cm}",
+          ["Đáp án", "Người", "EASE", "Đề xuất", "KTC 95\\% của hiệu"], rows)
+
+
+def ceiling_table():
+    data = load("anilist_tran_ung_vien")
+    if not data:
+        return
+    rows = [[n, f"{round(v['candidates']):,}".replace(",", "."), pct(v["recall"]),
+             pct(v["hit"]), num(v["oracle_ndcg"], 3)]
+            for n, v in data["known"].items()]
+    table("tran_ung_vien",
+          "Trần của tầng lấy ứng viên (AniList, validation, người đã có lịch sử)",
+          "tab:ceiling", "Y C{2.8cm} C{2.2cm} C{2.2cm} C{3.0cm}",
+          ["Ứng viên mỗi nguồn", "Tổng ứng viên", "Recall", "HR",
+           "NDCG@10 tối đa"], rows)
+
+
+def lever_table():
+    data = load("anilist_v2_validation")
+
+    def cell(got):
+        low, high = got["ci"]
+        return rf"${signed(got['diff'])}$ $[{signed(low)};\ {signed(high)}]$"
+
+    base = data["base"]
+    rows = [["Cấu hình cơ sở (NDCG@10)", num(base["held_known"]["ndcg"]),
+             num(base["held_new"]["ndcg"])], None]
+    for label, key in (("Chặn truyện đã bỏ dở", "+drop"),
+                       ("Học từ ba mốc thời gian", "+windows"),
+                       ("Đặc trưng xu hướng của truyện", "+item"),
+                       ("Đặc trưng người đọc so với truyện", "+user"),
+                       ("Đặc trưng lịch sử gần", "+recent"),
+                       ("500 mẫu âm thay vì 200", "+neg500")):
+        rows.append([label, cell(data[key]["held_known"]),
+                     cell(data[key]["held_new"])])
+    rows.append(None)
+    for label, key in (("Tổng ba mô hình, không đổi gì khác", "base"),
+                       ("Đủ mọi thành phần (đề xuất)", "combo500")):
+        rows.append([label, cell(data[key]["held_known"]["ensemble"]),
+                     cell(data[key]["held_new"]["ensemble"])])
+    table("cai_tien",
+          "Thay đổi NDCG@10 khi thêm từng thành phần vào cấu hình cơ sở "
+          "($22$ đặc trưng, một mốc, một mô hình), kèm KTC 95\\% "
+          "(AniList, tập kiểm định)", "tab:levers",
+          "Y C{4.6cm} C{4.6cm}",
+          ["Thành phần", "Người đã có lịch sử", "Người mới"], rows)
 
 
 def figure():
@@ -299,16 +340,15 @@ def figure():
              r"  \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}"]
     for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
         methods = load(f"{ds}_rerank")["methods"]
-        two = load(f"{ds}_retrain") or load(f"{ds}_sau")
+        two = load(f"{ds}_retrain")
         values = [(label, methods[key]["all"]["ndcg"], "black!35") for key, label
                   in (("pop", "Phổ biến"), ("als", "ALS"),
                       ("recent", "Láng giềng gần nhất"),
                       ("rp3", "RP3beta"), ("ease", "EASE"))]
-        values.insert(1, ("Hai tháp" + ("" if load(f"{ds}_retrain")
-                                        else " (trọng số cũ)"),
-                          two["methods"]["auto"]["all"]["ndcg"], "black!35"))
+        values.insert(1, ("Hai tháp", two["methods"]["auto"]["all"]["ndcg"],
+                          "black!35"))
         values.sort(key=lambda v: v[1])
-        values.append(("Nhiều nguồn", methods["rerank"]["all"]["ndcg"],
+        values.append(("Đề xuất", methods["rerank"]["all"]["ndcg"],
                        "blue!70!black"))
         lines.append(rf"    \multicolumn{{2}}{{@{{}}l}}{{\textbf{{{title}}}}}\\")
         for label, value, color in values:
@@ -328,17 +368,19 @@ def main():
     comparison_table("anilist", "AniList")
     comparison_table("goodreads", "Goodreads")
     new_item_table("moi_anilist", "anilist_newitem_sach",
-                   "Truyện mới trên AniList, bản sạch (không dùng bìa), "
-                   "$572$ truyện, $3.331$ người")
+                   "Truyện mới trên AniList (không dùng bìa), $572$ truyện, "
+                   "$3.331$ người")
     new_item_table("moi_goodreads", "goodreads_newitem_hoc",
                    "Truyện mới trên Goodreads, $2.872$ truyện, $8.791$ người")
     business_table()
     discovery_table()
-    discover_table()
-    seed_table()
     content_table()
-    criteria_table()
+    gain_table()
     figure()
+    beyond_table()
+    relevance_table()
+    ceiling_table()
+    lever_table()
     print("đã sinh:", sorted(p.name for p in OUT.glob("*.tex")))
 
 
