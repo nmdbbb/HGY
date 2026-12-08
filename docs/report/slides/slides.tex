@@ -18,22 +18,30 @@
   width=\textwidth,keepaspectratio]{#1}}{\fbox{Ảnh demo (chụp cục bộ)}}}
 
 \title{Gợi ý truyện tranh: manga, manhwa, manhua}
-\subtitle{Đồ án học phần IT4613}
-\author{[Tên thành viên]}
+\subtitle{Đồ án học phần IT4613: Hệ gợi ý}
+% Thông tin cá nhân nằm ở thong-tin.tex (không đưa vào git).
+\newcommand{\giangvien}{}
+\newcommand{\svaten}{\textcolor{red}{[O1]}}\newcommand{\svama}{}
+\newcommand{\svbten}{\textcolor{red}{[O2]}}\newcommand{\svbma}{}
+\newcommand{\svcten}{\textcolor{red}{[O3]}}\newcommand{\svcma}{}
+\IfFileExists{thong-tin.tex}{\input{thong-tin.tex}}{}
+\author{\svaten\ $\cdot$ \svbten\ $\cdot$ \svcten}
+\institute{\giangvien}
 \date{}
 
 \begin{document}
 \frame{\titlepage}
 
 \begin{frame}{Phân công công việc}
-  \centering\small
-  \begin{tabular}{lllc}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{llp{0.43\textwidth}c}
     \toprule
     Họ và tên & MSSV & Nhiệm vụ & Đánh giá\\
     \midrule
-    \textcolor{red}{[O1]} & & Mô hình: tầng xếp hạng, hai tháp, truyện mới (Chương 3, 4) & \\
-    \textcolor{red}{[O2]} & & Đánh giá: độ đo, kiểm định, bảng số (Chương 4, 5) & \\
-    \textcolor{red}{[O3]} & & Dữ liệu, đặc trưng, sản phẩm (Chương 1, 2, 6) & \\
+    \svaten & \svama & Mô hình: tầng xếp hạng, hai tháp, truyện mới (Chương 3, 4) & \\
+    \svbten & \svbma & Đánh giá: độ đo, kiểm định, bảng số (Chương 4, 5) & \\
+    \svcten & \svcma & Dữ liệu, đặc trưng, sản phẩm (Chương 1, 2, 6) & \\
     \bottomrule
   \end{tabular}
 \end{frame}

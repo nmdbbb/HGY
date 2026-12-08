@@ -38,3 +38,6 @@ data/external/*
 
 # Ảnh chụp demo chứa bìa truyện có bản quyền: chỉ để cục bộ, repo public
 docs/report/latex/assets/demo-*.png
+
+# Thông tin cá nhân trên bìa báo cáo và slide
+docs/report/*/thong-tin.tex

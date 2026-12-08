@@ -59,6 +59,12 @@
 \begin{document}
 \pagenumbering{roman}
 
+% Thông tin cá nhân nằm ở thong-tin.tex (không đưa vào git); thiếu tệp thì hiện chỗ chờ.
+\newcommand{\giangvien}{\pending{Họ tên giảng viên}}
+\newcommand{\svaten}{\pending{Họ tên}}\newcommand{\svama}{\pending{MSSV}}
+\newcommand{\svbten}{\pending{Họ tên}}\newcommand{\svbma}{\pending{MSSV}}
+\newcommand{\svcten}{\pending{Họ tên}}\newcommand{\svcma}{\pending{MSSV}}
+\IfFileExists{thong-tin.tex}{\input{thong-tin.tex}}{}
 \begin{titlepage}
 \AddToHookNext{shipout/background}{\put(0pt,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{assets/cover-border.pdf}}}
 \begin{center}
@@ -68,20 +74,20 @@
   \vfill
   \includegraphics[width=3.2cm]{assets/logo_hust.png}
   \vfill\vskip 0.5cm
-  \textbf{\fontsize{18}{22}\selectfont BÁO CÁO ĐỒ ÁN HỌC PHẦN IT4613\\ \pending{Tên học phần}}\\
+  \textbf{\fontsize{18}{22}\selectfont BÁO CÁO ĐỒ ÁN HỌC PHẦN IT4613\\ HỆ GỢI Ý}\\
   \vskip 0.6cm
   \parbox{0.9\textwidth}{\centering\fontsize{13}{18}\selectfont
     \textbf{\textit{Đề tài: Hệ gợi ý truyện tranh lai ghép (Manga, Manhwa, Manhua): nội dung giúp được ở đâu khi đo công bằng}}}
   \vfill\vskip 1.5cm
-  {\fontsize{13}{16}\selectfont Giảng viên hướng dẫn: \pending{Họ tên giảng viên}}\\
+  {\fontsize{13}{16}\selectfont Giảng viên hướng dẫn: \giangvien}\\
   \vskip 0.8cm
   \begin{minipage}{0.7\textwidth}
     \fontsize{12}{16}\selectfont Nhóm sinh viên thực hiện:\\[0.4em]
     \begin{tabularx}{\textwidth}{r X l}
       \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV}\\
-      1 & \pending{Họ tên} & \pending{MSSV}\\
-      2 & \pending{Họ tên} & \pending{MSSV}\\
-      3 & \pending{Họ tên} & \pending{MSSV}\\
+      1 & \svaten & \svama\\
+      2 & \svbten & \svbma\\
+      3 & \svcten & \svcma\\
     \end{tabularx}
   \end{minipage}
   \vfill\vfill
