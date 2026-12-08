@@ -7,7 +7,7 @@
 \label{chap:eval}
 
 \section*{Tổng quan}
-\noindent Chương trước đã mô tả các phương pháp đối chiếu, mô hình hai tháp và hệ xếp hạng nhiều nguồn. Chương này đo chúng theo cùng một luật: trước hết là giao thức và tiêu chí, sau đó là kết quả cho người đã có lịch sử, người mới và truyện mới, cuối cùng là các lỗi nhóm tự tìm ra và phán quyết theo tiêu chí.
+\noindent Chương trước đã mô tả các phương pháp đối chiếu, mô hình hai tháp và hệ xếp hạng nhiều nguồn. Chương này đo chúng theo cùng một luật: trước hết là giao thức và tiêu chí, sau đó là kết quả cho người đã có lịch sử, người mới và truyện mới, kèm phép kiểm lại chính cách đo và một thử nghiệm cải tiến, cuối cùng là các lỗi nhóm tự tìm ra và phán quyết theo tiêu chí.
 
 \section{Giao thức và tiêu chí chốt trước}
 \noindent Bảng~\ref{tab:metrics} định nghĩa các chỉ số, trong đó NDCG@10 là chỉ số chính. Ký hiệu $L_u$ là danh sách $k=10$ truyện gợi ý cho người $u$, $T_u$ là tập truyện đúng trong tập kiểm tra, $U$ là tập người được chấm và $I$ là danh mục.
@@ -86,6 +86,37 @@
 
 \noindent Ở $\lambda = 0{,}2$, tỉ lệ người có gợi ý trúng gần như giữ nguyên ($53{,}5\%$ so với $53{,}7\%$) và NDCG giảm khoảng $5\%$, trong khi độ phủ tăng từ $7{,}4\%$ lên $10{,}6\%$ và tỉ lệ truyện đuôi dài trong danh sách tăng từ $12\%$ lên $21\%$. Trên Goodreads đánh đổi còn rẻ hơn: ở cùng mức này NDCG không giảm ($0{,}1376$ so với $0{,}1374$), độ phủ tăng từ $26{,}5\%$ lên $32{,}4\%$ và tỉ lệ đuôi dài từ $19\%$ lên $27\%$. Ở cả hai bộ, độ chính xác giảm nhanh khi $\lambda$ lớn. Bảng này mô tả đánh đổi trên tập kiểm tra; nhóm không dùng nó để chọn $\lambda$ cho các số kết quả, và demo để người dùng tự chỉnh.
 
+\section{Kiểm tra lại cách đo}
+\label{sec:measure}
+\noindent Mỗi đáp án trong Bảng~\ref{tab:anilist-main} là một truyện được thêm vào danh sách đọc sau mốc cắt. Truyện hợp gu mà người đọc chưa từng thấy vì vậy bị tính là sai, và NDCG@10 nên được đọc như một thước đo để so các phương pháp trong cùng điều kiện, không phải tỉ lệ gợi ý đúng. Nhóm không chấm trên mẫu âm lấy ngẫu nhiên: cách đó cho số lớn hơn nhưng có thể đảo thứ hạng giữa các mô hình~\cite{krichene2020}.
+
+\noindent Một chỉ số duy nhất cũng che mất các mặt khác của danh sách, nên Bảng~\ref{tab:beyond} bổ sung Recall@50, độ phủ và ba đại lượng mới. Đuôi dài là các truyện ngoài nhóm đầu chiếm một nửa tổng lượt đọc; đa dạng trong danh sách là khoảng cách trung bình về chủ đề giữa từng cặp truyện được gợi ý; truyện đã bỏ dở là truyện chính người đó đã đánh dấu bỏ trước mốc cắt. Các số này được tính sau khi đã xem tập kiểm tra, nên chỉ mang tính thăm dò.
+\input{chapters/gen/chi_so_bo_sung}
+
+\noindent Hệ nhiều nguồn giữ vị trí đầu ở các chỉ số chính xác, kể cả Recall@50, và gợi ý truyện đã bỏ dở ít hơn EASE hơn một nửa. Ngược lại, danh sách của nó kém đa dạng nhất về chủ đề, còn ALS vẫn phủ danh mục rộng nhất.
+
+\noindent Phép kiểm thứ hai giữ nguyên các danh sách gợi ý và chỉ đổi định nghĩa đáp án, như ở Bảng~\ref{tab:relevance}. Nhóm chấm cao trong bảng là những người có ít nhất một đáp án được chính họ chấm từ $70$ điểm trở lên.
+\input{chapters/gen/doi_dap_an}
+
+\noindent Kết luận hơn EASE đứng vững khi bỏ các đợt thêm hàng loạt, và rõ hơn khi đáp án là truyện thật sự bắt đầu đọc sau mốc. Nó \textbf{đảo chiều} khi chỉ tính truyện được chấm cao: hệ nhiều nguồn đoán tốt truyện người đọc sắp mở hơn EASE, nhưng kém hơn ở truyện họ đọc xong và đánh giá cao. Trạng thái và điểm chấm được chụp lúc thu thập, nên truyện mới bắt đầu có ít thời gian để được đọc xong hay chấm điểm; nhóm chưa tách được ảnh hưởng này khỏi chênh lệch về chất lượng gợi ý.
+
+\section{Còn cải thiện được bao nhiêu}
+\label{sec:improve}
+\noindent Câu hỏi đầu tiên là điểm bị chặn ở tầng lấy ứng viên hay tầng xếp hạng. Bảng~\ref{tab:ceiling} đo trên validation tỉ lệ đáp án lọt vào tập ứng viên và NDCG@10 đạt được nếu mọi đáp án trong tập được xếp lên đầu.
+\input{chapters/gen/tran_ung_vien}
+
+\noindent Với $150$ ứng viên mỗi nguồn như đang dùng, một bộ xếp hạng lý tưởng sẽ đạt khoảng $0{,}76$, trong khi bộ hiện tại chỉ đạt khoảng $0{,}16$ trên validation. Trần này không đạt được trong thực tế, nhưng cho thấy tầng lấy ứng viên chưa phải chỗ nghẽn.
+
+\noindent Vì vậy nhóm thử cải tiến tầng xếp hạng: thêm $20$ đặc trưng thuộc ba nhóm, lấy mẫu học từ ba mốc thời gian thay vì một, tăng mẫu âm, chặn truyện đã bỏ dở với người đã có lịch sử, và lấy trung bình ba bộ xếp hạng. Mọi lựa chọn dựa trên một nhóm người validation cố định không dùng để học ($1.108$ người đã có lịch sử và $300$ người mới), kết quả ở Bảng~\ref{tab:levers}.
+\input{chapters/gen/cai_tien}
+
+\noindent Mỗi dòng đơn lẻ đo một bộ xếp hạng, còn hai dòng cuối đo trung bình ba bộ, nên cần trừ phần do riêng việc lấy trung bình. Với người đã có lịch sử, các đặc trưng mới đóng góp nhiều nhất; học từ nhiều mốc thời gian chủ yếu giúp người mới. Đặc trưng tỉ lệ bỏ dở của truyện dùng trạng thái chụp lúc thu thập nên được kiểm riêng: bỏ nó đi, điểm validation thay đổi dưới $0{,}001$.
+
+\noindent Cấu hình ghép được chấm một lần trên tập kiểm tra của mỗi bộ dữ liệu. Bảng~\ref{tab:extended} so nó với bản hiện tại; khoảng tin cậy ở đây chưa hiệu chỉnh Holm.
+\input{chapters/gen/mo_rong}
+
+\noindent Khoảng tin cậy của hiệu không chứa $0$ ở cả tám lát, riêng sparse\_user trên AniList có cận dưới sát $0$; do chưa hiệu chỉnh Holm, nhóm chỉ xem đây là tín hiệu. Mức tăng khiêm tốn và trên AniList chỉ khoảng một nửa so với validation. Khi chỉ tính truyện chấm từ $70$ điểm, nó đạt $0{,}098$, vẫn thấp hơn EASE ($0{,}111$). Vì tập kiểm tra đã được xem nhiều lần và phần tính đặc trưng mới chưa được đưa vào dịch vụ, các số chính, phán quyết theo tiêu chí và demo vẫn dùng bản hiện tại.
+
 \section{Truyện mới}
 \subsection{Rò rỉ qua việc có hay không có ảnh bìa}
 \noindent Truyện mới chưa có người đọc nên lọc cộng tác thuần được $0$ điểm do cấu trúc; chỉ phương pháp dùng nội dung mới xếp được chúng. Lần đo đầu của bộ xếp truyện mới trên AniList cho NDCG@10 bằng $0{,}1661$, nhưng phép đối chứng xáo ngẫu nhiên ảnh bìa giữa các truyện có bìa vẫn cho $0{,}1616$, trong khi bỏ hẳn mặt bìa chỉ còn $0{,}1054$. Như vậy thứ mang tín hiệu không phải nét vẽ mà là việc truyện \textit{có} bìa.
@@ -147,4 +178,4 @@
 \noindent Bảng~\ref{tab:verdicts} gom phán quyết của cả bảy tiêu chí.
 \input{chapters/gen/tieu_chi}
 
-\noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó chưa đạt ngưỡng cao ở T7. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.
+\noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó chưa đạt ngưỡng cao ở T7 và thua EASE khi chỉ tính truyện người đọc chấm cao. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.

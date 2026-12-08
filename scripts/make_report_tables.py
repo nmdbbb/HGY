@@ -293,6 +293,134 @@ def criteria_table():
            "Nhiều nguồn"], rows)
 
 
+def beyond_table():
+    data = load("anilist_bo_chi_so")
+    if not data:
+        return
+    got = data["slices"]["all"]
+    methods = ("pop", "als", "ease", "rp3", "rerank")
+    rows = []
+    for label, key, kind, best in (
+            ("NDCG@10", "ndcg@10", "num", max), ("HR@10", "hr@10", "pct", max),
+            ("Recall@50", "recall@50", "num", max),
+            ("Độ phủ danh mục", "coverage@10", "pct", max),
+            ("Tỉ lệ đuôi dài", "tail_share@10", "pct", max),
+            ("Đa dạng trong danh sách", "ild@10", "num", max),
+            ("Gợi ý truyện đã bỏ dở", "dropped_before@10", "pct", min)):
+        values = [got[m][key] for m in methods]
+        top = best(values)
+        cells = [num(v) if kind == "num" else pct(v) for v in values]
+        rows.append([label] + [rf"\textbf{{{c}}}" if v == top else c
+                               for c, v in zip(cells, values)])
+    table("chi_so_bo_sung",
+          "Các chỉ số bổ sung trên AniList, lát all (thăm dò)", "tab:beyond",
+          "Y C{1.9cm} C{1.7cm} C{1.7cm} C{1.8cm} C{2.1cm}",
+          ["Chỉ số", "Phổ biến", "ALS", "EASE", "RP3beta", "Nhiều nguồn"], rows)
+
+
+def relevance_table():
+    data, same = load("anilist_bo_chi_so"), load("anilist_chi_so_diem_cham")
+    if not data or not same:
+        return
+
+    def row(label, n, ours, rival, low, high):
+        return [label, f"{n:,}".replace(",", "."), num(rival), num(ours),
+                rf"$[{signed(low)};\ {signed(high)}]$"]
+
+    rows = []
+    for label, key in (("Mọi truyện thêm sau mốc", "all"),
+                       ("Bỏ các đợt thêm hàng loạt", "bo_dot_nhap_hang_loat"),
+                       ("Có ngày bắt đầu đọc sau mốc", "bat_dau_doc_sau_moc"),
+                       ("Chấm từ 70 điểm", "cham_tu_70_diem")):
+        block = data["slices" if key == "all" else "relevance"][key]
+        test = next(t for t in data["tests"][key] if t["a"] == "rerank"
+                    and t["b"] == "ease" and t["metric"] == "ndcg@10")
+        rows.append(row(label, block["ease"]["n_users"],
+                        block["rerank"]["ndcg@10"], block["ease"]["ndcg@10"],
+                        test["ci_low"], test["ci_high"]))
+    rows.append(None)
+    for label, key in (("Nhóm chấm cao: truyện đang đọc", "dang_doc"),
+                       ("Nhóm chấm cao: truyện đã đọc xong", "da_doc_xong")):
+        got = same[key]
+        rows.append(row(label, got["n_users"], got["rerank"], got["ease"],
+                        *got["ci"]))
+    table("doi_dap_an",
+          "NDCG@10 khi đổi định nghĩa đáp án (AniList, thăm dò)",
+          "tab:relevance", "Y C{1.4cm} C{1.5cm} C{1.8cm} C{3.6cm}",
+          ["Đáp án", "Người", "EASE", "Nhiều nguồn", "KTC 95\\% của hiệu"], rows)
+
+
+def ceiling_table():
+    data = load("anilist_tran_ung_vien")
+    if not data:
+        return
+    rows = [[n, f"{round(v['candidates']):,}".replace(",", "."), pct(v["recall"]),
+             pct(v["hit"]), num(v["oracle_ndcg"], 3)]
+            for n, v in data["known"].items()]
+    table("tran_ung_vien",
+          "Trần của tầng lấy ứng viên (AniList, validation, người đã có lịch sử)",
+          "tab:ceiling", "Y C{2.8cm} C{2.2cm} C{2.2cm} C{3.0cm}",
+          ["Ứng viên mỗi nguồn", "Tổng ứng viên", "Recall", "HR",
+           "NDCG@10 tối đa"], rows)
+
+
+def lever_table():
+    data = load("anilist_v2_validation")
+    if not data:
+        return
+
+    def cell(got):
+        if got["diff"] == 0 and got["ci"] == [0, 0]:
+            return "---"
+        low, high = got["ci"]
+        return rf"${signed(got['diff'])}$ $[{signed(low)};\ {signed(high)}]$"
+
+    rows = []
+    for label, key in (("Chặn truyện đã bỏ dở", "+drop"),
+                       ("Học từ ba mốc thời gian", "+windows"),
+                       ("Đặc trưng xu hướng của truyện", "+item"),
+                       ("Đặc trưng người đọc so với truyện", "+user"),
+                       ("Điểm theo lịch sử gần", "+recent"),
+                       ("500 mẫu âm thay vì 200", "+neg500"),
+                       ("63 lá thay vì 31 (loại)", "+leaves63")):
+        rows.append([label, cell(data[key]["held_known"]),
+                     cell(data[key]["held_new"])])
+    rows.append(None)
+    final = data["combo500"]
+    only = data["base"]
+    rows.append(["Chỉ lấy trung bình 3 bộ, không đổi gì khác",
+                 cell(only["held_known"]["ensemble"]),
+                 cell(only["held_new"]["ensemble"])])
+    rows.append(["Bản ghép, trung bình 3 bộ xếp hạng",
+                 cell(final["held_known"]["ensemble"]),
+                 cell(final["held_new"]["ensemble"])])
+    table("cai_tien",
+          "Thay đổi NDCG@10 của từng cải tiến so với cấu hình hiện tại "
+          "(AniList, validation, KTC 95\\%)", "tab:levers",
+          "Y C{4.6cm} C{4.6cm}",
+          ["Cải tiến", "Người đã có lịch sử", "Người mới"], rows)
+
+
+def extended_table():
+    rows = []
+    for name, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        data = load(f"{name}_v2")
+        if not data:
+            return
+        if rows:
+            rows.append(None)
+        for i, (key, head) in enumerate(zip(SLICES, HEAD)):
+            got = data["slices"][key]
+            low, high = got["vs_cu"]["ci"]
+            rows.append([title if i == 0 else "", head, num(got["vs_cu"]["cu"]),
+                         num(got["ndcg"]),
+                         rf"$[{signed(low)};\ {signed(high)}]$"])
+    table("mo_rong",
+          "Bộ xếp hạng mở rộng so với bản hiện tại (NDCG@10, thăm dò)",
+          "tab:extended", "Y C{2.4cm} C{1.8cm} C{1.8cm} C{3.8cm}",
+          ["Bộ", "Lát", "Hiện tại", "Mở rộng", "KTC 95\\% của hiệu"], rows)
+
+
 def figure():
     """Biểu đồ thanh vẽ bằng \\rule, không cần gói ngoài."""
     lines = [r"\begin{figure}[H]", r"  \centering\small",
@@ -339,6 +467,11 @@ def main():
     content_table()
     criteria_table()
     figure()
+    beyond_table()
+    relevance_table()
+    ceiling_table()
+    lever_table()
+    extended_table()
     print("đã sinh:", sorted(p.name for p in OUT.glob("*.tex")))
 
 

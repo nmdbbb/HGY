@@ -33,6 +33,10 @@ Nói theo người đọc (AniList): tỉ lệ người có ít nhất một g�
 5. Mọi số là offline, chưa nói được gì về giữ chân hay doanh thu.
 6. **Tôi đã ghi vào một thư mục thuộc danh sách chỉ đọc:** tạo mới `data/processed/rerank/` (chứa `model.pkl` và bản gốc `model.pkl.lgbm`) để demo chạy từ đường dẫn mặc định. Không tệp nào có sẵn bị sửa hay xoá. README cũng hướng dẫn huấn luyện vào đúng chỗ đó. Nếu không muốn vậy, chuyển thư mục đi và đặt biến `TRUYEN_RECO_RERANK` trỏ tới tệp mô hình.
 
+## Bổ sung ngày 08/12: đo lại và thử cải tiến
+
+Chương 4 có thêm Mục 4.5 (chỉ số bổ sung, đổi định nghĩa đáp án) và 4.6 (trần ứng viên, bộ xếp hạng mở rộng). Điểm yếu mới: khi đáp án chỉ gồm truyện chấm từ 70 điểm, hệ nhiều nguồn (0,093) và bản mở rộng (0,098) đều **thua EASE** (0,111). Bản mở rộng đạt 0,156 (AniList) và 0,144 (Goodreads), chỉ là thử nghiệm: API, demo, slide và số chính vẫn dùng bản cũ.
+
 ## Đã làm trong đợt này
 
 | Nhóm | Việc |

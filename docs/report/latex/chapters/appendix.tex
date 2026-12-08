@@ -77,6 +77,18 @@ python scripts/bootstrap_rerank.py --rerank data/rr \textbackslash{}
     --baselines data/processed_v2/per_user/nen.npz \textbackslash{}
     --out docs/report/ket-qua/anilist_rerank.json
 python scripts/eval_discover_clean.py --out-dir data/processed_v3
+# Chỉ số bổ sung và đổi định nghĩa đáp án
+python scripts/eval_metrics_suite.py
+python scripts/eval_liked_check.py
+# Trần ứng viên và bộ xếp hạng mở rộng
+python scripts/diag_ceiling.py data/processed
+for w in 0.8 0.7 0.6; do python scripts/exp_rerank_tables.py --window $w; done
+python scripts/exp_rerank_eval.py base +drop +windows +item +user \textbackslash{}
+    +recent +neg500 +leaves63 combo500
+python scripts/train_rerank_v2.py rank --config combo500
+python scripts/train_rerank_v2.py test --compare data/rr/per_user.npz
+# chép rerank_v2.json và exp_rerank/report.json sang docs/report/ket-qua
+python scripts/eval_v2_check.py
 python scripts/make_report_tables.py
 \end{codeblock}
 \noindent Bảng trong Chương~\ref{chap:eval} được sinh tự động từ các tệp trong \id{docs/report/ket-qua/}, mỗi tệp ghi kèm số người được chấm. Hạt giống ngẫu nhiên được cố định trong mã.
