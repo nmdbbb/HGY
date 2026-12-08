@@ -110,8 +110,6 @@
 \noindent Về công bằng giữa các xuất xứ, manhua thưa dữ liệu nhất và dễ bị phương pháp thiên về phổ biến đẩy xuống. Bộ lọc nước và núm khám phá cho người đọc chủ động chọn, nhưng không sửa được thiên lệch này.
 
 \section{Kiểm thử và độ trễ}
-\noindent\pending{Bảng độ trễ là số của mô hình trước, sẽ đo lại khi máy rảnh.} % TAM
-
 \noindent Bảng~\ref{tab:latency} đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) lúc không chạy huấn luyện. Hai dòng đầu gọi thẳng lớp dịch vụ với người đọc mẫu, dòng cuối gửi yêu cầu HTTP của người mới tới API đang chạy trên cùng máy.
 \begin{table}[H]\centering\small
   \caption{Độ trễ phục vụ (mili giây)}
@@ -120,13 +118,13 @@
     \toprule
     Phép đo & Số yêu cầu & Trung vị & p95 \\
     \midrule
-    Danh sách chính, lớp dịch vụ & 25 & 26 & 33 \\
-    Làn truyện mới, lớp dịch vụ & 25 & 11 & 14 \\
-    \id{POST /recommend}, qua HTTP & 60 & 23 & 29 \\
+    Danh sách chính, lớp dịch vụ & 25 & 110 & 128 \\
+    Làn truyện mới, lớp dịch vụ & 25 & 12 & 19 \\
+    \id{POST /recommend}, qua HTTP & 60 & 91 & 106 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\noindent Mọi phép đo đều thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ mất khoảng $4$ giây. Đây là phép đo nhỏ, tuần tự, không phải kiểm thử tải. Kho mã có $141$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
+\noindent Mọi phép đo đều thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ mất khoảng $6$ giây. Danh sách chính tốn thời gian nhất vì phải tính $41$ đặc trưng cho vài trăm ứng viên rồi cộng điểm của ba mô hình cây. Đây là phép đo nhỏ, tuần tự, không phải kiểm thử tải. Kho mã có $141$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
 
 \section*{Kết chương}
-\noindent Hệ thống chạy được trên một máy tính cá nhân không có GPU và trả lời trong vài chục mili giây. Chương cuối tổng kết các câu trả lời và những gì còn bỏ ngỏ.
+\noindent Hệ thống chạy được trên một máy tính cá nhân không có GPU và trả lời trong khoảng một phần mười giây. Chương cuối tổng kết các câu trả lời và những gì còn bỏ ngỏ.

@@ -95,7 +95,7 @@
 
 \noindent Đồ án đề xuất hệ xếp hạng hai tầng: gom ứng viên từ bảy nguồn rồi dùng LambdaRank trên $41$ đặc trưng để xếp thứ tự. Đánh giá theo mốc thời gian chung, trên người đã có lịch sử, phương pháp đạt NDCG@10 bằng $0{,}158$ trên AniList (hơn phương pháp đối chiếu tốt nhất $15\%$) và $0{,}141$ trên Goodreads (hơn $39\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười đạt $55{,}6\%$, so với $46{,}4\%$ của EASE. Lợi thế này đúng với việc dự đoán truyện người đọc sẽ thêm vào danh sách; khi đáp án chỉ gồm truyện được chấm từ $70$ điểm, EASE cao hơn. Mô hình hai tháp theo hướng học sâu thấp hơn các phương pháp đóng dạng đơn giản.
 
-\noindent Phân tích thành phần cho thấy lịch sử đọc gần đây là tín hiệu mô hình dùng nhiều nhất, còn nội dung gần như không thêm gì ở truyện đã có người đọc. Với truyện mới, nội dung, nhất là nhãn chủ đề, là nguồn duy nhất dùng được. Hệ thống được hiện thực thành dịch vụ và demo chạy trên một máy tính cá nhân.
+\noindent Chỉ gộp các nguồn mà không học thì không vượt được phương pháp đơn tốt nhất, nên phần hơn đến từ tầng xếp hạng. Phân tích thành phần cho thấy lịch sử đọc gần đây là tín hiệu mô hình dùng nhiều nhất, còn nội dung gần như không thêm gì ở truyện đã có người đọc. Với truyện mới, nội dung, nhất là nhãn chủ đề, là nguồn duy nhất dùng được. Hệ thống được hiện thực thành dịch vụ và demo chạy trên một máy tính cá nhân.
 
 \tableofcontents
 
@@ -120,6 +120,7 @@
   NDCG & Normalized Discounted Cumulative Gain & Độ lợi tích lũy có chiết khấu, đã chuẩn hóa\\
   RP3beta & Three-step random walk, popularity penalty $\beta$ & Bước đi ngẫu nhiên ba bước, có phạt độ phổ biến\\
   RQ & Research Question & Câu hỏi nghiên cứu\\
+  RRF & Reciprocal Rank Fusion & Gộp thứ hạng đối ứng\\
   SVD & Singular Value Decomposition & Phân tích giá trị suy biến\\
   TF-IDF & Term Frequency -- Inverse Document Frequency & Trọng số tần suất và độ hiếm\\
 \end{longtable}
@@ -210,21 +211,13 @@
 \bibitem{wan2019} M. Wan, R. Misra, N. Nakashole, and J. McAuley, ``Fine-grained spoiler detection from large-scale review corpora,'' in \textit{Proc. ACL}, 2019.
 \bibitem{yi2019} X. Yi \textit{et al.}, ``Sampling-bias-corrected neural modeling for large corpus item recommendations,'' in \textit{Proc. RecSys}, 2019.
 \bibitem{khrylchenko2025} K. Khrylchenko \textit{et al.}, ``Correcting the logQ correction: Revisiting sampled softmax for large-scale retrieval,'' in \textit{Proc. RecSys}, 2025, arXiv:2507.09331.
-\bibitem{steck2018} H. Steck, ``Calibrated recommendations,'' in \textit{Proc. RecSys}, 2018.
-\bibitem{hgn2019} C. Ma, P. Kang, and X. Liu, ``Hierarchical gating networks for sequential recommendation,'' in \textit{Proc. KDD}, 2019.
 \bibitem{steck2019} H. Steck, ``Embarrassingly shallow autoencoders for sparse data,'' in \textit{Proc. WWW}, 2019.
 \bibitem{paudel2017} B. Paudel, F. Christoffel, C. Newell, and A. Bernstein, ``Updatable, accurate, diverse, and scalable recommendations for interactive applications,'' \textit{ACM Trans. Interact. Intell. Syst.}, vol. 7, no. 1, 2017.
 \bibitem{burges2010} C. J. C. Burges, ``From RankNet to LambdaRank to LambdaMART: An overview,'' Microsoft Research, Tech. Rep. MSR-TR-2010-82, 2010.
 \bibitem{ke2017} G. Ke \textit{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \textit{Proc. NeurIPS}, 2017.
 \bibitem{sarwar2001} B. Sarwar, G. Karypis, J. Konstan, and J. Riedl, ``Item-based collaborative filtering recommendation algorithms,'' in \textit{Proc. WWW}, 2001.
-\bibitem{resnick1994} P. Resnick, N. Iacovou, M. Suchak, P. Bergstrom, and J. Riedl, ``GroupLens: An open architecture for collaborative filtering of netnews,'' in \textit{Proc. CSCW}, 1994.
-\bibitem{rendle2009} S. Rendle, C. Freudenthaler, Z. Gantner, and L. Schmidt-Thieme, ``BPR: Bayesian personalized ranking from implicit feedback,'' in \textit{Proc. UAI}, 2009.
-\bibitem{he2017} X. He, L. Liao, H. Zhang, L. Nie, X. Hu, and T.-S. Chua, ``Neural collaborative filtering,'' in \textit{Proc. WWW}, 2017.
-\bibitem{he2020} X. He, K. Deng, X. Wang, Y. Li, Y. Zhang, and M. Wang, ``LightGCN: Simplifying and powering graph convolution network for recommendation,'' in \textit{Proc. SIGIR}, 2020.
-\bibitem{hidasi2016} B. Hidasi, A. Karatzoglou, L. Baltrunas, and D. Tikk, ``Session-based recommendations with recurrent neural networks,'' in \textit{Proc. ICLR}, 2016.
 \bibitem{kang2018} W.-C. Kang and J. McAuley, ``Self-attentive sequential recommendation,'' in \textit{Proc. ICDM}, 2018.
-\bibitem{xie2022} X. Xie \textit{et al.}, ``Contrastive learning for sequential recommendation,'' in \textit{Proc. ICDE}, 2022.
-\bibitem{wu2019} C. Wu, F. Wu, S. Ge, T. Qi, Y. Huang, and X. Xie, ``Neural news recommendation with multi-head self-attention,'' in \textit{Proc. EMNLP-IJCNLP}, 2019.
+\bibitem{cormack2009} G. V. Cormack, C. L. A. Clarke, and S. B\"uttcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \textit{Proc. SIGIR}, 2009, pp. 758--759.
 \end{thebibliography}
 
 \end{document}

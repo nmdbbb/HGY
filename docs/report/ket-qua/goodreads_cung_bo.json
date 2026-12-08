@@ -1,0 +1,65 @@
+{
+  "catalog_with_series": 0.7580428033737191,
+  "slices": {
+    "all": {
+      "n_users": 22892,
+      "n_users_kept": 21983,
+      "answer_share": 0.1547340384804699,
+      "rerank": {
+        "ndcg": 0.1411902906764381,
+        "hit_share": 0.4830418039252076,
+        "ndcg_without": 0.09750352981781792
+      },
+      "recent": {
+        "ndcg": 0.10170480334867751,
+        "hit_share": 0.5595684196924667,
+        "ndcg_without": 0.05873306022110021
+      }
+    },
+    "warm": {
+      "n_users": 11492,
+      "n_users_kept": 10903,
+      "answer_share": 0.22829280000834842,
+      "rerank": {
+        "ndcg": 0.1718140584207708,
+        "hit_share": 0.6056137724550898,
+        "ndcg_without": 0.10747808800264956
+      },
+      "recent": {
+        "ndcg": 0.10940699715596722,
+        "hit_share": 0.7220791383750877,
+        "ndcg_without": 0.049352890585819764
+      }
+    },
+    "sparse_user": {
+      "n_users": 7471,
+      "n_users_kept": 7135,
+      "answer_share": 0.08478019948282231,
+      "rerank": {
+        "ndcg": 0.13542572919382231,
+        "hit_share": 0.4136947218259629,
+        "ndcg_without": 0.09778290594867937
+      },
+      "recent": {
+        "ndcg": 0.10553430190990934,
+        "hit_share": 0.5729717306366352,
+        "ndcg_without": 0.06370174141749815
+      }
+    },
+    "new_user": {
+      "n_users": 4441,
+      "n_users_kept": 4240,
+      "answer_share": 0.09638069255453559,
+      "rerank": {
+        "ndcg": 0.3576221839852352,
+        "hit_share": 0.6547543581616482,
+        "ndcg_without": 0.18641177537991874
+      },
+      "recent": {
+        "ndcg": 0.3519112250108911,
+        "hit_share": 0.735451450802399,
+        "ndcg_without": 0.17313022554269403
+      }
+    }
+  }
+}

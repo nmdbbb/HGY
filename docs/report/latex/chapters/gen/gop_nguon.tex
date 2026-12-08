@@ -1,0 +1,18 @@
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10 khi gộp bảy nguồn không học và khi dùng tầng xếp hạng, trên cùng tập ứng viên}
+  \label{tab:fusion}
+  \begin{tabularx}{\textwidth}{L{1.9cm} Y C{1.5cm} C{1.5cm} C{2.3cm} C{1.8cm}}
+    \toprule
+    \textbf{Dữ liệu} & \textbf{Cách xếp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \midrule
+    AniList & Phương pháp đơn tốt nhất của lát & 0{,}1372 & 0{,}1324 & 0{,}1500 & 0{,}4275\\
+     & Gộp RRF, không học & 0{,}1334 & 0{,}1257 & 0{,}1467 & 0{,}4322\\
+     & Tầng xếp hạng đề xuất & 0{,}1576 & 0{,}1597 & 0{,}1618 & 0{,}4603\\
+    \midrule
+    Goodreads & Phương pháp đơn tốt nhất của lát & 0{,}1017 & 0{,}1093 & 0{,}1055 & 0{,}3519\\
+     & Gộp RRF, không học & 0{,}0922 & 0{,}0904 & 0{,}1042 & 0{,}2972\\
+     & Tầng xếp hạng đề xuất & 0{,}1412 & 0{,}1718 & 0{,}1354 & 0{,}3576\\
+    \bottomrule
+  \end{tabularx}
+\end{table}

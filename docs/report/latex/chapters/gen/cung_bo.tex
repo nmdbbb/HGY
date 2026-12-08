@@ -1,0 +1,15 @@
+\begin{table}[H]
+  \centering\small
+  \caption{Ảnh hưởng của truyện cùng bộ trên Goodreads. Hai cột cuối bỏ truyện cùng bộ khỏi cả danh sách và đáp án, chỉ tính người còn đáp án}
+  \label{tab:series}
+  \begin{tabularx}{\textwidth}{L{2.3cm} Y Y C{1.8cm} C{2.1cm} C{2.1cm}}
+    \toprule
+    \textbf{Lát} & \textbf{Đáp án cùng bộ} & \textbf{Lượt trúng cùng bộ} & \textbf{Đề xuất} & \textbf{Đề xuất, bỏ cùng bộ} & \textbf{Session-KNN, bỏ cùng bộ}\\
+    \midrule
+    all & 15{,}5\% & 48{,}3\% & 0{,}1412 & 0{,}0975 & 0{,}0587\\
+    warm & 22{,}8\% & 60{,}6\% & 0{,}1718 & 0{,}1075 & 0{,}0494\\
+    sparse\_user & 8{,}5\% & 41{,}4\% & 0{,}1354 & 0{,}0978 & 0{,}0637\\
+    new\_user & 9{,}6\% & 65{,}5\% & 0{,}3576 & 0{,}1864 & 0{,}1731\\
+    \bottomrule
+  \end{tabularx}
+\end{table}

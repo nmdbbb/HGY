@@ -60,12 +60,12 @@
   \begin{tabular}{lr}
     \toprule
     ALS & 0,110\\
-    Hai tháp (học sâu, bốn mặt nội dung) & 0,123\\
+    Hai tháp (học sâu, bốn mặt nội dung) & 0,115\\
     RP3beta (không học gradient) & 0,125\\
     EASE (nghiệm đóng) & \textbf{0,137}\\
     \bottomrule
   \end{tabular}\\[10pt]
-  Goodreads: hai tháp $0{,}086$, Session-KNN $0{,}102$. \textcolor{red}{[hai tháp: lượt đo trước]}\\[4pt] % TAM
+  Goodreads: hai tháp $0{,}084$, Session-KNN $0{,}102$.\\[4pt]
   Vì vậy nhóm đi theo hướng kết hợp các phương pháp mạnh thay vì thay thế chúng.
 \end{frame}
 
@@ -164,10 +164,11 @@
 
 \begin{frame}{Phân tích thành phần}
   \begin{itemize}\itemsep8pt
-    \item Nhiều thành phần nhỏ cộng lại, không thành phần nào một mình quyết định.
+    \item Chỉ gộp bảy nguồn, không học: $0{,}133$ trên AniList, thấp hơn EASE; tầng học đạt $0{,}158$.
     \item Mô hình dùng nhiều nhất \textbf{lịch sử đọc gần đây} ($48\%$ độ lợi trên AniList).
     \item Tầng ứng viên giữ được $42\%$ đáp án; trần NDCG@10 vẫn là $0{,}76$.
-    \item Giới hạn: đo ngoại tuyến, truyện cùng bộ không bị loại, chưa so mô hình chuỗi.
+    \item Bỏ truyện cùng bộ (Goodreads): $0{,}098$, vẫn hơn Session-KNN ($0{,}059$).
+    \item Giới hạn: đo ngoại tuyến, chưa so mô hình chuỗi.
   \end{itemize}
 \end{frame}
 

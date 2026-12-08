@@ -231,6 +231,50 @@ def gain_table():
           ["Nhóm đặc trưng", "AniList", "Goodreads"], rows)
 
 
+def fusion_table():
+    slices = ("all", "warm", "sparse_user", "new_user")
+    rows = []
+    for ds, title in (("anilist", "AniList"), ("goodreads", "Goodreads")):
+        fused = load(f"{ds}_gop_nguon")
+        methods = load(f"{ds}_rerank")["methods"]
+        best = [max(m[s]["ndcg"] for name, m in methods.items()
+                    if not name.startswith("rerank") and s in m) for s in slices]
+        if rows:
+            rows.append(None)
+        rows.append([title, "Phương pháp đơn tốt nhất của lát"]
+                    + [num(v) for v in best])
+        rows.append(["", "Gộp RRF, không học"]
+                    + [num(fused[s]["rrf"]) for s in slices])
+        rows.append(["", "Tầng xếp hạng đề xuất"]
+                    + [num(fused[s]["rerank"]) for s in slices])
+    table("gop_nguon",
+          "NDCG@10 khi gộp bảy nguồn không học và khi dùng tầng xếp hạng, "
+          "trên cùng tập ứng viên",
+          "tab:fusion", "L{1.9cm} Y C{1.5cm} C{1.5cm} C{2.3cm} C{1.8cm}",
+          ["Dữ liệu", "Cách xếp", "all", "warm", r"sparse\_user", r"new\_user"],
+          rows)
+
+
+def series_table():
+    data = load("goodreads_cung_bo")["slices"]
+    rows = []
+    for key, label in (("all", "all"), ("warm", "warm"),
+                       ("sparse_user", r"sparse\_user"),
+                       ("new_user", r"new\_user")):
+        got = data[key]
+        rows.append([label, pct(got["answer_share"]),
+                     pct(got["rerank"]["hit_share"]),
+                     num(got["rerank"]["ndcg"]),
+                     num(got["rerank"]["ndcg_without"]),
+                     num(got["recent"]["ndcg_without"])])
+    table("cung_bo",
+          "Ảnh hưởng của truyện cùng bộ trên Goodreads. Hai cột cuối bỏ truyện "
+          "cùng bộ khỏi cả danh sách và đáp án, chỉ tính người còn đáp án",
+          "tab:series", "L{2.3cm} Y Y C{1.8cm} C{2.1cm} C{2.1cm}",
+          ["Lát", "Đáp án cùng bộ", "Lượt trúng cùng bộ", "Đề xuất",
+           "Đề xuất, bỏ cùng bộ", "Session-KNN, bỏ cùng bộ"], rows)
+
+
 def beyond_table():
     data = load("anilist_bo_chi_so")
     if not data:
@@ -376,6 +420,8 @@ def main():
     discovery_table()
     content_table()
     gain_table()
+    fusion_table()
+    series_table()
     figure()
     beyond_table()
     relevance_table()

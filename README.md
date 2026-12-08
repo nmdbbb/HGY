@@ -118,13 +118,29 @@ streamlit run frontend/app.py
 uvicorn truyen_reco.api.main:app --reload   # hoặc API, xem /docs
 ```
 
-Hệ mặc định của demo cần thêm một bước (khoảng 15 phút, chỉ CPU):
+Phương pháp trong báo cáo (41 đặc trưng, tổng ba mô hình) dựng theo trình tự
+sau, chỉ CPU; riêng AniList mất khoảng một giờ. `F` là thư mục làm việc ngoài git.
 
 ```bash
-python scripts/train_rerank.py --out-dir data/processed --work data/processed/rerank
+export PYTHONPATH=src
+F=data/processed_v3/fix
+python scripts/build_clean_artifacts.py data/processed $F/ani --no-art
+for w in 0.8 0.7 0.6; do
+  python scripts/exp_rerank_tables.py --window $w --data $F/ani --out $F/exp_ani --ease-reg 800
+done
+python scripts/train_rerank_v2.py rank --config combo500 --tables $F/exp_ani --work $F/v2_ani
+python scripts/train_rerank_v2.py test --data $F/ani --work $F/v2_ani --ease-reg 800
+
+# demo dùng dữ liệu còn bìa (để hiện lưới bìa) và mô hình vừa học
+python scripts/build_clean_artifacts.py data/processed $F/ani_demo
+TRUYEN_RECO_ARTIFACTS=$F/ani_demo TRUYEN_RECO_RERANK=$F/v2_ani/model.pkl \
+  streamlit run frontend/app.py
 ```
 
-Không có `data/processed/rerank/model.pkl` thì API rơi về hệ hai tầng cũ và ghi
+Trên Goodreads dùng `--ease-reg 200`, thêm `--max-pool 3000` ở bước dựng bảng.
+Số gộp của báo cáo nằm ở `docs/report/ket-qua/`; `scripts/make_report_tables.py`
+sinh các bảng từ đó, `scripts/eval_fusion_series.py` đo phần gộp không học và
+truyện cùng bộ. Không có mô hình xếp hạng thì API rơi về hệ hai tầng cũ và ghi
 `engine: "hybrid"` trong phản hồi. Mô hình hai tháp (`two_tower_*.pt`) chỉ dùng
 để so sánh. Trên macOS, `lightgbm` cần `libomp` (`brew install libomp`).
 

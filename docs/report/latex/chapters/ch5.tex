@@ -6,8 +6,6 @@
 \section*{Tổng quan}
 \noindent Chương~\ref{chap:setup} đã định nghĩa cách chia dữ liệu, các lát, độ đo và danh sách thí nghiệm. Chương này trả lời lần lượt sáu câu hỏi: phương pháp đề xuất đứng ở đâu với người đã có lịch sử; kết luận đó có đổi khi đổi cách đo; thành phần nào tạo ra kết quả; người mới được lợi bao nhiêu; nội dung giúp được gì ở truyện mới; và các con số có ý nghĩa gì với người đọc và nền tảng. Phần cuối chương thảo luận mức điểm tuyệt đối và giới hạn của việc đánh giá ngoại tuyến.
 
-\noindent\pending{Dòng ``Hai tháp'' là số của lượt đo trước, sẽ thay khi chạy xong.} % TAM
-
 \section{Người đã có lịch sử}
 \label{sec:res-history}
 \subsection{Kết quả trên AniList}
@@ -30,7 +28,7 @@
 \noindent Thứ hạng giữa các phương pháp đối chiếu đổi theo bộ dữ liệu. Trên Goodreads, láng giềng theo các truyện đọc gần nhất vượt cả EASE, RP3beta lẫn ALS. Bộ này có ít quan sát trên mỗi người hơn nhiều và chứa nhiều bộ truyện in thành từng tập, nên tập vừa đọc báo hiệu rất mạnh tập sẽ đọc tiếp. Việc gom nhiều nguồn có lợi đúng ở điểm này: tầng xếp hạng tự học nên tin nguồn nào trên từng bộ, thay vì phải chọn sẵn một phương pháp.
 
 \subsection{So với mô hình hai tháp}
-\noindent Mô hình hai tháp là đại diện cho hướng học sâu. Trên AniList nó đạt $0{,}1227$ ở lát all, cao hơn ALS và Item-KNN nhưng thấp hơn EASE, RP3beta và phương pháp đề xuất ($0{,}1576$); trên Goodreads đạt $0{,}0861$, thấp hơn Session-KNN. Khoảng cách này phù hợp với các nghiên cứu tái lập đã nêu ở Chương~\ref{chap:intro}: mô hình sâu không tự động hơn phương pháp đơn giản được tinh chỉnh. Mô hình phải học biểu diễn cho hàng chục nghìn truyện, phần lớn rất ít lượt đọc, từ vài nghìn đến vài chục nghìn người, trong khi các phương pháp dựa trên đồng xuất hiện dùng thẳng số đếm. Đây là cách giải thích khả dĩ, chưa được đo riêng.
+\noindent Mô hình hai tháp là đại diện cho hướng học sâu. Trên AniList nó đạt $0{,}1147$ ở lát all, cao hơn ALS và Item-KNN nhưng thấp hơn EASE, RP3beta và phương pháp đề xuất ($0{,}1576$); trên Goodreads đạt $0{,}0839$, thấp hơn Session-KNN. Khoảng cách này phù hợp với các nghiên cứu tái lập đã nêu ở Chương~\ref{chap:intro}: mô hình sâu không tự động hơn phương pháp đơn giản được tinh chỉnh. Mô hình phải học biểu diễn cho hàng chục nghìn truyện, phần lớn rất ít lượt đọc, từ vài nghìn đến vài chục nghìn người, trong khi các phương pháp dựa trên đồng xuất hiện dùng thẳng số đếm. Đây là cách giải thích khả dĩ, chưa được đo riêng.
 
 \section{Độ bền của kết luận theo cách đo}
 \label{sec:measure}
@@ -48,8 +46,20 @@
 
 \noindent Sự phân hóa này khớp với thứ mô hình được dạy: nhãn huấn luyện là việc một truyện được thêm vào danh sách sau mốc, không phải mức người đọc thích nó, và các đặc trưng mạnh nhất đều nghiêng về lịch sử gần và xu hướng hiện tại. EASE chỉ nhìn đồng xuất hiện trên toàn bộ lịch sử nên thiên về các bộ lâu năm đã được nhiều người đọc xong. Ngoài ra, trạng thái và điểm được chụp lúc thu thập, nên truyện mới bắt đầu đọc có ít thời gian để được đọc xong hay chấm điểm; đồ án chưa tách được ảnh hưởng này. Hệ quả thực tế là cần hiểu ``đứng đầu'' theo nghĩa dự đoán đúng truyện người đọc sắp mở, chưa phải truyện họ sẽ đánh giá cao.
 
+\subsection{Bỏ truyện cùng bộ}
+\noindent Phép kiểm thứ ba nhắm vào các truyện cùng bộ, tức phần tiếp theo hay ngoại truyện của một truyện đã có trong lịch sử. Chúng dễ đoán và có thể làm điểm cao mà không phản ánh khả năng gợi ra thứ mới. Bảng~\ref{tab:series} chấm lại trên Goodreads, nơi có thông tin bộ truyện cho khoảng $76\%$ danh mục, sau khi bỏ các truyện đó khỏi cả danh sách lẫn đáp án; Session-KNN được giữ làm mốc so vì là đối thủ tốt nhất của bộ này.
+\input{chapters/gen/cung_bo}
+
+\noindent Truyện cùng bộ chỉ chiếm khoảng $15\%$ số đáp án trên lát all nhưng đóng góp gần một nửa số lượt trúng của phương pháp đề xuất, và hơn một nửa ở warm và new\_user. Bỏ chúng đi, điểm trên all giảm từ $0{,}1412$ còn $0{,}0975$. Lợi thế so với Session-KNN không mất đi: phương pháp đề xuất vẫn cao hơn ở cả bốn lát, trên all là $0{,}0975$ so với $0{,}0587$. Xét theo tỉ lệ, Session-KNN mất nhiều hơn vì nó dựa gần như hoàn toàn vào những truyện đọc gần nhất, vốn thường chỉ thẳng tới tập kế tiếp. Như vậy một phần đáng kể của mức điểm tuyệt đối đến từ việc đoán phần tiếp theo, nhưng thứ hạng giữa hai phương pháp không phải do phần đó tạo ra.
+
 \section{Phân tích thành phần của phương pháp}
 \label{sec:ablation}
+\subsection{Vai trò của tầng xếp hạng}
+\noindent Để biết lợi thế đến từ việc có nhiều nguồn hay từ việc học cách xếp, tầng xếp hạng được thay bằng một cách gộp không cần học là gộp thứ hạng đối ứng (RRF)~\cite{cormack2009}: điểm của mỗi ứng viên là tổng, trên các nguồn đề cử nó, của nghịch đảo của $60$ cộng với thứ hạng ở nguồn đó. Bảng~\ref{tab:fusion} so hai cách trên đúng cùng tập ứng viên.
+\input{chapters/gen/gop_nguon}
+
+\noindent Chỉ gộp thôi thì gần như không được gì: RRF thấp hơn phương pháp đơn tốt nhất ở bảy trong tám ô, ngoại lệ là người mới trên AniList, nơi nó chỉ nhỉnh hơn. Trên Goodreads khoảng cách này rộng, có thể vì RRF coi bảy nguồn ngang nhau, trong khi vài nguồn ở bộ này yếu hẳn. Tầng xếp hạng cao hơn RRF ở mọi ô, với khoảng tin cậy $95\%$ của hiệu nằm hoàn toàn trên $0$. Lợi thế của phương pháp đề xuất vì vậy đến từ việc học được nên tin nguồn nào, cho người nào và trong hoàn cảnh nào, chứ không phải từ việc gom nhiều danh sách.
+
 \subsection{Thêm từng thành phần}
 \noindent Bảng~\ref{tab:levers} bắt đầu từ cấu hình cơ sở gồm $22$ đặc trưng, một mốc thời gian và một mô hình, rồi thêm riêng từng thành phần, đo trên nhóm validation giữ riêng.
 \input{chapters/gen/cai_tien}
@@ -112,9 +122,9 @@
 \label{sec:discussion}
 \noindent Mức NDCG@10 quanh $0{,}16$ trông thấp nhưng phản ánh độ khó của bài toán: mỗi lần gợi ý phải chọn mười truyện trong hàng chục nghìn, và đáp án chỉ gồm những gì người đọc thật sự thêm vào sau mốc. Một truyện được gợi ý đúng sở thích nhưng người đọc không tình cờ gặp nó vẫn bị tính là sai. Vì thế tỉ lệ người có ít nhất một gợi ý trúng ở Bảng~\ref{tab:business} gần với trải nghiệm hơn là bản thân NDCG.
 
-\noindent Một phần lượt trúng đến từ truyện cùng bộ, tức phần tiếp theo hay ngoại truyện của truyện đã đọc, vì cách chia chính không loại chúng khỏi ứng viên. Đây là gợi ý hợp lệ trong sản phẩm nhưng dễ đoán, nên mức điểm trong chương không nên đọc là khả năng khám phá sở thích mới.
+\noindent Phép kiểm ở Bảng~\ref{tab:series} cho thấy một phần đáng kể số lượt trúng trên Goodreads đến từ truyện cùng bộ. Đây là gợi ý hợp lệ trong sản phẩm nhưng dễ đoán, nên mức điểm trong chương không nên đọc là khả năng khám phá sở thích mới. Ảnh hưởng này chưa được đo trên AniList.
 
 \noindent Cuối cùng, mọi kết quả trong chương đều là ngoại tuyến. Chúng đo khả năng dự đoán hành vi đã xảy ra khi người đọc chưa nhìn thấy các gợi ý này, chưa đo được việc người đọc có bấm vào, đọc tiếp hay quay lại nhiều hơn khi hệ thống được triển khai.
 
 \section*{Kết chương}
-\noindent Với người đã có lịch sử, phương pháp đề xuất đứng đầu trên cả hai bộ khi mục tiêu là dự đoán truyện người đọc sẽ thêm vào danh sách, nhưng thua EASE khi chỉ tính truyện được chấm cao. Lợi thế đến từ nhiều thành phần nhỏ cộng lại, trong đó lịch sử gần được mô hình dùng nhiều nhất; nội dung gần như không thêm gì ở truyện đã có người đọc. Với người mới, tầng xếp hạng có lợi trên cả hai bộ, nhưng mức hơn trên Goodreads rất nhỏ. Với truyện mới, nội dung, nhất là nhãn chủ đề, là thứ duy nhất xếp được chúng. Chương tiếp theo trình bày cách phương pháp được đưa tới người dùng.
+\noindent Với người đã có lịch sử, phương pháp đề xuất đứng đầu trên cả hai bộ khi mục tiêu là dự đoán truyện người đọc sẽ thêm vào danh sách, nhưng thua EASE khi chỉ tính truyện được chấm cao. Lợi thế đến từ tầng học cách xếp, vì chỉ gộp các nguồn thì không vượt được phương pháp đơn tốt nhất, và từ nhiều thành phần nhỏ cộng lại, trong đó lịch sử gần được mô hình dùng nhiều nhất; nội dung gần như không thêm gì ở truyện đã có người đọc. Với người mới, tầng xếp hạng có lợi trên cả hai bộ, nhưng mức hơn trên Goodreads rất nhỏ. Với truyện mới, nội dung, nhất là nhãn chủ đề, là thứ duy nhất xếp được chúng. Chương tiếp theo trình bày cách phương pháp được đưa tới người dùng.
