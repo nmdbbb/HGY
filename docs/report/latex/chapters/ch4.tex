@@ -145,7 +145,7 @@
 \subsection{Kiểm định thống kê}
 \noindent Chênh lệch giữa hai phương pháp được kiểm định bằng bootstrap ghép cặp theo người đọc. Tập người được lấy mẫu lại có hoàn lại $10.000$ lần; mỗi lần tính hiệu trung bình NDCG@10 của hai phương pháp trên cùng những người được chọn. Khoảng tin cậy $95\%$ lấy theo phân vị của các hiệu này, còn giá trị $p$ hai phía được ước lượng từ tỉ lệ hiệu đổi dấu, có cộng một vào tử và mẫu để không bao giờ bằng $0$.
 
-\noindent Do mỗi bảng so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ các phép so của bảng đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ. Với mô hình được huấn luyện nhiều lần với hạt giống khác nhau, NDCG của mỗi người được lấy trung bình qua các lần trước khi kiểm định.
+\noindent Do một lần so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ họ phép so cùng loại, gồm mọi đối thủ và mọi lát được xét trong lần đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ. Riêng biến thể discover của mô hình hai tháp được huấn luyện với ba hạt giống, NDCG của mỗi người được lấy trung bình qua ba lần trước khi kiểm định.
 
 \section{Phương pháp đối chiếu}
 \label{sec:baselines}
