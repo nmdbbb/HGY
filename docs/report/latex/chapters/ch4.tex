@@ -65,6 +65,7 @@
 \noindent Câu ``A hơn B'' chỉ được viết khi khoảng tin cậy $95\%$ của hiệu NDCG@10 (bootstrap ghép cặp theo người, $10.000$ lần) không chứa $0$ và qua hiệu chỉnh Holm cho việc so nhiều lần.
 
 \section{Phương pháp đối chiếu}
+\label{sec:baselines}
 \subsection{Phương pháp đơn giản}
 \noindent Các phương pháp ở Bảng~\ref{tab:baselines} là mốc bắt buộc, vì văn liệu cho thấy những cách làm đơn giản thường là đối thủ mạnh của mô hình nơ-ron~\cite{ludewig2018,dacrema2019}. ALS, láng giềng mục, EASE, RP3beta, đang nổi và phổ biến đã được mô tả ở Mục~\ref{sec:candidates}; ở đây mỗi cái đứng một mình thay vì làm nguồn ứng viên.
 \begin{table}[H]
@@ -89,9 +90,9 @@
 
 \subsection{Mô hình hai tháp}
 \label{sec:twotower}
-\noindent Đây là mô hình học sâu đầu tiên của nhóm cho bài toán lai ghép, được thiết kế để chấm toàn danh mục và theo kịp thời điểm, vì $82{,}4\%$ đáp án ở lần đo đầu là truyện người đọc vừa bắt đầu. Một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều. Vector truyện cộng định danh $\mathbf{e}_i$ với phép chiếu của nội dung $\mathbf{c}_i \in \mathbb{R}^{220}$:
+\noindent Đây là mô hình học sâu đầu tiên của nhóm cho bài toán lai ghép, được thiết kế để chấm toàn danh mục và theo kịp thời điểm, vì $82{,}4\%$ đáp án ở lần đo đầu là truyện người đọc vừa bắt đầu. Một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều. Vector truyện cộng định danh $\mathbf{e}_i$ với phép chiếu của nội dung $\mathbf{f}_i \in \mathbb{R}^{220}$:
 \begin{equation}
-  \mathbf{v}_i = m_i\,\mathbf{e}_i + P\,\mathbf{c}_i ,
+  \mathbf{v}_i = m_i\,\mathbf{e}_i + P\,\mathbf{f}_i ,
 \end{equation}
 trong đó $m_i$ là mặt nạ bỏ ngẫu nhiên và bằng $0$ với truyện không có trong phần học. Vector người lấy trung bình $\mathbf{h}_u$ của tối đa $200$ truyện gần nhất:
 \begin{equation}

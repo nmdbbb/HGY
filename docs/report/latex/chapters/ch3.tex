@@ -1,10 +1,12 @@
 % Người viết: O1. Phương pháp đề xuất, từ đầu vào đến đầu ra.
 % Chương này không công bố số kết quả của mô hình.
+% Đối chiếu mã: models/rerank.py, scripts/train_rerank.py, scripts/train_newitem.py,
+% features/{build_features,art}.py, data/preprocess.py, api/service.py, explain/explainer.py.
 \chapter{Đề xuất phương pháp}
 \label{chap:method}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:data} đã mô tả dữ liệu và các hạn chế của nó. Chương này trình bày phương pháp gợi ý đề xuất: trước hết là luồng xử lý chung từ đầu vào đến đầu ra, sau đó là từng khối theo đúng thứ tự trong luồng, cuối cùng là cách xử lý người đọc mới và truyện mới.
+\noindent Chương~\ref{chap:data} đã mô tả dữ liệu và các hạn chế của nó. Chương này trình bày phương pháp gợi ý đề xuất: trước hết là luồng xử lý chung từ đầu vào đến đầu ra, sau đó là từng khối theo đúng thứ tự trong luồng gồm tín hiệu đầu vào, tầng ứng viên, tầng xếp hạng và bước sinh danh sách cuối cùng. Phần cuối chương nói về người đọc mới, truyện mới và chi phí tính toán.
 
 \section{Luồng xử lý tổng quan}
 \label{sec:pipeline}
@@ -16,12 +18,12 @@
       wide/.style={box, text width=10cm},
       arr/.style={-{Stealth[length=2mm]}, semithick}]
     \node[box] (hist) at (0,0) {Lịch sử đọc\\ hoặc bìa đã chọn};
-    \node[wide] (src) at (0,-1.8) {\textbf{Tầng ứng viên}: bảy nguồn, mỗi nguồn đề cử $150$ truyện\\ ALS, láng giềng, đọc gần đây, EASE,\\ RP3beta, đang nổi, phổ biến};
+    \node[wide] (src) at (0,-1.8) {\textbf{Tầng ứng viên}: loại truyện đã đọc và truyện bị lọc, rồi\\ bảy nguồn, mỗi nguồn đề cử $150$ truyện: ALS, láng giềng,\\ đọc gần đây, EASE, RP3beta, đang nổi, phổ biến};
     \node[wide] (feat) at (0,-3.7) {\textbf{Đặc trưng} của từng ứng viên: điểm và thứ hạng từ bảy nguồn,\\ độ giống nội dung, tuổi truyện, độ phổ biến, độ dài lịch sử};
     \node[wide] (rank) at (0,-5.2) {\textbf{Tầng xếp hạng}: LambdaRank (LightGBM)};
-    \node[wide] (post) at (0,-6.6) {\textbf{Hậu xử lý}: bỏ truyện đã đọc, lọc 18+ và xuất xứ, núm khám phá};
+    \node[wide] (post) at (0,-6.6) {\textbf{Sinh danh sách}: núm khám phá, lấy mười truyện đầu,\\ viết lý do cho từng truyện};
     \node[wide] (out) at (0,-8.0) {Mười gợi ý, mỗi gợi ý kèm lý do};
-    \node[box] (meta) at (7.2,-3.7) {Thông tin truyện:\\ bốn mặt nội dung};
+    \node[box] (meta) at (7.2,-3.7) {Thông tin truyện:\\ đặc trưng nội dung};
     \node[box] (new) at (7.2,-5.9) {Làn riêng cho\\ truyện mới\\ (chỉ dùng nội dung)};
     \draw[arr] (hist) -- (src);
     \draw[arr] (src) -- (feat);
@@ -35,95 +37,383 @@
   \caption{Luồng xử lý của phương pháp đề xuất, từ đầu vào đến đầu ra}
   \label{fig:pipeline}
 \end{figure}
-\noindent Chia hai tầng giải quyết hai việc khác nhau. Tầng ứng viên thu hẹp $34.608$ truyện xuống vài trăm truyện bằng các phép tính rẻ và bổ khuyết cho nhau. Tầng xếp hạng chỉ phải so vài trăm truyện đó nên dùng được nhiều đặc trưng hơn.
+\noindent Chia hai tầng giải quyết hai việc khác nhau. Tầng ứng viên thu hẹp $34.608$ truyện xuống vài trăm truyện bằng các phép tính rẻ và bổ khuyết cho nhau. Tầng xếp hạng chỉ phải so vài trăm truyện đó nên dùng được nhiều đặc trưng hơn và học được cách tin từng nguồn trong từng tình huống.
 
-\section{Tín hiệu đầu vào}
-\subsection{Hành vi đọc}
-\noindent Danh sách đọc là phản hồi ngầm: nó cho biết người dùng đã chạm tới truyện nào, không cho biết chắc họ thích đến đâu. Mỗi cặp người đọc và truyện vì vậy được gán một độ tin cậy $c$ theo trạng thái, như ở Bảng~\ref{tab:confidence}.
+\noindent Cái giá của thiết kế này là truyện không được nguồn nào đề cử thì không thể xuất hiện trong danh sách. Vì vậy các nguồn được chọn sao cho khác nhau, và truyện chưa có lượt đọc, vốn bị mọi nguồn hành vi bỏ qua, được xử lý ở một làn riêng.
+
+\noindent Các ký hiệu dùng trong chương được liệt kê ở Bảng~\ref{tab:notation}. Mọi đại lượng đếm từ hành vi, như số người đọc của một truyện, đều chỉ tính trên dữ liệu dùng để học.
 \begin{table}[H]
   \centering\small
-  \caption{Quy đổi trạng thái đọc thành độ tin cậy $c$}
-  \label{tab:confidence}
-  \begin{tabularx}{0.85\textwidth}{Y C{5.5cm}}
+  \caption{Ký hiệu}
+  \label{tab:notation}
+  \begin{tabularx}{\textwidth}{L{2.6cm} Y}
     \toprule
-    \textbf{Trạng thái} & \textbf{Độ tin cậy}\\
+    \textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
     \midrule
-    Đọc lại & $3{,}5$\\
-    Đã đọc xong & $3$\\
-    Đang đọc & từ $1$ đến $3$ theo tiến độ\\
-    Tạm dừng & từ $0{,}5$ đến $1{,}5$\\
-    Định đọc, bỏ dở & không là tín hiệu dương\\
+    $U$, $I$ & Tập người đọc và tập truyện\\
+    $u$; $i$, $j$ & Một người đọc; một truyện trong lịch sử và một truyện đang được chấm\\
+    $H_u$ & Lịch sử của người $u$, sắp theo thời điểm thêm vào danh sách\\
+    $c_{ui}$ & Độ tin cậy rằng $u$ quan tâm tới truyện $i$\\
+    $X$ & Ma trận nhị phân người $\times$ truyện, $x_{ui}=1$ nếu $i \in H_u$\\
+    $U_i$, $n_i$ & Tập người đã đọc truyện $i$ và số người đó\\
+    $C_u$ & Tập ứng viên của người $u$\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Nếu người đọc có chấm điểm, độ tin cậy được cộng thêm $(\text{điểm}-70)/30$ và chặn dưới ở $0{,}1$.
+
+\section{Tín hiệu đầu vào}
+\label{sec:inputs}
+\subsection{Hành vi đọc}
+\label{sec:confidence}
+\noindent Danh sách đọc là phản hồi ngầm: nó cho biết người dùng đã chạm tới truyện nào, không cho biết chắc họ thích đến đâu. Mỗi cặp người đọc và truyện vì vậy được gán một độ tin cậy theo trạng thái đọc và tiến độ.
+
+\noindent Nhãn ``đã đọc xong'' không thể đạt được ở truyện đang ra: người theo một bộ manhwa còn tiếp diễn sẽ ở trạng thái ``đang đọc'' rất lâu dù đã đọc hết phần có. Nếu chấm theo nhãn, mọi truyện đang ra sẽ bị hạ điểm. Vì vậy hai trạng thái chưa kết thúc được quy theo tỉ lệ bắt kịp
+\begin{equation}
+  r_{ui} = \min\Big(1,\ \frac{p_{ui}}{F_i}\Big),
+\end{equation}
+\noindent trong đó $p_{ui}$ là số chương người đó đã đọc và $F_i$ là số chương hiện có. Với truyện đã hoàn thành, $F_i$ là số chương chính thức; với truyện đang ra, $F_i$ là phân vị $95$ của tiến độ mà các người đọc đã đạt, để một vài giá trị nhập sai không làm lệch thang. Mức cơ sở $c^0_{ui}$ theo từng trạng thái được cho ở Bảng~\ref{tab:confidence}.
+\begin{table}[H]
+  \centering\small
+  \caption{Mức tin cậy cơ sở $c^0$ theo trạng thái đọc}
+  \label{tab:confidence}
+  \begin{tabularx}{\textwidth}{Y C{4.6cm} C{3.6cm}}
+    \toprule
+    \textbf{Trạng thái} & \textbf{Khi có tiến độ} & \textbf{Khi thiếu tiến độ}\\
+    \midrule
+    Đọc lại & $3{,}5$ & $3{,}5$\\
+    Đã đọc xong & $3$ & $3$\\
+    Đang đọc & $1 + 2\,r_{ui}$ (từ $1$ đến $3$) & $2$\\
+    Tạm dừng & $0{,}5 + r_{ui}$ (từ $0{,}5$ đến $1{,}5$) & $1$\\
+    Định đọc, bỏ dở & \multicolumn{2}{c}{không là tín hiệu dương, không đưa vào $H_u$}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Khi người đọc có chấm điểm $z_{ui}$ trên thang $100$, độ tin cậy được cộng hoặc trừ quanh mức trung lập $70$:
+\begin{equation}
+  c_{ui} = \max\Big(0{,}1,\ c^0_{ui} + \frac{z_{ui} - 70}{30}\Big).
+\end{equation}
+\noindent Số hạng điểm chỉ được áp khi người đó thực sự chấm. Ví dụ, một người đang đọc đến chương $50$ của bộ có $100$ chương nhận $c^0 = 2$; nếu họ chấm $85$ điểm thì $c = 2{,}5$.
+
+\noindent Hai loại ma trận được dựng từ cùng dữ liệu này. Phân rã ma trận dùng độ tin cậy $c_{ui}$ làm trọng số, còn các nguồn dựa trên đồng xuất hiện chỉ dùng ma trận nhị phân $X$. Trạng thái, tiến độ và điểm đều là giá trị tại lúc thu thập (Mục~\ref{sec:data-issues}), nên độ tin cậy của một tương tác cũ có thể chứa một phần thông tin về sau.
 
 \subsection{Bốn mặt nội dung}
 \label{sec:facets}
-\noindent Mỗi truyện có bốn vector tách riêng, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt. Bảng~\ref{tab:facets} liệt kê bốn mặt cùng số chiều.
+\noindent Mỗi truyện có bốn vector tách riêng thay vì một vector nối dài, để biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một mặt. Bảng~\ref{tab:facets} liệt kê bốn mặt, số chiều và nơi mỗi mặt được dùng.
 \begin{table}[H]
   \centering\small
   \caption{Bốn mặt đặc trưng nội dung (tổng $220$ chiều)}
   \label{tab:facets}
-  \begin{tabularx}{\textwidth}{L{3.4cm} C{1.4cm} Y}
+  \begin{tabularx}{\textwidth}{L{2.8cm} C{1.1cm} Y L{4.4cm}}
     \toprule
-    \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng}\\
+    \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng} & \textbf{Dùng trong phương pháp đề xuất}\\
     \midrule
-    Chủ đề & $128$ & TF-IDF trên nhãn và thể loại, rút gọn bằng SVD\\
-    Người sáng tác & $64$ & SVD riêng cho người viết và người vẽ\\
-    Nhịp truyện & $13$ & Độ dài, thời gian phát hành, hành vi đọc\\
-    Nét vẽ & $15$ & Thống kê mực và màu từ ảnh bìa\\
+    Chủ đề & $128$ & Nhãn và thể loại, TF-IDF, rút gọn bằng SVD & Tầng xếp hạng, làn truyện mới\\
+    \addlinespace
+    Người sáng tác & $64$ & SVD riêng cho người viết và người vẽ & Tầng xếp hạng, làn truyện mới\\
+    \addlinespace
+    Nhịp truyện & $13$ & Thông tin xuất bản và hành vi đọc & Chỉ ở phần hiển thị độ giống\\
+    \addlinespace
+    Nét vẽ & $15$ & Thống kê mực và màu của ảnh bìa & Tầng xếp hạng, lưới bìa cho người mới\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Mười lăm thống kê nét vẽ gồm tỷ lệ mực, mật độ cạnh, độ dày nét, năng lượng screentone, năng lượng tần số cao, độ tương phản, entropy, độ bão hoà, độ sáng, độ sặc sỡ, số màu trội và tỷ lệ màu ấm. Chúng không cần nhãn, chạy được trên CPU và dịch được thành câu giải thích.
+\noindent Điểm cần lưu ý ở Bảng~\ref{tab:facets} là tầng xếp hạng đề xuất không dùng mặt nhịp truyện. Mặt này được các phương pháp đối chiếu sử dụng, sẽ được trình bày ở Mục~\ref{sec:baselines}.
+
+\paragraph{Chủ đề.} Mỗi truyện được mô tả bằng các nhãn cộng đồng và thể loại. Nhãn của AniList kèm một mức liên quan theo phần trăm, được dùng làm trọng số, còn thể loại có trọng số $1$. Ma trận truyện $\times$ nhãn được biến đổi TF-IDF để giảm ảnh hưởng của nhãn quá phổ biến, rút xuống $128$ chiều bằng SVD cắt cụt rồi chuẩn hóa độ dài về $1$.
+
+\paragraph{Người sáng tác.} Người viết kịch bản và người vẽ được tách thành hai ma trận nhị phân truyện $\times$ người, mỗi ma trận rút xuống $32$ chiều rồi ghép lại. Tách hai vai trò cho phép một bộ mới của cùng hoạ sĩ nằm gần các bộ cũ của người đó dù đổi người viết.
+
+\paragraph{Nhịp truyện.} Mặt này gồm $13$ đại lượng liệt kê ở Bảng~\ref{tab:pace}, được chuẩn hóa từng cột, giá trị thiếu thay bằng trung vị.
+\begin{table}[H]
+  \centering\small
+  \caption{Mười ba đại lượng của mặt nhịp truyện}
+  \label{tab:pace}
+  \begin{tabularx}{\textwidth}{L{3.6cm} Y}
+    \toprule
+    \textbf{Nhóm} & \textbf{Đại lượng}\\
+    \midrule
+    Xuất bản ($6$) & Số chương và số tập (thang logarit), số năm phát hành, đã hoàn hay chưa, số chương mỗi năm, tuổi của bộ truyện\\
+    \addlinespace
+    Hành vi đọc ($7$) & Số người đọc (thang logarit), tỉ lệ bỏ dở, tỉ lệ tạm dừng, tỉ lệ đọc xong, vị trí bỏ dở trung bình theo chương, điểm trung bình, độ phân tán của điểm\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Nhóm hành vi chỉ tính trên dữ liệu trước mốc học, riêng lượt bỏ dở được lấy theo thời điểm cập nhật cuối cùng. Nhóm xuất bản vẫn là giá trị tại lúc thu thập, một hạn chế đã nêu ở Mục~\ref{sec:data-issues}.
+
+\paragraph{Nét vẽ.} Nhóm dùng các thống kê thủ công trên ảnh bìa thay vì vector của một mạng học sẵn, vì chúng không cần nhãn, chạy được trên CPU, dịch được thành câu giải thích, và không trộn việc vẽ \textit{cái gì} (đã thuộc mặt chủ đề) với việc vẽ \textit{thế nào}. Ảnh được thu về cạnh dài $320$ điểm ảnh rồi tính $15$ đại lượng ở Bảng~\ref{tab:art}.
+\begin{table}[H]
+  \centering\small
+  \caption{Mười lăm thống kê nét vẽ}
+  \label{tab:art}
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y}
+    \toprule
+    \textbf{Nhóm} & \textbf{Đại lượng và cách tính}\\
+    \midrule
+    Mực và nét ($4$) & Tỉ lệ điểm mực (tối hơn phân vị $25$ của ảnh); mật độ cạnh (độ dốc sáng thuộc $10\%$ lớn nhất); trung bình và độ lệch của khoảng cách từ điểm mực tới mép, xấp xỉ độ dày nét\\
+    \addlinespace
+    Kết cấu ($2$) & Phần năng lượng phổ Fourier ở dải tần trung (ứng với screentone, gạch nét) và dải tần cao\\
+    \addlinespace
+    Sắc độ ($4$) & Độ tương phản, entropy của mức xám, trung bình và độ lệch của độ sáng\\
+    \addlinespace
+    Màu ($5$) & Trung bình và độ lệch độ bão hòa, độ sặc sỡ, số màu khác nhau sau lượng tử hóa, tỉ lệ điểm ảnh tông ấm\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Hai đại lượng đầu trong Bảng~\ref{tab:art} gần như không đổi giữa các bìa: ngưỡng được lấy theo phân vị của chính ảnh nên tỉ lệ mực luôn xấp xỉ $0{,}25$ và mật độ cạnh xấp xỉ $0{,}10$. Nhóm phát hiện điều này khi rà soát lại và chưa sửa, nên mặt nét vẽ thực chất mang thông tin ở $13$ chiều còn lại. Mỗi chiều được chuẩn hóa trên toàn bộ bìa rồi chuẩn hóa độ dài vector; truyện không có bìa nhận vector không.
 
 \noindent Để kiểm đặc trưng nét vẽ tách khỏi hệ gợi ý, nhóm hỏi: trong mười bìa gần nhất của một bìa theo không gian nét vẽ, có bao nhiêu bìa cùng hoạ sĩ. Trên $2.106$ truy vấn, tỉ lệ này là $0{,}0033$ so với $0{,}00028$ khi chọn ngẫu nhiên ($11{,}8$ lần). Loại các trường hợp cùng bộ truyện thì còn khoảng $7{,}6$ lần, và vì ``cùng bộ'' chỉ nhận ra qua tên nên đây là cận trên. Bìa cũng không đại diện đầy đủ cho nét vẽ ở trang trong.
 
 \section{Tầng ứng viên}
 \label{sec:candidates}
-\noindent Tầng này lấy hợp $150$ truyện đứng đầu của bảy nguồn trong Bảng~\ref{tab:sources7}. Các nguồn được chọn vì mỗi nguồn nhìn hành vi đọc theo một cách, nên đề cử được những truyện khác nhau.
+\noindent Tầng này gồm bảy nguồn, mỗi nguồn cho một điểm $s^{(k)}_{uj}$ trên toàn danh mục. Trước khi lấy ứng viên, hệ loại các truyện trong $H_u$, truyện 18+ và truyện không thuộc xuất xứ người dùng chọn. Tập ứng viên là hợp của $150$ truyện điểm cao nhất ở mỗi nguồn, chỉ tính truyện có điểm dương:
+\begin{equation}
+  C_u = \bigcup_{k=1}^{7} \operatorname{top}_{150}\big\{ j \text{ được phép} : s^{(k)}_{uj} > 0 \big\}.
+\end{equation}
+\noindent Lọc trước rồi mới cắt bảo đảm một bộ lọc hẹp, chẳng hạn chỉ manhua, vẫn còn đủ ứng viên. Do các nguồn trùng nhau một phần, $C_u$ chỉ gồm vài trăm truyện. Bảng~\ref{tab:sources7} tóm tắt vai trò của từng nguồn, sau đó là công thức của chúng.
 \begin{table}[H]
   \centering\small
   \caption{Bảy nguồn ứng viên}
   \label{tab:sources7}
-  \begin{tabularx}{\textwidth}{L{3.4cm} Y L{3.4cm}}
+  \begin{tabularx}{\textwidth}{L{3.6cm} Y L{4.2cm}}
     \toprule
-    \textbf{Nguồn} & \textbf{Cách chấm điểm} & \textbf{Điểm mạnh}\\
+    \textbf{Nguồn} & \textbf{Ý tưởng} & \textbf{Điểm mạnh}\\
     \midrule
-    ALS~\cite{hu2008} & Tích vô hướng giữa vector người và vector truyện ($64$ chiều); vector người được tính từ lịch sử & Gu chung dài hạn\\
+    ALS~\cite{hu2008} & Người và truyện nằm chung một không gian vector & Gu chung dài hạn\\
     \addlinespace
-    Láng giềng mục~\cite{sarwar2001} & Cosine giữa hai truyện theo người đọc chung, $k=500$ & Truyện hay được đọc cùng\\
+    Láng giềng mục~\cite{sarwar2001} & Truyện có nhiều người đọc chung với lịch sử & Truyện hay được đọc cùng\\
     \addlinespace
-    Đọc gần đây & Láng giềng của $10$ truyện đọc gần nhất, giảm trọng số theo độ cũ & Sở thích hiện tại\\
+    Đọc gần đây & Như trên, chỉ nhìn các truyện mới đọc & Sở thích hiện tại\\
     \addlinespace
-    EASE~\cite{steck2019} & Mô hình tuyến tính truyện sang truyện, trên $6.000$ truyện phổ biến nhất & Chính xác ở truyện nhiều người đọc\\
+    EASE~\cite{steck2019} & Mô hình tuyến tính truyện sang truyện & Chính xác ở truyện nhiều người đọc\\
     \addlinespace
-    RP3beta~\cite{paudel2017} & Bước đi ngẫu nhiên truyện, người, truyện, có phạt độ phổ biến & Ít dồn vào truyện nổi tiếng\\
+    RP3beta~\cite{paudel2017} & Bước đi ngẫu nhiên trên đồ thị người và truyện & Ít dồn vào truyện nổi tiếng\\
     \addlinespace
-    Đang nổi & Số lượt đọc trong $60$ ngày gần nhất & Bắt xu hướng\\
+    Đang nổi & Lượt đọc $60$ ngày gần nhất & Bắt xu hướng\\
     \addlinespace
-    Phổ biến & Số lượt đọc & Dùng được khi chưa biết gì về người đọc\\
+    Phổ biến & Tổng lượt đọc & Dùng được khi chưa biết gì\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
+\paragraph{ALS.} Mỗi người $u$ và truyện $i$ được gán vector $\mathbf{p}_u, \mathbf{q}_i \in \mathbb{R}^{64}$ sao cho tích vô hướng gần $x_{ui}$. Sai số của ô đã quan sát có trọng số $w_{ui} = 1 + 20\,c_{ui}$, ô còn lại có trọng số $1$, kèm điều chuẩn $\mu = 0{,}05$; hai phía được giải xen kẽ $15$ vòng. Khi gợi ý, vector người không lấy từ bảng đã học mà tính lại từ lịch sử, với $Q$ là ma trận vector truyện:
+\begin{equation}
+  \mathbf{p}_u = \Big(Q^{\top}Q + \mu E + \sum_{i \in H_u} (w_{ui}-1)\,\mathbf{q}_i \mathbf{q}_i^{\top}\Big)^{-1} \sum_{i \in H_u} w_{ui}\,\mathbf{q}_i ,
+  \qquad s^{\mathrm{ALS}}_{uj} = \mathbf{p}_u^{\top}\mathbf{q}_j .
+\end{equation}
+\noindent Ở đây $E$ là ma trận đơn vị. Nhờ cách này, một người vừa đăng ký chỉ chọn vài truyện cũng có vector riêng mà không cần học lại mô hình.
+
+\paragraph{Láng giềng mục.} Độ giống của hai truyện là cosine giữa hai cột của $X$, và mỗi truyện giữ $500$ láng giềng gần nhất $N(i)$:
+\begin{equation}
+  \mathrm{sim}(i,j) = \frac{|U_i \cap U_j|}{\sqrt{n_i\, n_j}}, \qquad
+  s^{\mathrm{KNN}}_{uj} = \sum_{i \in H_u,\ j \in N(i)} \mathrm{sim}(i,j).
+\end{equation}
+
+\paragraph{Đọc gần đây.} Nguồn này dùng cùng độ giống và danh sách láng giềng nhưng chỉ xét $10$ truyện mới nhất trong lịch sử. Gọi $h_t$ là truyện đứng thứ $t$ kể từ cuối, với $t = 0$ là truyện mới nhất:
+\begin{equation}
+  s^{\mathrm{r}}_{uj} = \sum_{t=0}^{9} 0{,}7^{\,t}\, \mathrm{sim}(h_t, j).
+\end{equation}
+
+\paragraph{EASE.} EASE học một ma trận trọng số $B$ truyện sang truyện, đường chéo bằng $0$ để truyện không tự dự đoán chính nó, và có nghiệm đóng. Do phải nghịch đảo ma trận cỡ số truyện, nhóm giới hạn ở $6.000$ truyện nhiều người đọc nhất (ký hiệu $X_6$ là phần tương ứng của $X$):
+\begin{equation}
+  P = (X_6^{\top}X_6 + \rho E)^{-1}, \qquad B_{ij} = -\frac{P_{ij}}{P_{jj}}\ (i \neq j), \qquad
+  s^{\mathrm{EASE}}_{uj} = \sum_{i \in H_u} B_{ij}.
+\end{equation}
+\noindent Truyện ngoài $6.000$ truyện này nhận điểm $0$ từ EASE và phải dựa vào các nguồn khác.
+
+\paragraph{RP3beta.} Một bước đi ngẫu nhiên xuất phát từ truyện $i$, sang một người đã đọc nó, rồi sang một truyện khác người đó đọc. Số mũ $\gamma$ điều chỉnh xác suất chuyển, còn $\beta$ phạt truyện đích quá phổ biến:
+\begin{equation}
+  W_{ij} = \frac{1}{n_i^{\gamma}\, n_j^{\beta}} \sum_{u \in U_i \cap U_j} \frac{1}{|H_u|^{\gamma}}, \qquad
+  s^{\mathrm{RP3}}_{uj} = \sum_{i \in H_u} \tilde{W}_{ij},
+\end{equation}
+\noindent trong đó $\tilde{W}$ giữ $200$ giá trị lớn nhất mỗi hàng và chuẩn hóa tổng hàng về $1$.
+
+\paragraph{Đang nổi và phổ biến.} Hai nguồn này không phụ thuộc người đọc. Với $m_j$ là số lượt đọc trong $60$ ngày cuối của dữ liệu học,
+\begin{equation}
+  s^{\mathrm{pop}}_{j} = \frac{\log(1+n_j)}{\log(1+\max_i n_i)}, \qquad
+  s^{\mathrm{t}}_{j} = \frac{\log(1+m_j)}{\log(1+\max_i m_i)} .
+\end{equation}
+\noindent Với người chưa có lịch sử, năm nguồn đầu cho điểm $0$ và chỉ hai nguồn này còn hoạt động.
+
 \section{Tầng xếp hạng}
 \label{sec:rerank}
-\noindent Tầng xếp hạng là LambdaRank~\cite{burges2010}, một cách học thứ tự sao cho truyện đúng nằm càng cao càng tốt, cài bằng LightGBM~\cite{ke2017}. Đặc trưng của mỗi ứng viên gồm điểm và thứ hạng từ bảy nguồn, độ giống chủ đề, người sáng tác và nét vẽ bìa so với lịch sử, tỉ lệ cùng xuất xứ, tuổi truyện, độ phổ biến, tỉ lệ đang nổi và độ dài lịch sử.
+\noindent Mỗi nguồn chấm trên một thang riêng và đúng trong những tình huống khác nhau, nên không thể cộng điểm trực tiếp. Tầng xếp hạng học cách kết hợp chúng bằng một mô hình cây tăng cường, nhận vào một vector đặc trưng cho mỗi cặp người đọc và ứng viên rồi trả về một điểm.
 
-\noindent Để tránh thông tin tương lai, bộ xếp hạng không dùng trường độ phổ biến hay điểm số chụp lúc thu thập, mà đếm lại từ dữ liệu dùng để học. Mô hình được học trên một đoạn dữ liệu cắt từ cuối phần quá khứ, cách cắt sẽ được trình bày chi tiết ở Chương~\ref{chap:setup}. Một đường gián tiếp vẫn còn do ảnh bìa chỉ có ở truyện phổ biến (Mục~\ref{sec:data-issues}).
+\subsection{Đặc trưng}
+\noindent Có $22$ đặc trưng, chia thành bốn nhóm như ở Bảng~\ref{tab:features}.
+\begin{table}[H]
+  \centering\small
+  \caption{Đặc trưng của một ứng viên $j$ đối với người đọc $u$}
+  \label{tab:features}
+  \begin{tabularx}{\textwidth}{L{3.1cm} C{0.9cm} Y}
+    \toprule
+    \textbf{Nhóm} & \textbf{Số} & \textbf{Định nghĩa}\\
+    \midrule
+    Điểm nguồn & $7$ & $s^{(k)}_{uj} / \max_{j' \in C_u} |s^{(k)}_{uj'}|$\\
+    \addlinespace
+    Thứ hạng nguồn & $7$ & $1/(1 + \mathrm{rank}^{(k)}_{uj}/10)$, hạng tính trong $C_u$ từ $0$\\
+    \addlinespace
+    So nội dung & $4$ & Cosine giữa $j$ và trung bình vector các truyện trong $H_u$ theo chủ đề, người sáng tác, nét vẽ; tỉ lệ truyện trong $H_u$ cùng xuất xứ với $j$\\
+    \addlinespace
+    Bối cảnh & $4$ & Tuổi truyện (đơn vị mười năm); độ phổ biến $s^{\mathrm{pop}}_j$; tỉ lệ đang nổi $m_j/(n_j+5)$; độ dài lịch sử $\log(1+|H_u|)$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Điểm và hạng được chuẩn hóa trong phạm vi tập ứng viên của từng người, nên một giá trị có cùng ý nghĩa với người đọc nhiều và người đọc ít. Việc này cũng cần thiết vì các nguồn sẽ được học lại trên nhiều dữ liệu hơn sau khi tầng xếp hạng đã học, làm thang điểm thô thay đổi.
 
-\section{Hậu xử lý và giải thích}
-\noindent Danh sách đã xếp hạng được bỏ các truyện người đó đã đọc, lọc truyện 18+ và lọc theo xuất xứ nếu người dùng chọn. Người dùng có thể ưu tiên truyện ít người biết bằng một hệ số $\lambda$: điểm xếp hạng đã chuẩn hóa theo từng người bị trừ đi $\lambda$ lần độ phổ biến đã chuẩn hóa. Hệ số này đổi được lúc phục vụ mà không phải học lại mô hình.
+\noindent Đặc trưng độ dài lịch sử không phân biệt được các ứng viên với nhau, nhưng cho phép cây chọn cách kết hợp khác nhau cho từng loại người đọc, ví dụ tin độ phổ biến hơn khi lịch sử còn ngắn.
 
-\noindent Mỗi gợi ý nêu một truyện trong lịch sử có nhiều người đọc chung nhất với truyện được gợi. Khi không có truyện nào như vậy, lý do chuyển sang mặt nội dung gần nhất. Đây là giải thích một phần, vì mô hình xếp hạng còn dùng nhiều tín hiệu khác.
+\noindent Để tránh thông tin tương lai, tầng này không dùng trường độ phổ biến hay điểm số chụp lúc thu thập mà đếm lại từ dữ liệu học. Một đường gián tiếp vẫn còn do ảnh bìa chỉ có ở truyện phổ biến (Mục~\ref{sec:data-issues}).
+
+\subsection{Hàm mục tiêu}
+\noindent Mô hình được học bằng LambdaRank~\cite{burges2010}, cài bằng LightGBM~\cite{ke2017}. Mỗi người đọc tạo thành một nhóm, trong đó truyện người đó thật sự đọc mang nhãn $1$ và truyện khác mang nhãn $0$. Với mọi cặp gồm một truyện đúng $i$ và một truyện sai $j$, mô hình được đẩy để điểm $f(u,i)$ cao hơn $f(u,j)$, theo một hàm mất mát mà mỗi cặp có trọng số bằng mức thay đổi NDCG khi đổi chỗ hai truyện:
+\begin{equation}
+  \mathcal{L}_u = \sum_{(i,j)} \big|\Delta \mathrm{NDCG}_{ij}\big| \, \log\big(1 + e^{-(f(u,i) - f(u,j))}\big).
+\end{equation}
+\noindent NDCG là độ đo thưởng nhiều hơn cho truyện đúng nằm gần đầu danh sách, công thức của nó sẽ được trình bày ở Mục~\ref{sec:metrics}. Nhờ trọng số này, một lỗi ở đầu danh sách bị phạt nặng hơn một lỗi ở cuối, đúng với cách người dùng đọc danh sách.
+
+\subsection{Dữ liệu huấn luyện}
+\label{sec:training}
+\noindent Tầng xếp hạng cần học trên những tương tác mà các nguồn chưa nhìn thấy; nếu không, nó sẽ tin quá mức vào nguồn nhớ được đáp án. Vì vậy phần dữ liệu học được cắt theo thời gian thành hai đoạn, như ở Hình~\ref{fig:training}. Tỉ lệ cắt cụ thể sẽ được trình bày chi tiết ở Chương~\ref{chap:setup}.
+\begin{figure}[H]
+  \centering\small
+  \begin{tikzpicture}[
+      seg/.style={draw, align=center, minimum height=8mm, inner sep=3pt},
+      stage/.style={draw, rounded corners=2pt, align=center, text width=3.8cm, minimum height=17mm, inner sep=3pt},
+      arr/.style={-{Stealth[length=2mm]}, semithick}]
+    \node[seg, minimum width=8.8cm] (old) at (4.4,0) {Đoạn cũ của dữ liệu học};
+    \node[seg, minimum width=4.4cm, fill=black!8] (late) at (11,0) {Đoạn mới nhất};
+    \draw[arr] (0,-0.75) -- (13.2,-0.75) node[midway, below] {thời gian};
+    \node[stage] (a) at (1.9,-2.5) {\textbf{1.} Học bảy nguồn trên đoạn cũ};
+    \node[stage] (b) at (6.6,-2.5) {\textbf{2.} Sinh ứng viên, gán nhãn theo đoạn mới nhất, học LambdaRank};
+    \node[stage] (c) at (11.3,-2.5) {\textbf{3.} Học lại bảy nguồn trên cả hai đoạn, giữ nguyên mô hình cây};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+  \end{tikzpicture}
+  \caption{Ba bước huấn luyện của phương pháp đề xuất}
+  \label{fig:training}
+\end{figure}
+\noindent Hai loại người đọc được đưa vào huấn luyện. Loại thứ nhất là người đã có lịch sử ở đoạn cũ và có đọc thêm ở đoạn mới nhất. Loại thứ hai là người được giả làm người mới: một nhóm bị tách hẳn khỏi bước 1, chỉ ba truyện đầu tiên của họ được dùng làm lịch sử và phần còn lại là đáp án. Nhờ loại thứ hai, cùng một mô hình phục vụ được cả người mới.
+
+\noindent Với mỗi người, mọi ứng viên đúng được giữ lại cùng tối đa $200$ ứng viên sai lấy ngẫu nhiên. Người không có truyện đúng nào lọt vào $C_u$ bị bỏ khỏi dữ liệu huấn luyện, vì không có cặp nào để so. Thứ tự các dòng trong mỗi nhóm được xáo trộn, do LightGBM xếp các mẫu hoà điểm theo thứ tự dòng; nếu truyện đúng luôn đứng đầu, độ đo kiểm tra bị thổi phồng và việc học dừng ngay ở cây đầu tiên.
+
+\noindent Một phần năm số người được để riêng để dừng sớm: việc thêm cây dừng lại khi NDCG@10 trên nhóm này không tăng qua $50$ cây liên tiếp.
+
+\subsection{Siêu tham số}
+\noindent Bảng~\ref{tab:hyper} ghi các siêu tham số. Tham số $\rho$ của EASE và cặp $(\gamma, \beta)$ của RP3beta được chọn trong một lưới nhỏ theo NDCG@10 của riêng nguồn đó trên tối đa $1.500$ người ở đoạn mới nhất; các tham số còn lại cố định.
+\begin{table}[H]
+  \centering\small
+  \caption{Siêu tham số của hai tầng}
+  \label{tab:hyper}
+  \begin{tabularx}{\textwidth}{L{3cm} Y}
+    \toprule
+    \textbf{Khối} & \textbf{Giá trị}\\
+    \midrule
+    ALS & $64$ chiều, $15$ vòng, $\mu = 0{,}05$, hệ số tin cậy $20$\\
+    \addlinespace
+    Láng giềng & $500$ láng giềng; đọc gần đây: $10$ truyện, hệ số giảm $0{,}7$\\
+    \addlinespace
+    EASE & $6.000$ truyện; $\rho \in \{200, 800, 2500\}$, chọn $800$ (AniList) và $200$ (Goodreads)\\
+    \addlinespace
+    RP3beta & $(\gamma, \beta) \in \{(0{,}8;\ 0{,}2),\ (0{,}8;\ 0{,}4),\ (1;\ 0{,}2)\}$, chọn $(0{,}8;\ 0{,}4)$ ở cả hai bộ\\
+    \addlinespace
+    LambdaRank & Tối đa $600$ cây, $31$ lá, tốc độ học $0{,}03$, tối thiểu $200$ mẫu mỗi lá, lấy $80\%$ dòng và cột mỗi cây, điều chuẩn $L_2$ bằng $5$, cắt NDCG ở hạng $30$\\
+    \addlinespace
+    Số cây sau dừng sớm & $252$ (AniList), $353$ (Goodreads)\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Các cây được ràng buộc khá chặt (ít lá, nhiều mẫu mỗi lá) vì số đặc trưng nhỏ và nhãn ``chưa đọc'' không chắc là không thích.
+
+\section{Sinh danh sách và giải thích}
+\label{sec:output}
+\subsection{Xếp thứ tự và núm khám phá}
+\noindent Các ứng viên được xếp theo điểm của tầng xếp hạng và mười truyện đầu tạo thành danh sách. Nếu bộ lọc làm số ứng viên ít hơn mười, phần thiếu được bù bằng các truyện phổ biến còn được phép.
+
+\noindent Người dùng có thể ưu tiên truyện ít người biết bằng một hệ số $\lambda \ge 0$. Gọi $\mathrm{std}(\cdot)$ là phép chuẩn hóa về trung bình $0$ và độ lệch chuẩn $1$ trong $C_u$, điểm dùng để xếp là
+\begin{equation}
+  \hat f(u,j) = \mathrm{std}\big(f(u,j)\big) - \lambda\, \mathrm{std}\big(\log(1+n_j)\big).
+\end{equation}
+\noindent Với $\lambda = 0$ thứ tự giữ nguyên. Hệ số này đổi được ngay lúc phục vụ mà không phải học lại mô hình.
+
+\subsection{Giải thích}
+\noindent Mỗi gợi ý $j$ kèm một lý do dựa trên truyện mà người đọc nhận ra. Hệ tìm trong lịch sử truyện $i$ có $\mathrm{sim}(i,j)$ lớn nhất, đúng độ giống của nguồn láng giềng, và viết ``Nhiều người đọc $i$ cũng đọc bộ này''. Truyện 18+ không bao giờ được dùng làm mốc vì tên của nó sẽ hiện trong câu.
+
+\noindent Khi không truyện nào trong lịch sử có $j$ trong danh sách láng giềng, lý do chuyển sang nội dung: hệ chọn mặt có độ giống (đã nhân trọng số theo người đọc) lớn nhất và nêu chi tiết theo mặt đó như ở Bảng~\ref{tab:explain}.
+\begin{table}[H]
+  \centering\small
+  \caption{Nội dung của lời giải thích dự phòng theo từng mặt}
+  \label{tab:explain}
+  \begin{tabularx}{\textwidth}{L{3.4cm} Y}
+    \toprule
+    \textbf{Mặt giống nhất} & \textbf{Thông tin nêu ra}\\
+    \midrule
+    Chủ đề & Tối đa ba nhãn chung với truyện gần nhất trong lịch sử\\
+    Người sáng tác & Chỉ nói ``chung người sáng tác'' khi hai bộ thật sự có người trùng\\
+    Nét vẽ & Cụm từ suy từ thống kê, như ``nét dày'', ``nhiều screentone'', ``màu rực''\\
+    Nhịp truyện & Số chương và tình trạng đã hoàn hay đang ra\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Đây là giải thích một phần: câu chữ nêu một mối liên hệ có thật giữa hai truyện, không phải phân rã đầy đủ điểm của mô hình cây vốn dùng cả $22$ đặc trưng. Ngưỡng của các cụm từ mô tả nét vẽ được đặt bằng tay và chưa hiệu chỉnh, ví dụ ngưỡng ``nét dày'' đúng với khoảng $90\%$ số bìa.
 
 \section{Người đọc mới và truyện mới}
+\label{sec:coldstart}
 \subsection{Người đọc mới}
-\noindent Người mới chưa có lịch sử nên được mời chọn vài ảnh bìa từ một lưới $12$ bìa trải đều theo các kiểu nét vẽ. Các truyện được chọn đóng vai trò lịch sử và đi qua đúng luồng ở Hình~\ref{fig:pipeline}.
+\noindent Người mới chưa có lịch sử nên được mời chọn vài ảnh bìa từ một lưới $12$ bìa. Chọn bằng bìa cho phép người đọc phản ứng với nét vẽ, điều mà việc chọn tên thể loại không thể hiện được.
+
+\noindent Lưới được dựng từ $600$ truyện phổ biến nhất có bìa và không thuộc loại 18+, để người dùng có khả năng nhận ra chúng. Các truyện này được phân thành $12$ cụm bằng K-means trên vector nét vẽ, và mỗi cụm góp truyện phổ biến nhất, nên lưới trải đều nhiều kiểu vẽ.
+
+\noindent Các truyện được chọn đóng vai trò lịch sử với $c = 1$ và đi qua đúng luồng ở Hình~\ref{fig:pipeline}: vector ALS được tính tại chỗ, các nguồn láng giềng chấm quanh các truyện đã chọn, và tầng xếp hạng nhận biết đây là lịch sử ngắn qua đặc trưng độ dài.
+
 \subsection{Truyện mới}
-\noindent Truyện chưa có lượt đọc không được nguồn hành vi nào đề cử, nên chúng có một làn riêng chỉ dùng nội dung. Nhóm học một bộ xếp hạng trộn các tín hiệu nội dung: cùng người sáng tác, độ giống nhãn và chủ đề, vector hành vi suy ra từ nội dung, nét vẽ bìa, xuất xứ, định dạng và năm phát hành. Riêng trên AniList, mặt nét vẽ bìa bị bỏ ở làn này vì lý do rò rỉ đã nêu.
+\noindent Truyện chưa có lượt đọc không được nguồn hành vi nào đề cử, và mọi đặc trưng hành vi của nó đều bằng không. Chúng vì vậy có một làn riêng chỉ dùng nội dung, tách khỏi danh sách chính vì hai loại điểm không so được với nhau.
+
+\noindent Thành phần cơ bản của làn này là phép đoán vector ALS của truyện mới từ nội dung. Gọi $\mathbf{x}_j$ là vector nội dung, một hồi quy ridge được học trên các truyện đã có lượt đọc để ánh xạ $\mathbf{x}_i$ sang $\mathbf{q}_i$:
+\begin{equation}
+  M = \arg\min_{M} \sum_{i:\, n_i > 0} \|M^{\top}\mathbf{x}_i - \mathbf{q}_i\|^2 + \nu \|M\|^2, \qquad
+  s_{uj} = \mathbf{p}_u^{\top} M^{\top}\mathbf{x}_j .
+\end{equation}
+
+\noindent Phương pháp đề xuất cho làn này là một bộ xếp hạng LambdaRank thứ hai, trộn phép đoán trên với các tín hiệu nội dung khác. Bảng~\ref{tab:newfeatures} liệt kê $15$ đặc trưng của nó.
+\begin{table}[H]
+  \centering\small
+  \caption{Đặc trưng của bộ xếp hạng cho truyện mới}
+  \label{tab:newfeatures}
+  \begin{tabularx}{\textwidth}{L{3.6cm} C{0.9cm} Y}
+    \toprule
+    \textbf{Nhóm} & \textbf{Số} & \textbf{Định nghĩa}\\
+    \midrule
+    Bốn tín hiệu, mỗi tín hiệu lấy điểm và hạng & $8$ & Năm phát hành càng mới càng cao; số lần trùng người sáng tác với lịch sử; cosine nhãn TF-IDF với lịch sử; phép đoán vector ALS từ nội dung\\
+    \addlinespace
+    So với lịch sử & $5$ & Cosine nhãn với $20$ truyện gần nhất, cosine chủ đề, cosine nét vẽ, tỉ lệ cùng xuất xứ, tỉ lệ cùng định dạng\\
+    \addlinespace
+    Bối cảnh & $2$ & Độ dài lịch sử, năm phát hành\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Bộ này học trên mô phỏng: truyện chỉ bắt đầu xuất hiện ở đoạn mới nhất của dữ liệu học được coi là truyện mới. Nó dùng cây nhỏ hơn ($15$ lá) vì tín hiệu yếu hơn nhiều so với danh sách chính. Riêng trên AniList, mặt nét vẽ bị bỏ khỏi mọi đặc trưng của làn này: bìa chỉ được tải cho truyện phổ biến lúc thu thập, nên việc có bìa tự nó đã là dấu hiệu của độ phổ biến.
+
+\noindent Ứng dụng thử nghiệm hiện dùng bản đơn giản hơn, chỉ gồm phép hồi quy trên chủ đề và người sáng tác với $\nu = 10$; chi tiết sẽ được trình bày ở Chương~\ref{chap:system}.
+
+\section{Chi phí tính toán}
+\noindent Phương pháp được thiết kế để phần nặng chạy trước một lần, còn mỗi yêu cầu gợi ý chỉ cần các phép tính trên lịch sử của một người. Bảng~\ref{tab:cost} chia hai phần này.
+\begin{table}[H]
+  \centering\small
+  \caption{Phần tính trước và phần tính khi có yêu cầu}
+  \label{tab:cost}
+  \begin{tabularx}{\textwidth}{Y Y}
+    \toprule
+    \textbf{Tính trước (khi huấn luyện)} & \textbf{Tính khi có yêu cầu}\\
+    \midrule
+    Vector nội dung của mọi truyện & Vector ALS của người đọc từ lịch sử\\
+    Vector truyện của ALS & Điểm của bảy nguồn\\
+    Ma trận láng giềng, EASE, RP3beta & Tập ứng viên và $22$ đặc trưng\\
+    Số lượt đọc và lượt đọc gần đây & Điểm của mô hình cây, núm khám phá\\
+    Mô hình cây & Lý do của từng gợi ý\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Toàn bộ chạy được trên CPU, không cần GPU. Hệ quả là khi một người đọc thêm truyện, vector và các điểm của họ được tính lại ngay từ lịch sử mới, còn các ma trận chỉ cần học lại theo định kỳ.
 
 \section*{Kết chương}
-\noindent Chương này đã mô tả luồng xử lý từ lịch sử đọc đến danh sách gợi ý. Chương tiếp theo trình bày cách đo phương pháp này và những phương pháp nó được so cùng.
+\noindent Chương này đã mô tả phương pháp từ lịch sử đọc đến danh sách gợi ý: cách quy đổi hành vi và nội dung thành tín hiệu, bảy nguồn ứng viên, mô hình xếp hạng cùng cách huấn luyện, và cách xử lý người mới, truyện mới. Chương tiếp theo trình bày cách đo phương pháp này và những phương pháp nó được so cùng.
