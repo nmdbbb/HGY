@@ -1,7 +1,7 @@
 \documentclass[12pt,a4paper]{report}
 % ============================================================================
 % BÁO CÁO ĐỒ ÁN IT4613 - Hệ gợi ý truyện tranh. Biên dịch: latexmk -pdf main.tex
-% Mỗi chương một tệp trong chapters/. O1: ch3. O2: ch4. O3: ch1, ch2, ch5.
+% Mỗi chương một tệp trong chapters/. O1: ch3, ch4. O2: ch4, ch5. O3: ch1, ch2, ch6.
 % MẠCH CHUNG: truyện tranh khó gợi ý -> thử bù bằng nội dung bốn mặt ->
 % đặt tiêu chí trước rồi đo -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
 % đứng được, cái gì không.
@@ -18,6 +18,7 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{setspace}
@@ -96,9 +97,9 @@
     \toprule
     \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Đánh giá}\\
     \midrule
-    \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method} & \\
+    \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method}, \ref{chap:setup} & \\
     \addlinespace
-    \pending{O2} & & Đánh giá: tiêu chí, kiểm định, bảng số, Chương~\ref{chap:eval} & \\
+    \pending{O2} & & Đánh giá: tiêu chí, kiểm định, bảng số, Chương~\ref{chap:setup}, \ref{chap:eval} & \\
     \addlinespace
     \pending{O3} & & Dữ liệu, đặc trưng, sản phẩm: Chương~\ref{chap:intro}, \ref{chap:data}, \ref{chap:system} & \\
     \bottomrule
@@ -143,6 +144,7 @@
 \input{chapters/ch4}
 \input{chapters/ch5}
 \input{chapters/ch6}
+\input{chapters/ch7}
 
 \cleardoublepage
 \phantomsection

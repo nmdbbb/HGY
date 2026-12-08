@@ -1,130 +1,149 @@
-% MẠCH (hồi 6a): mô hình đi tới người dùng ra sao, và những gì không được hứa.
-% Người viết: O3. Nguồn: nhánh feat/sua-loi-o3 (commit 725974e, 7da553e).
-\chapter{Hệ thống và sản phẩm}
-\label{chap:system}
+% MẠCH: đặt luật, đo, bước ngoặt. Mỗi mục kết bằng phán quyết.
+% Bảng trong gen/ do scripts/make_report_tables.py sinh từ ../../ket-qua/*.json: đừng sửa tay.
+% KHÔNG đưa vào như kết quả: cổng +1,9%/-5,2%; "auto lấy max"; logQ là núm đánh đổi;
+% "+90% so phổ biến"; "+48% so ALS"; discover 0,0173 và 0,1864; "gấp 3 lần", "+104%";
+% truyện mới 0,1661 (lượt có rò rỉ qua bìa).
+\chapter{Kết quả}
+\label{chap:eval}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:eval} đã chọn được phương án cho từng nhóm người đọc. Chương này trình bày cách phương án đó đi tới người dùng: kiến trúc, các kịch bản trong demo, cách giải thích gợi ý, các ràng buộc đạo đức và phép đo vận hành.
+\noindent Chương~\ref{chap:setup} đã định nghĩa cách chia dữ liệu, các lát, độ đo và tiêu chí. Chương này trình bày kết quả cho người đã có lịch sử, người mới và truyện mới, kiểm lại chính cách đo, thử cải tiến thêm, và cuối cùng là các lỗi nhóm tự tìm ra cùng phán quyết theo tiêu chí.
 
-\section{Kiến trúc và API}
-\noindent Hình~\ref{fig:arch} cho thấy hai pha: huấn luyện theo lô tạo ra các tệp mô hình, còn API chỉ đọc chúng khi phục vụ.
-\begin{figure}[H]
+\section{Người đã có lịch sử}
+\label{sec:res-history}
+\subsection{Kết quả trên AniList}
+\noindent Bảng~\ref{tab:anilist-main} gom mọi phương pháp trên cùng tập người, và Bảng~\ref{tab:anilist-ci} cho hiệu giữa hệ xếp hạng nhiều nguồn với từng đối thủ chính. ALS trong hai bảng là bản gấp vector người từ lịch sử, nên chạy được cả cho người mới.
+\input{chapters/gen/anilist_chinh}
+\input{chapters/gen/anilist_so_sanh}
+
+\noindent Hai dòng \id{auto} là mô hình hai tháp: ``trọng số cũ'' được học trước khi nhóm sửa các lỗi tự phát hiện, ``huấn luyện lại'' được học sau khi sửa; các lỗi này sẽ được trình bày ở Mục~\ref{sec:selfcheck}.
+
+\noindent Trên lát all, hệ nhiều nguồn đạt $0{,}1502$, cao hơn đối thủ đơn lẻ tốt nhất là EASE ($0{,}1372$) khoảng $9{,}5\%$ và cao hơn ALS khoảng $37\%$. Mức chênh lớn hơn ở lát warm, còn ở sparse\_user hệ nhiều nguồn chưa khác biệt với RP3beta. Đáng chú ý là hai phương pháp đóng dạng, EASE và RP3beta, vượt cả ALS, Item-KNN lẫn mô hình hai tháp ở phần lớn các lát; nếu không đưa chúng vào, nhóm đã đánh giá quá cao các mô hình của mình.
+
+\noindent Kết quả này không phụ thuộc một lần học may mắn: Bảng~\ref{tab:seeds} cho thấy khi đổi hạt giống, điểm lát all dao động trong khoảng $0{,}149$--$0{,}150$ và luôn cao hơn EASE, dù số cây được chọn thay đổi đáng kể. Lát nhỏ hơn dao động nhiều hơn. Các số chính trong chương lấy từ seed $0$.
+\input{chapters/gen/seed}
+
+\subsection{Lặp lại trên Goodreads}
+\noindent Toàn bộ quy trình (học các nguồn, chọn tham số trên validation, học bộ xếp hạng) được chạy lại trên Goodreads, bộ đã được khớp về số tương tác và cỡ danh mục. Bảng~\ref{tab:goodreads-main} và Bảng~\ref{tab:goodreads-ci} cho kết quả, còn Hình~\ref{fig:ndcg-all} đặt hai bộ cạnh nhau.
+\input{chapters/gen/goodreads_chinh}
+\input{chapters/gen/goodreads_so_sanh}
+\input{chapters/gen/hinh_ndcg}
+
+\noindent Hệ nhiều nguồn tiếp tục đứng đầu ở all, warm và sparse\_user, hơn Session-KNN, đối thủ mạnh nhất trên bộ này, khoảng $35\%$ ở lát all. Riêng người mới thì không: nó chỉ hơn RP3beta $2\%$, không khác Item-KNN và thấp hơn Session-KNN $1{,}3\%$.
+
+\noindent Thứ hạng giữa các đối thủ đơn giản thay đổi theo bộ dữ liệu. Trên AniList, ALS ngang họ láng giềng; trên Goodreads, láng giềng theo các bộ đọc gần nhất vượt ALS rất xa. Hai bộ khác nhau khoảng $6{,}5$ lần về số quan sát trên mỗi người ($232{,}6$ và $35{,}8$), phù hợp với giải thích rằng phương pháp học một vector cho mỗi người cần lịch sử dày. Việc gom nhiều nguồn có lợi chính ở điểm này: bộ xếp hạng tự học cách tin nguồn nào trên từng bộ.
+
+\section{Người đọc mới}
+\label{sec:res-newuser}
+\noindent Cột new\_user của Bảng~\ref{tab:anilist-main} cho thấy trên AniList, hệ nhiều nguồn đạt $0{,}4446$, hơn danh sách phổ biến $40\%$ (đạt T6) và hơn Item-KNN $16{,}5\%$. Mức sau thấp hơn ngưỡng $+20\%$ nên T7 không đạt. Cần lưu ý ba mục mồi là ba mục cũ nhất của mỗi người, không phải lựa chọn thật từ lưới bìa, nên con số này chưa nói được trải nghiệm đăng ký thực tế.
+
+\section{Giá trị cho người đọc và nền tảng}
+\label{sec:res-value}
+\noindent NDCG khó diễn giải với người ra quyết định, nên Bảng~\ref{tab:business} nói lại kết quả bằng hai đại lượng: tỉ lệ người đọc thấy ít nhất một truyện họ thật sự đọc trong mười gợi ý, và tỉ lệ danh mục từng được gợi ý.
+\input{chapters/gen/nghiep_vu}
+
+\noindent Trên AniList, tỉ lệ này tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, tức thêm khoảng $12$ người trong mỗi $100$ người đọc có được một gợi ý trúng; trên Goodreads là từ $27{,}3\%$ lên $42{,}2\%$. Đổi lại, trên AniList độ phủ giảm từ $18{,}6\%$ xuống $7{,}4\%$: danh sách chính xác hơn nhưng dồn vào ít truyện hơn, bất lợi cho tác giả ít người biết. Đây là đánh đổi mà nền tảng phải chọn. Các số này đo khả năng đoán đúng hành vi trong quá khứ, chưa phải mức tăng đọc tiếp hay giữ chân khi triển khai.
+
+\noindent Đánh đổi này điều chỉnh được mà không phải học lại mô hình: trộn điểm xếp hạng (chuẩn hóa theo từng người) với trừ đi $\lambda$ lần độ phổ biến đã chuẩn hóa. Bảng~\ref{tab:discovery} đo vài mức, trong đó ``đuôi dài'' là các truyện nằm ngoài nhóm đầu chiếm một nửa tổng lượt đọc.
+\input{chapters/gen/kham_pha}
+
+\noindent Ở $\lambda = 0{,}2$, tỉ lệ người có gợi ý trúng gần như giữ nguyên ($53{,}5\%$ so với $53{,}7\%$) và NDCG giảm khoảng $5\%$, trong khi độ phủ tăng từ $7{,}4\%$ lên $10{,}6\%$ và tỉ lệ truyện đuôi dài trong danh sách tăng từ $12\%$ lên $21\%$. Trên Goodreads đánh đổi còn rẻ hơn: ở cùng mức này NDCG không giảm ($0{,}1376$ so với $0{,}1374$), độ phủ tăng từ $26{,}5\%$ lên $32{,}4\%$ và tỉ lệ đuôi dài từ $19\%$ lên $27\%$. Ở cả hai bộ, độ chính xác giảm nhanh khi $\lambda$ lớn. Bảng này mô tả đánh đổi trên tập kiểm tra; nhóm không dùng nó để chọn $\lambda$ cho các số kết quả, và demo để người dùng tự chỉnh.
+
+\section{Kiểm tra lại cách đo}
+\label{sec:measure}
+\noindent Một độ đo duy nhất che mất các mặt khác của danh sách, nên Bảng~\ref{tab:beyond} đặt thêm Recall@50, độ phủ và ba độ đo đã định nghĩa ở Bảng~\ref{tab:metrics}. Các số này được tính sau khi đã xem đáp án, nên chỉ mang tính thăm dò.
+\input{chapters/gen/chi_so_bo_sung}
+
+\noindent Hệ nhiều nguồn giữ vị trí đầu ở các chỉ số chính xác, kể cả Recall@50, và gợi ý truyện đã bỏ dở ít hơn EASE hơn một nửa. Ngược lại, danh sách của nó kém đa dạng nhất về chủ đề, còn ALS vẫn phủ danh mục rộng nhất.
+
+\noindent Phép kiểm thứ hai giữ nguyên các danh sách gợi ý và chỉ đổi định nghĩa đáp án theo Mục~\ref{sec:metrics}, như ở Bảng~\ref{tab:relevance}. Nhóm chấm cao trong bảng là những người có ít nhất một đáp án được chính họ chấm từ $70$ điểm trở lên.
+\input{chapters/gen/doi_dap_an}
+
+\noindent Kết luận hơn EASE đứng vững khi bỏ các đợt thêm hàng loạt, và rõ hơn khi đáp án là truyện thật sự bắt đầu đọc sau mốc. Nó \textbf{đảo chiều} khi chỉ tính truyện được chấm cao: hệ nhiều nguồn đoán tốt truyện người đọc sắp mở hơn EASE, nhưng kém hơn ở truyện họ đọc xong và đánh giá cao. Trạng thái và điểm chấm được chụp lúc thu thập, nên truyện mới bắt đầu có ít thời gian để được đọc xong hay chấm điểm; nhóm chưa tách được ảnh hưởng này khỏi chênh lệch về chất lượng gợi ý.
+
+\section{Còn cải thiện được bao nhiêu}
+\label{sec:improve}
+\noindent Câu hỏi đầu tiên là điểm bị chặn ở tầng lấy ứng viên hay tầng xếp hạng. Bảng~\ref{tab:ceiling} đo trên validation tỉ lệ đáp án lọt vào tập ứng viên và NDCG@10 đạt được nếu mọi đáp án trong tập được xếp lên đầu.
+\input{chapters/gen/tran_ung_vien}
+
+\noindent Với $150$ ứng viên mỗi nguồn như đang dùng, một bộ xếp hạng lý tưởng sẽ đạt khoảng $0{,}76$, trong khi bộ hiện tại chỉ đạt khoảng $0{,}16$ trên validation. Trần này không đạt được trong thực tế, nhưng cho thấy tầng lấy ứng viên chưa phải chỗ nghẽn.
+
+\noindent Vì vậy nhóm thử cải tiến tầng xếp hạng: thêm $20$ đặc trưng thuộc ba nhóm, lấy mẫu học từ ba mốc thời gian thay vì một, tăng mẫu âm, chặn truyện đã bỏ dở với người đã có lịch sử, và lấy trung bình ba bộ xếp hạng. Mọi lựa chọn dựa trên một nhóm người validation cố định không dùng để học ($1.108$ người đã có lịch sử và $300$ người mới), kết quả ở Bảng~\ref{tab:levers}.
+\input{chapters/gen/cai_tien}
+
+\noindent Mỗi dòng đơn lẻ đo một bộ xếp hạng, còn hai dòng cuối đo trung bình ba bộ, nên cần trừ phần do riêng việc lấy trung bình. Với người đã có lịch sử, các đặc trưng mới đóng góp nhiều nhất; học từ nhiều mốc thời gian chủ yếu giúp người mới. Đặc trưng tỉ lệ bỏ dở của truyện dùng trạng thái chụp lúc thu thập nên được kiểm riêng: bỏ nó đi, điểm validation thay đổi dưới $0{,}001$.
+
+\noindent Cấu hình ghép được chấm một lần trên tập kiểm tra của mỗi bộ dữ liệu. Bảng~\ref{tab:extended} so nó với bản hiện tại; khoảng tin cậy ở đây chưa hiệu chỉnh Holm.
+\input{chapters/gen/mo_rong}
+
+\noindent Khoảng tin cậy của hiệu không chứa $0$ ở cả tám lát, riêng sparse\_user trên AniList có cận dưới sát $0$; do chưa hiệu chỉnh Holm, nhóm chỉ xem đây là tín hiệu. Mức tăng khiêm tốn và trên AniList chỉ khoảng một nửa so với validation. Khi chỉ tính truyện chấm từ $70$ điểm, nó đạt $0{,}098$, vẫn thấp hơn EASE ($0{,}111$). Vì tập kiểm tra đã được xem nhiều lần và phần tính đặc trưng mới chưa được đưa vào dịch vụ, các số chính, phán quyết theo tiêu chí và demo vẫn dùng bản hiện tại.
+
+\section{Truyện mới}
+\label{sec:res-newitem}
+\subsection{Rò rỉ qua việc có hay không có ảnh bìa}
+\noindent Truyện mới chưa có người đọc nên lọc cộng tác thuần được $0$ điểm do cấu trúc; chỉ phương pháp dùng nội dung mới xếp được chúng. Lần đo đầu của bộ xếp truyện mới trên AniList cho NDCG@10 bằng $0{,}1661$, nhưng phép đối chứng xáo ngẫu nhiên ảnh bìa giữa các truyện có bìa vẫn cho $0{,}1616$, trong khi bỏ hẳn mặt bìa chỉ còn $0{,}1054$. Như vậy thứ mang tín hiệu không phải nét vẽ mà là việc truyện \textit{có} bìa.
+
+\noindent Nguyên nhân là bìa chỉ được tải cho các truyện đứng đầu theo độ phổ biến chụp lúc thu thập. Trong $572$ truyện mới chỉ $8{,}6\%$ có bìa, và mỗi truyện có bìa nhận trung bình khoảng $181$ lượt đọc trong tập kiểm tra so với $14$ của truyện không bìa. Đặc trưng này đã mang thông tin tương lai vào mô hình. Nhóm vì vậy rút con số $0{,}1661$ và chấm lại toàn bộ lát truyện mới của AniList không dùng bìa, như ở Bảng~\ref{tab:moi_anilist}. Trên Goodreads, truyện mới có bìa cũng được đọc nhiều hơn truyện không bìa (khoảng hai lần), nhưng phép đối chứng cho thấy bộ xếp không được lợi từ việc đó: xáo bìa cho điểm bằng bỏ hẳn bìa ($0{,}1081$ so với $0{,}1080$). Kết quả Goodreads ở Bảng~\ref{tab:moi_goodreads}.
+\input{chapters/gen/moi_anilist}
+\input{chapters/gen/moi_goodreads}
+
+\noindent Trên AniList bản sạch, bộ xếp học trộn đạt $0{,}1054$, hơn mọi đối thủ nhưng chỉ hơn đối thủ tốt nhất (hồi quy nội dung sang ALS, $0{,}0932$) khoảng $13\%$. Trên Goodreads nó không khác đối thủ tag TF-IDF. Ở cả hai bộ, tag và chủ đề là tín hiệu đóng góp rõ nhất; người sáng tác quan trọng trên Goodreads nhưng không thấy trên AniList. Nội dung rõ ràng giúp được truyện mới (hơn xa ``mới ra trước''), song học cách trộn chỉ thêm được rất ít so với một phương pháp nội dung tốt.
+
+\noindent Riêng nét vẽ bìa có một phép đo tách được khỏi rò rỉ: so bìa thật với bìa xáo ngẫu nhiên giữa các truyện có bìa, tức giữ nguyên truyện nào có bìa và chỉ phá nội dung ảnh. Trên Goodreads, bìa thật hơn bìa xáo $+0{,}0060$ (KTC $95\%$ $[0{,}0043;\ 0{,}0077]$, khoảng $5\%$), trong khi bìa xáo cho điểm bằng bỏ hẳn bìa. Trên lượt đo AniList đã nói ở trên, hiệu tương ứng là $+0{,}0045$ $[0{,}0007;\ 0{,}0083]$. Như vậy nét vẽ bìa mang một tín hiệu có thật nhưng nhỏ ở truyện mới; phép này mới dùng một lần xáo và một lần học, và đặc trưng bìa mới chỉ là thống kê thủ công.
+
+\section{Đóng góp của nội dung ở truyện cũ}
+\label{sec:res-content}
+\noindent Bảng~\ref{tab:content} so bộ xếp hạng đầy đủ với bản bỏ các đặc trưng chủ đề, người sáng tác, nét vẽ, nước và tuổi truyện.
+\input{chapters/gen/noi_dung}
+
+\noindent Trên AniList, nội dung không thêm được gì khi đã có nhiều tín hiệu hành vi, và điều này cũng cho thấy rò rỉ qua bìa không thổi phồng kết quả chính. Trên Goodreads, nội dung giúp thêm từ khoảng $4\%$ đến $10\%$ tùy lát. Phép so này bỏ cả nhóm đặc trưng cùng lúc, nên nhóm chạy thêm một đối chứng cho riêng nét vẽ trên Goodreads: xáo vector bìa giữa các truyện có bìa rồi học lại toàn bộ bộ xếp hạng. Điểm giữ nguyên ở cả bốn lát (lát all $0{,}1375$ so với $0{,}1374$ khi dùng bìa thật, chưa khác biệt). Như vậy nét vẽ bìa không đóng góp gì khi xếp truyện đã có người đọc; phần tăng đến từ các đặc trưng nội dung còn lại.
+
+\section{Mô hình hai tháp sau khi huấn luyện lại}
+\label{sec:res-twotower}
+\noindent Mô hình hai tháp được huấn luyện lại trên AniList sau khi sửa ba lỗi: hiệu chỉnh logQ, công thức chấm lúc phục vụ và đặc trưng nhịp truyện (chi tiết sẽ được trình bày ở Mục~\ref{sec:selfcheck}); số trong Bảng~\ref{tab:anilist-main} là của một seed. Điểm lát all tăng từ $0{,}0892$ lên $0{,}1227$, hơn ALS, Item-KNN và Session-KNN, tức đạt T1 và T2 theo đúng danh sách đối thủ đã chốt.
+
+\noindent Kết quả này không nên đọc là mô hình sâu thắng phương pháp đơn giản, vì EASE ($0{,}1372$) và RP3beta ($0{,}1251$) đều cao hơn, còn hệ nhiều nguồn hơn nó ở mọi lát trừ sparse\_user. Ở người mới, mô hình không khác phổ biến và thấp hơn Item-KNN khoảng $12\%$ (không đạt T6, T7). Ngoài ra đầu vào của nó vẫn có mặt bìa nói trên, nên có thể đang được lợi từ rò rỉ; nhóm chưa tách được phần này.
+\noindent Cùng cấu hình được chạy lại trên Goodreads (một seed, đặc trưng nhịp sạch). Lát all tăng từ $0{,}0515$ lên $0{,}0861$, hơn ALS và ngang Item-KNN, nhưng vẫn thấp hơn Session-KNN ($0{,}1017$) ở cả all lẫn warm, nên T3 \textbf{không đạt}. Ở cả bốn lát nó đều thua hệ nhiều nguồn. Việc sửa lỗi vì vậy cải thiện mô hình rõ rệt trên hai bộ, nhưng không đổi được kết luận về nó. Quy tắc dừng ghi trước gắn với T1, mà T1 đạt trên AniList, nên không bị kích hoạt; nhóm vẫn quyết định không phát triển tiếp hai tháp cho người đã có lịch sử, vì T3 không đạt và mô hình thua EASE, RP3beta cùng hệ nhiều nguồn.
+
+\noindent Biến thể discover, được thiết kế riêng để xếp truyện mới, được huấn luyện lại với $3$ seed trên đặc trưng nhịp sạch. Vì đầu vào của nó cũng có mặt bìa, Bảng~\ref{tab:discover} báo cáo cả hai bản và phán quyết lấy theo bản đã bỏ bìa của truyện mới (giữ nguyên trọng số). Theo quy tắc đã chốt, NDCG của mỗi người được lấy trung bình qua các seed trước khi kiểm định.
+\input{chapters/gen/discover}
+
+\noindent discover hơn các đối thủ theo luật nhưng không khác tag TF-IDF và thấp hơn hồi quy nội dung sang ALS khoảng $15\%$, nên T4 và T5 đều \textbf{không đạt}. Kể cả bản còn bìa, tức được lợi từ rò rỉ, điểm vẫn dưới đối thủ đó. Theo quy tắc ghi trước, gợi ý truyện mới dùng phương pháp nội dung tốt hơn thay cho discover.
+
+\section{Ảnh hưởng của cách chia và rổ ứng viên}
+\label{sec:res-split}
+\noindent Với cách chia theo mốc riêng từng người (Mục~\ref{sec:split}), riêng một lựa chọn là loại truyện cùng bộ khỏi ứng viên đã đổi con số rất nhiều trên Goodreads, như Bảng~\ref{tab:same-series} cho thấy.
+\begin{table}[H]
   \centering\small
-  \setlength{\unitlength}{1mm}
-  \begin{picture}(140,34)
-    \put(0,20){\framebox(30,12){\shortstack{AniList,\\Goodreads}}}
-    \put(30,26){\vector(1,0){6}}
-    \put(36,20){\framebox(30,12){\shortstack{Tiền xử lý,\\bốn mặt}}}
-    \put(66,26){\vector(1,0){6}}
-    \put(72,20){\framebox(30,12){\shortstack{Bảy nguồn,\\LambdaRank}}}
-    \put(102,26){\vector(1,0){6}}
-    \put(108,20){\framebox(30,12){\shortstack{Trọng số,\\đặc trưng}}}
-    \put(123,20){\vector(0,-1){8}}
-    \put(108,0){\framebox(30,12){API FastAPI}}
-    \put(108,6){\vector(-1,0){6}}
-    \put(72,0){\framebox(30,12){\shortstack{Lọc 18+, nước;\\giải thích}}}
-    \put(72,6){\vector(-1,0){6}}
-    \put(36,0){\framebox(30,12){Demo Streamlit}}
-  \end{picture}
-  \caption{Kiến trúc hệ thống: huấn luyện theo lô và phục vụ}
-  \label{fig:arch}
-\end{figure}
-\noindent API gồm \id{GET /onboarding} (lưới bìa), \id{POST /recommend} (danh sách kèm lý do và engine thực dùng, nhận thêm tham số \id{discovery} cho núm khám phá) và \id{GET /health}. Chế độ mặc định là hệ xếp hạng nhiều nguồn (Mục~\ref{sec:rerank}); thiếu tệp mô hình thì hệ rơi về hệ hai tầng ALS và nội dung. Mô hình cây được xuất thành mảng và chấm bằng numpy, nên máy phục vụ không cần \id{lightgbm} (thư viện này xung đột đa luồng với \id{torch} trên macOS).
-
-\section{Kịch bản sử dụng}
-\noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. Nút chọn nhịp ``ngắn/dài'' không có tác dụng lên kết quả đã được bỏ. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn. Các ảnh trong mục này được chụp từ demo chạy trên dữ liệu AniList.
-\subsection{Người đọc mới}
-\noindent Người mới chọn vài bìa và nhận ngay danh sách kèm lý do (Hình~\ref{fig:demo-cold}).
-\begin{figure}[htbp]\centering
-  \smartimage[0.62\textwidth]{assets/demo-nguoi-moi.png}{Ảnh demo: chọn bìa và nhận gợi ý}
-  \caption{Gợi ý cho người đọc mới}
-  \label{fig:demo-cold}
-\end{figure}
-\noindent Sau ba lựa chọn (đánh dấu trên lưới), hai gợi ý đầu danh sách gắn với hai lựa chọn khác nhau. Gợi ý thứ nhất, \textit{Tokyo Ghoul}, là phần trước của \textit{Tokyo Ghoul:re} vừa chọn: đúng hành vi đọc chung nhưng ít giá trị khám phá, cùng hiện tượng truyện cùng bộ đã bàn ở Chương~\ref{chap:eval}.
-\subsection{Người đọc có lịch sử}
-\noindent Với người đã có lịch sử, lý do nêu đúng một truyện họ đã đọc (Hình~\ref{fig:demo-history}).
-\begin{figure}[H]\centering
-  \smartimage[0.66\textwidth]{assets/demo-nguoi-mau.png}{Ảnh demo: người đọc mẫu}
-  \caption{Gợi ý cho người đọc có lịch sử}
-  \label{fig:demo-history}
-\end{figure}
-\noindent Người đọc mẫu này có $200$ truyện trong lịch sử, giao diện chỉ hiện sáu bìa. Truyện được nêu trong lý do không nằm trong sáu bìa đó, vì lý do được chọn theo độ đọc chung trên toàn bộ lịch sử chứ không theo truyện nổi bật nhất.
-\subsection{Làn truyện mới}
-\noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS (đơn giản hơn bộ xếp học trộn, vốn đạt $0{,}105$ ở Chương~\ref{chap:eval}), đạt NDCG@10 $0{,}093$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do rò rỉ đã nêu ở Chương~\ref{chap:eval}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
-\begin{figure}[H]\centering
-  \smartimage[0.9\textwidth]{assets/demo-truyen-moi.png}{Ảnh demo: làn truyện mới}
-  \caption{Làn truyện mới, chưa ai đọc}
-  \label{fig:demo-new}
-\end{figure}
-\noindent Trong sáu truyện của làn, năm truyện được giải thích bằng cùng một lựa chọn là \textit{Tokyo Ghoul:re}. Khi chỉ dựa vào nội dung, một truyện đã chọn có thể chi phối gần hết danh sách; làn này chưa có bước làm đa dạng.
-
-\subsection{Núm khám phá}
-\noindent Thanh ``Ưu tiên truyện ít người biết'' đổi hệ số $\lambda$ đã đo ở Bảng~\ref{tab:discovery} mà không phải học lại mô hình (Hình~\ref{fig:demo-discovery}).
-\begin{figure}[H]\centering
-  \smartimage[0.98\textwidth]{assets/demo-kham-pha.png}{Ảnh demo: núm khám phá ở 0,4}
-  \caption{Cùng người đọc mẫu của Hình~\ref{fig:demo-history}, núm đặt ở $0{,}4$}
-  \label{fig:demo-discovery}
-\end{figure}
-\noindent So với Hình~\ref{fig:demo-history}, truyện đầu danh sách đã đổi và vị trí thứ hai là một truyện trước đó không có mặt; với người đọc này, sáu trong mười gợi ý được thay. Mức thay đổi phụ thuộc người đọc: với người mới ở Hình~\ref{fig:demo-cold}, chỉ ba truyện được thay (Bảng~\ref{tab:demo-knob}).
-\begin{table}[H]\centering\small
-  \caption{Mười gợi ý cho người mới ở hai mức của núm khám phá; cột số là số người đọc truyện đó trong tập huấn luyện}
-  \label{tab:demo-knob}
-  \begin{tabular}{rlrlr}
+  \caption{Ảnh hưởng của việc loại truyện cùng bộ (Goodreads, chia theo mốc từng người, NDCG@10)}
+  \label{tab:same-series}
+  \begin{tabularx}{0.85\textwidth}{Y C{2.4cm} C{2.4cm} C{2.2cm}}
     \toprule
-    Hạng & $\lambda = 0$ & Số người & $\lambda = 0{,}4$ & Số người \\
+    \textbf{Mô hình} & \textbf{Không loại} & \textbf{Có loại} & \textbf{Chênh}\\
     \midrule
-    1 & Tokyo Ghoul & 1.354 & Tokyo Ghoul & 1.354 \\
-    2 & Solo Leveling & 3.030 & Bleach & 1.168 \\
-    3 & Berserk & 1.400 & Berserk & 1.400 \\
-    4 & Bleach & 1.168 & Hunter x Hunter & 836 \\
-    5 & Omniscient Reader & 2.331 & Omniscient Reader & 2.331 \\
-    6 & Chainsaw Man & 2.226 & Solo Leveling & 3.030 \\
-    7 & Jujutsu Kaisen & 1.829 & My Hero Academia & 1.303 \\
-    8 & Hunter x Hunter & 836 & Attack on Titan & 1.240 \\
-    9 & Demon Slayer & 1.580 & The God of High School & 679 \\
-    10 & One-Punch Man & 1.519 & Demon Slayer & 1.580 \\
-    \midrule
-    \multicolumn{2}{l}{Trung vị số người đọc} & 1.549 & & 1.328 \\
+    Item-KNN & 0,1537 & 0,0990 & $-35{,}6\%$\\
+    User-KNN & 0,1413 & 0,0900 & $-36{,}3\%$\\
+    ALS & 0,1227 & 0,0756 & $-38{,}4\%$\\
+    Phổ biến & 0,0299 & 0,0345 & $+15{,}4\%$\\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
-\noindent Ba truyện bị thay đều có hơn $1.500$ người đọc, còn ba truyện thế chỗ có ít người đọc hơn. Dù vậy cả danh sách vẫn gồm truyện quen thuộc: khi ba lựa chọn đầu vào đều rất phổ biến, núm ở mức vừa phải không biến danh sách thành truyện ít tên tuổi. Đây là minh hoạ trên một trường hợp, số đo trên toàn tập kiểm tra là Bảng~\ref{tab:discovery}.
+\noindent Hơn một phần ba điểm của các mô hình lọc cộng tác trên bộ này đến từ việc gợi tập kế tiếp của bộ đang đọc. Hai cột khác cả tập đáp án, nên đây là chênh lệch giữa hai định nghĩa chỉ số. Số đầy đủ của cách chia này nằm ở Phụ lục~\ref{app:protocol-b}. Cột ``Có loại'' lấy từ tệp kết quả JSON; cột ``Không loại'' đo trước khi sửa cách loại truyện cùng bộ và chỉ còn được ghi trong nhật ký \id{docs/protocol-arm.md}, nên độ chênh ở đây nên đọc như một chỉ dấu về độ lớn.
 
-\subsection{Lọc theo nước xuất xứ}
-\noindent Khi chỉ chọn manhua, danh sách vẫn đủ mười truyện (Hình~\ref{fig:demo-filter}).
-\begin{figure}[htbp]\centering
-  \smartimage[0.98\textwidth]{assets/demo-loc-nuoc.png}{Ảnh demo: chỉ manhua, đủ 10 truyện}
-  \caption{Lọc trước khi cắt danh sách}
-  \label{fig:demo-filter}
-\end{figure}
-\noindent Hai truyện đầu trong ảnh có độ giống nét vẽ rất khác nhau ($63\%$ và $0\%$) nhưng đều được gợi. Dòng ``độ giống nội dung'' chỉ mô tả truyện được gợi so với gu đã đọc, không phải cách mô hình tính điểm. Truyện thứ ba trong ảnh có lý do kiểu khác (giống về nhịp truyện) vì không có truyện nào trong lịch sử đủ độ đọc chung với nó.
+\section{Tự soát và đo lại}
+\label{sec:selfcheck}
+\noindent Nhóm rà lại mã và tìm ra các lỗi làm một số kết luận cũ không còn đứng; danh sách đầy đủ ở Phụ lục~\ref{app:bugs}. Ba lỗi đáng kể nhất được nêu dưới đây, cùng một lỗi trong chính phương pháp đề xuất.
 
-\section{Giải thích gợi ý}
-\noindent Ở chế độ mặc định, mỗi gợi ý nêu một truyện cụ thể trong lịch sử: ``Nhiều người đọc \textit{One Piece} (bạn đã chọn) cũng đọc bộ này''. Truyện được nêu là truyện có độ đồng đọc cao nhất với truyện được gợi, tức đúng một trong các tín hiệu mô hình dùng, kèm độ giống nội dung theo từng mặt. Khi không có truyện nào như vậy (thường gặp ở truyện ít người đọc), lý do chuyển sang mặt nội dung gần nhất với một truyện đã đọc. Đây vẫn là \textbf{giải thích một phần}: mô hình xếp hạng còn dùng nhiều tín hiệu khác, và lời giải thích chưa được khảo sát với người dùng.
+\noindent Thứ nhất (M2), lúc huấn luyện điểm là $(\cos + g\,b)/T$ còn lúc phục vụ là $\cos/T + g\,b$, nên số hạng độ phổ biến yếu đi khoảng $14$ lần và mọi số cũ của hai tháp đo một hệ khác với hệ đã học. Thứ hai (L2), đặc trưng nhịp chứa độ phổ biến chụp lúc thu thập; bỏ nó, điểm truyện mới của trọng số cũ giảm khoảng một nửa. Thứ ba (L3), một phép so ``gu'' dùng ALS học trên tập chia khác; học lại đúng tập, NDCG@10 của ALS tăng từ $0{,}1605$ lên $0{,}2185$ (KTC của hiệu $[0{,}0542;\ 0{,}0618]$, $8.084$ người).
 
-\section{Đạo đức và tuân thủ}
-\noindent Điều khoản của AniList hạn chế thu thập hàng loạt và tích trữ, đồng thời nới tay với dự án thuần giáo dục. Nới tay không phải là cho phép, và nhóm chưa xin phép. \pending{Gửi thư xin phép và ghi lại trả lời}
+\noindent Lỗi trong phương pháp đề xuất là ở lần học đầu, mẫu dương luôn đứng đầu mỗi nhóm của LambdaRank; LightGBM phá hoà theo thứ tự dòng nên dừng sau đúng một cây và cho $0{,}1259$ trên test, thấp hơn EASE. Sau khi xáo thứ tự ứng viên, điểm là $0{,}1502$. Tập kiểm tra AniList vì vậy đã được chấm hai lần cho phương pháp này; cả hai tệp kết quả được giữ trong kho (\id{anilist\_rerank\_run1.json} và \id{anilist\_rerank.json}).
 
-\noindent Tên người dùng được băm kèm muối, đây là giả danh hoá chứ không phải ẩn danh, nên tệp tên thô và muối không được chia sẻ. Ảnh bìa thuộc bản quyền của tác giả và nhà phát hành, chỉ dùng cho đồ án học tập phi thương mại và không được đưa vào kho mã công khai. Dữ liệu Goodreads chỉ dùng cho mục đích học thuật và không được phát hành lại~\cite{wan2018,wan2019}.
+\noindent Lỗi L2 được sửa cùng một lỗi khác ở cùng khối đặc trưng, đó là tín hiệu bỏ dở bị mất ở bước làm sạch (L1). Bản dựng lại đưa vào $109.393$ lượt bỏ dở trước mốc trên $16.430$ truyện (chỉ để tính đặc trưng) và đếm độ phổ biến từ phần học, làm số giá trị khác nhau của tỷ lệ bỏ dở tăng từ $1$ lên $2.651$. Hai tháp đã được huấn luyện lại trên đặc trưng mới ở cả hai bộ, nên chỉ các số ghi ``trọng số cũ'' còn dùng đặc trưng cũ.
 
-\noindent Về công bằng giữa các xuất xứ, manhua thưa dữ liệu nhất và dễ bị phương pháp thiên về phổ biến đẩy xuống. Bộ lọc nước và núm khám phá cho người đọc chủ động chọn, nhưng không sửa được thiên lệch này.
-
-\section{Kiểm thử và độ trễ}
-\noindent Bảng~\ref{tab:latency} đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) lúc không chạy huấn luyện. Hai dòng đầu gọi thẳng lớp dịch vụ với người đọc mẫu, dòng cuối gửi yêu cầu HTTP của người mới tới API đang chạy trên cùng máy.
-\begin{table}[H]\centering\small
-  \caption{Độ trễ phục vụ (mili giây)}
-  \label{tab:latency}
-  \begin{tabular}{lrrr}
-    \toprule
-    Phép đo & Số yêu cầu & Trung vị & p95 \\
-    \midrule
-    Danh sách chính, lớp dịch vụ & 25 & 26 & 33 \\
-    Làn truyện mới, lớp dịch vụ & 25 & 11 & 14 \\
-    \id{POST /recommend}, qua HTTP & 60 & 23 & 29 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-\noindent Mọi phép đo đều thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ mất khoảng $4$ giây. Đây là phép đo nhỏ, tuần tự, không phải kiểm thử tải. Kho mã có $134$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
+\noindent Do các lỗi trên, nhóm rút các kết luận cũ sau: (i) cổng độ phổ biến theo người cho mức tốt nhất ở mọi lát; (ii) hiệu chỉnh logQ là núm đánh đổi giữa truyện phổ biến và đuôi dài; (iii) hệ hai tầng hơn phổ biến $90\%$; (iv) hai tháp hơn ALS $48\%$ về gu; (v) bốn mặt gấp ba lần chỉ dùng chủ đề ở truyện mới; (vi) bộ xếp truyện mới đạt $0{,}1661$ trên AniList nhờ nét vẽ bìa.
 
 \section*{Kết chương}
-\noindent Hệ thống chạy được trên một máy tính cá nhân không có GPU và trả lời trong vài chục mili giây. Chương cuối tổng kết các câu trả lời và những gì còn bỏ ngỏ.
+\noindent Bảng~\ref{tab:verdicts} gom phán quyết của cả bảy tiêu chí.
+\input{chapters/gen/tieu_chi}
+
+\noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó chưa đạt ngưỡng cao ở T7 và thua EASE khi chỉ tính truyện người đọc chấm cao. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.

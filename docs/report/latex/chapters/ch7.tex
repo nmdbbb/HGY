@@ -1,0 +1,34 @@
+% MẠCH (hồi 6b - kết): trả lời đúng ba câu hỏi đã đặt ở Chương 1, không thêm lời hứa mới.
+% Người viết: cả nhóm.
+\chapter{Kết luận}
+\label{chap:conclusion}
+
+\section{Mức độ trả lời các câu hỏi nghiên cứu}
+\noindent Bảng~\ref{tab:rq} tóm tắt những gì đồ án trả lời được cho ba câu hỏi ở Chương~1 và những gì còn bỏ ngỏ.
+\begin{table}[H]
+  \centering\small
+  \caption{Tổng kết ba câu hỏi nghiên cứu}
+  \label{tab:rq}
+  \begin{tabularx}{\textwidth}{C{1.2cm} Y Y}
+    \toprule
+    \textbf{Mã} & \textbf{Trả lời được} & \textbf{Còn bỏ ngỏ}\\
+    \midrule
+    RQ1 & Nội dung quyết định khả năng xếp truyện mới. Ở truyện đã có người đọc, nó không giúp gì trên AniList và giúp khoảng $4$--$10\%$ trên Goodreads. Nét vẽ bìa có tín hiệu nhỏ ở truyện mới và không có gì ở truyện đã có người đọc. & Đặc trưng ảnh học sẵn; bìa cho toàn bộ danh mục AniList\\
+    \addlinespace
+    RQ2 & Việc hệ nhiều nguồn đứng đầu ở người đã có lịch sử lặp lại trên cả hai bộ. Thứ hạng giữa các đối thủ đơn giản và kết quả ở người mới thì không lặp lại. & Bộ dữ liệu thứ ba, cùng định nghĩa phản hồi\\
+    \addlinespace
+    RQ3 & Đổi rất nhiều: riêng việc loại truyện cùng bộ làm giảm $35$--$38\%$ điểm lọc cộng tác. & Tách ảnh hưởng của khác biệt nhãn giữa hai bộ (L4)\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Về sản phẩm, kết quả dùng được ngay là hệ xếp hạng nhiều nguồn: trên AniList, tỉ lệ người đọc nhận được ít nhất một gợi ý trúng trong mười tăng từ $41{,}9\%$ (ALS) lên $53{,}7\%$, mô hình chạy bằng CPU và trả lời trong vài chục mili giây. Lợi thế này đúng với việc đoán truyện người đọc sắp mở; khi chỉ tính truyện họ chấm cao, EASE vẫn hơn (Mục~\ref{sec:measure}). Cái giá là danh sách tập trung hơn, nên một làn riêng cho truyện mới và truyện ít người biết là cần thiết.
+
+\noindent Về phương pháp, ba bài học đứng vững nhất là: đối thủ đơn giản phải đủ mạnh (EASE và RP3beta đã vượt mô hình hai tháp); mọi đặc trưng phải được hỏi ``giá trị này có sẵn tại mốc cắt không'', kể cả việc nó có tồn tại hay không; và phép đối chứng xáo trộn giúp phân biệt tín hiệu nội dung với tín hiệu rò rỉ.
+
+\section{Hạn chế}
+\label{sec:limits}
+\noindent Đồ án có sáu hạn chế chính. (i) Đánh giá chỉ ngoại tuyến; hệ nhiều nguồn được đề xuất sau khi tập kiểm tra đã được xem, dù tham số được chọn trên validation theo thời gian~\cite{sun2023,timetosplit}, nên kết quả của nó là kết quả thăm dò. (ii) Một phần trường được chụp lúc thu thập, trong đó có trạng thái đọc dùng để tính độ tin cậy và việc chọn truyện được tải bìa; manhua thưa và không có thông tin nhân khẩu. (iii) Đặc trưng ảnh chỉ là thống kê thủ công từ bìa. (iv) Lời giải thích chỉ phản ánh một phần phép xếp hạng. (v) Chưa nối được NDCG với hành vi đọc tiếp hay giữ chân. (vi) Đáp án đánh giá là truyện được thêm vào danh sách, chưa phải truyện người đọc thích; ở định nghĩa chặt hơn theo điểm chấm, thứ hạng với EASE đảo chiều.
+
+\section{Hướng phát triển}
+\noindent Ứng với sáu hạn chế trên, các việc tiếp theo là: (i) thu thêm dữ liệu sau mốc kiểm tra hiện tại để có một tập chưa ai xem, rồi chạy thử nghiệm với người dùng; (ii) dựng lại trạng thái tại mốc cắt, tải bìa cho toàn bộ danh mục và thu thêm manhua; (iii) so với bộ mã hóa ảnh học sẵn như CLIP hoặc DINOv2; (iv) tách điểm theo từng mặt để lời giải thích đi thẳng từ phép tính; (v) đo riêng bài toán đọc tiếp và tác động lên giữ chân; (vi) đưa bộ xếp hạng mở rộng (Mục~\ref{sec:improve}) vào dịch vụ và thử mục tiêu học có tính đến điểm chấm.

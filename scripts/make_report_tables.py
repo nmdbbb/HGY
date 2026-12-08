@@ -79,7 +79,7 @@ def main_table(ds, title):
     counts = [nen["methods"]["popularity"][s]["n_users"] for s in SLICES]
     people = ", ".join(f"{n:,}".replace(",", ".") for n in counts)
     table(f"{ds}_chinh",
-          f"NDCG@10 trên {title}, giao thức A, chấm toàn bộ người "
+          f"NDCG@10 trên {title}, chấm toàn bộ người "
           f"({people} người theo thứ tự cột)",
           f"tab:{ds}-main", "Y C{2.1cm} C{2.1cm} C{2.3cm} C{2.1cm}",
           ["Phương pháp", *HEAD], rows)

@@ -54,6 +54,6 @@ Khởi động trước giờ trình bày: `PYTHONPATH=src .venv/bin/streamlit r
 3. Kéo "Ưu tiên truyện ít người biết" từ 0 lên 0,4: danh sách đổi ngay, không học lại.
 4. Chuyển sang người đọc mẫu, chỉ giữ Manhua: vẫn đủ mười truyện.
 
-Nếu mạng hỏng thì dùng các hình ở Chương 5 trong `data/processed_v3/ban-giao/bao-cao.pdf`.
+Nếu mạng hỏng thì dùng các hình ở Chương 6 trong `data/processed_v3/ban-giao/bao-cao.pdf`.
 
 Đừng bấm các lựa chọn "So sánh · hai tháp" trong lúc demo: trên máy này `data/processed` còn trọng số cũ, kết quả kém và không đại diện cho bản đã huấn luyện lại.

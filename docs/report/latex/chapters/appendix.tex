@@ -19,7 +19,7 @@
   \addlinespace
   L3 & Nhánh taste so ALS trên tập chia khác & Rút câu ``$+48\%$'' & Đã sửa (\id{e1e13e2}); phép so ``gu'' không làm lại\\
   \addlinespace
-  L4 & Hai bộ khác định nghĩa ``thích'' ở giao thức B & Không so thẳng hai bộ & Ghi chú\\
+  L4 & Hai bộ khác định nghĩa ``thích'' khi chia theo mốc từng người & Không so thẳng hai bộ & Ghi chú\\
   \addlinespace
   M6 & Chọn biến thể sau khi xem test & Số có thể lạc quan & Ghi là hạn chế\\
   \addlinespace
@@ -30,12 +30,12 @@
   R1 & Mẫu dương đứng đầu nhóm khi học xếp hạng & Dừng sau một cây & Đã sửa (\id{6146183}); test chấm hai lần\\
 \end{longtable}}
 
-\chapter{Các phương pháp ở giao thức B}
+\chapter{Kết quả khi chia theo mốc từng người}
 \label{app:protocol-b}
-\noindent Giao thức này lấy Goodreads Comics theo bài HGN~\cite{hgn2019} làm tham chiếu lỏng. Chia $70/10/20$ theo thời gian của từng người, chấm toàn danh mục. Số lấy từ các tệp JSON trong \id{data/processed\_anilist\_b} và \id{data/processed\_hgn\_none}; chấm trên mẫu $2.000$ người, riêng ô có dấu $*$ chấm trên mẫu nhỏ hơn ($1.281$ ở AniList, $310$ ở Goodreads) nên không so ngang hàng. Hai bộ khác định nghĩa ``thích'' (AniList theo trạng thái đọc, Goodreads theo điểm từ $4$ sao), và mức tinh chỉnh không đồng đều giữa các họ. \pending{Đối chiếu cấu hình đã tinh chỉnh trên validation}
+\noindent Cách chia này (Mục~\ref{sec:split}) lấy Goodreads Comics theo bài HGN~\cite{hgn2019} làm tham chiếu lỏng. Chia $70/10/20$ theo thời gian của từng người, chấm toàn danh mục. Số lấy từ các tệp JSON trong \id{data/processed\_anilist\_b} và \id{data/processed\_hgn\_none}; chấm trên mẫu $2.000$ người, riêng ô có dấu $*$ chấm trên mẫu nhỏ hơn ($1.281$ ở AniList, $310$ ở Goodreads) nên không so ngang hàng. Hai bộ khác định nghĩa ``thích'' (AniList theo trạng thái đọc, Goodreads theo điểm từ $4$ sao), và mức tinh chỉnh không đồng đều giữa các họ. \pending{Đối chiếu cấu hình đã tinh chỉnh trên validation}
 {\small
 \begin{longtable}{L{7.4cm} C{3cm} C{3cm}}
-  \caption{NDCG@10 của các phương pháp ở giao thức B}\\
+  \caption{NDCG@10 khi chia theo mốc từng người}\\
   \toprule
   \textbf{Phương pháp} & \textbf{AniList} & \textbf{Goodreads}\\
   \midrule\endhead
