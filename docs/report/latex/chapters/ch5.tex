@@ -55,7 +55,7 @@
 \section{Phân tích thành phần của phương pháp}
 \label{sec:ablation}
 \subsection{Vai trò của tầng xếp hạng}
-\noindent Để biết lợi thế đến từ việc có nhiều nguồn hay từ việc học cách xếp, tầng xếp hạng được thay bằng một cách gộp không cần học là gộp thứ hạng đối ứng (RRF)~\cite{cormack2009}: điểm của mỗi ứng viên là tổng, trên các nguồn đề cử nó, của nghịch đảo của $60$ cộng với thứ hạng ở nguồn đó. Bảng~\ref{tab:fusion} so hai cách trên đúng cùng tập ứng viên.
+\noindent Để biết lợi thế đến từ việc có nhiều nguồn hay từ việc học cách xếp, tầng xếp hạng được thay bằng một cách gộp không cần học là gộp thứ hạng đối ứng (RRF)~\cite{cormack2009}: điểm của mỗi ứng viên là tổng, trên các nguồn đề cử nó, của nghịch đảo của $60$ cộng với thứ hạng ở nguồn đó. Bảng~\ref{tab:fusion} so hai cách trên ứng viên lấy từ cùng bảy nguồn; riêng RRF không chặn truyện đã bỏ dở, một bước chỉ đem lại phần nhỏ (Bảng~\ref{tab:levers}).
 \input{chapters/gen/gop_nguon}
 
 \noindent Chỉ gộp thôi thì gần như không được gì: RRF thấp hơn phương pháp đơn tốt nhất ở bảy trong tám ô, ngoại lệ là người mới trên AniList, nơi nó chỉ nhỉnh hơn. Trên Goodreads khoảng cách này rộng, có thể vì RRF coi bảy nguồn ngang nhau, trong khi vài nguồn ở bộ này yếu hẳn. Tầng xếp hạng cao hơn RRF ở mọi ô, với khoảng tin cậy $95\%$ của hiệu nằm hoàn toàn trên $0$. Lợi thế của phương pháp đề xuất vì vậy đến từ việc học được nên tin nguồn nào, cho người nào và trong hoàn cảnh nào, chứ không phải từ việc gom nhiều danh sách.

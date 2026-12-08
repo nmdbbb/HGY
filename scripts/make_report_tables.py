@@ -249,7 +249,7 @@ def fusion_table():
                     + [num(fused[s]["rerank"]) for s in slices])
     table("gop_nguon",
           "NDCG@10 khi gộp bảy nguồn không học và khi dùng tầng xếp hạng, "
-          "trên cùng tập ứng viên",
+          "trên cùng bảy nguồn ứng viên",
           "tab:fusion", "L{1.9cm} Y C{1.5cm} C{1.5cm} C{2.3cm} C{1.8cm}",
           ["Dữ liệu", "Cách xếp", "all", "warm", r"sparse\_user", r"new\_user"],
           rows)

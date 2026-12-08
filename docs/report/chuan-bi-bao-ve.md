@@ -19,7 +19,7 @@ Có ở truyện mới, nơi lọc cộng tác được 0 điểm: bỏ nhãn v�
 Không nhận là thuật toán mới. Đóng góp là bộ dữ liệu AniList đã thu, hệ gợi ý chạy được cho cả người mới và truyện mới, và cách đánh giá: chia theo mốc thời gian chung, đối thủ đơn giản nhưng mạnh, kiểm định ghép cặp, hai bộ dữ liệu, nhiều định nghĩa đáp án.
 
 **Gộp bảy nguồn là đủ rồi, cần gì học?**
-Đã thử: gộp thứ hạng đối ứng (RRF) trên cùng tập ứng viên được 0,133 trên AniList và 0,092 trên Goodreads, thấp hơn cả phương pháp đơn tốt nhất (0,137 và 0,102). Tầng học đạt 0,158 và 0,141.
+Đã thử: gộp thứ hạng đối ứng (RRF) trên cùng bảy nguồn được 0,133 trên AniList và 0,092 trên Goodreads, thấp hơn cả phương pháp đơn tốt nhất (0,137 và 0,102). Tầng học đạt 0,158 và 0,141.
 
 **Có phải điểm cao nhờ đoán tập tiếp theo của bộ đang đọc?**
 Một phần, đo trên Goodreads: truyện cùng bộ là 15% đáp án nhưng gần một nửa lượt trúng. Bỏ chúng đi, điểm còn 0,098 nhưng vẫn hơn Session-KNN (0,059). Chưa đo trên AniList.

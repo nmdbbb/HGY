@@ -3,8 +3,8 @@
     python scripts/eval_fusion_series.py --data <dir> --work <v2 dir> \
         --fusion-out <json> [--series-out <json>]
 
-(1) Gộp thứ hạng đối ứng (RRF) trên đúng tập ứng viên của tầng xếp hạng, để đo
-    phần do mô hình học đem lại so với việc chỉ gộp bảy nguồn.
+(1) Gộp thứ hạng đối ứng (RRF) trên cùng bảy nguồn của tầng xếp hạng (không
+    chặn truyện đã bỏ dở), để đo phần do mô hình học đem lại so với việc chỉ gộp bảy nguồn.
 (2) Truyện cùng bộ: chấm lại sau khi bỏ mọi truyện thuộc bộ đã có trong lịch sử
     khỏi cả danh sách lẫn đáp án (cần `series_map.parquet`).
 """
