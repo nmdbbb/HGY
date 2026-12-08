@@ -134,7 +134,7 @@
 \label{sec:selfcheck}
 \noindent Nhóm rà lại mã và tìm ra các lỗi làm một số kết luận cũ không còn đứng; danh sách đầy đủ ở Phụ lục~\ref{app:bugs}. Ba lỗi đáng kể nhất được nêu dưới đây, cùng một lỗi trong chính phương pháp đề xuất.
 
-\noindent Thứ nhất (M2), lúc huấn luyện điểm là $(\cos + g\,b)/T$ còn lúc phục vụ là $\cos/T + g\,b$, nên số hạng độ phổ biến yếu đi khoảng $14$ lần và mọi số cũ của hai tháp đo một hệ khác với hệ đã học. Thứ hai (L2), đặc trưng nhịp chứa độ phổ biến chụp lúc thu thập; bỏ nó, điểm truyện mới của trọng số cũ giảm khoảng một nửa. Thứ ba (L3), một phép so ``gu'' dùng ALS học trên tập chia khác; học lại đúng tập, NDCG@10 của ALS tăng từ $0{,}1605$ lên $0{,}2185$ (KTC của hiệu $[0{,}0542;\ 0{,}0618]$, $8.084$ người).
+\noindent Thứ nhất (M2), lúc huấn luyện điểm là $(\cos + g\,b)/\tau$ còn lúc phục vụ là $\cos/\tau + g\,b$, nên số hạng độ phổ biến yếu đi khoảng $14$ lần và mọi số cũ của hai tháp đo một hệ khác với hệ đã học. Thứ hai (L2), đặc trưng nhịp chứa độ phổ biến chụp lúc thu thập; bỏ nó, điểm truyện mới của trọng số cũ giảm khoảng một nửa. Thứ ba (L3), một phép so ``gu'' dùng ALS học trên tập chia khác; học lại đúng tập, NDCG@10 của ALS tăng từ $0{,}1605$ lên $0{,}2185$ (KTC của hiệu $[0{,}0542;\ 0{,}0618]$, $8.084$ người).
 
 \noindent Lỗi trong phương pháp đề xuất là ở lần học đầu, mẫu dương luôn đứng đầu mỗi nhóm của LambdaRank; LightGBM phá hoà theo thứ tự dòng nên dừng sau đúng một cây và cho $0{,}1259$ trên test, thấp hơn EASE. Sau khi xáo thứ tự ứng viên, điểm là $0{,}1502$. Tập kiểm tra AniList vì vậy đã được chấm hai lần cho phương pháp này; cả hai tệp kết quả được giữ trong kho (\id{anilist\_rerank\_run1.json} và \id{anilist\_rerank.json}).
 

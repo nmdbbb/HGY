@@ -92,16 +92,16 @@
 \label{sec:twotower}
 \noindent Đây là mô hình học sâu đầu tiên của nhóm cho bài toán lai ghép, được thiết kế để chấm toàn danh mục và theo kịp thời điểm, vì $82{,}4\%$ đáp án ở lần đo đầu là truyện người đọc vừa bắt đầu. Một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều. Vector truyện cộng định danh $\mathbf{e}_i$ với phép chiếu của nội dung $\mathbf{f}_i \in \mathbb{R}^{220}$:
 \begin{equation}
-  \mathbf{v}_i = m_i\,\mathbf{e}_i + P\,\mathbf{f}_i ,
+  \mathbf{v}_i = o_i\,\mathbf{e}_i + A\,\mathbf{f}_i ,
 \end{equation}
-trong đó $m_i$ là mặt nạ bỏ ngẫu nhiên và bằng $0$ với truyện không có trong phần học. Vector người lấy trung bình $\mathbf{h}_u$ của tối đa $200$ truyện gần nhất:
+trong đó $o_i$ là mặt nạ bỏ ngẫu nhiên và bằng $0$ với truyện không có trong phần học. Vector người lấy trung bình $\mathbf{h}_u$ của tối đa $200$ truyện gần nhất:
 \begin{equation}
-  \mathbf{q}_u = \operatorname{norm}\!\left(H\,\mathbf{h}_u + m_u\,\mathbf{e}_u\right).
+  \mathbf{q}_u = \operatorname{norm}\!\left(R\,\mathbf{h}_u + o_u\,\mathbf{e}_u\right).
 \end{equation}
 
-\noindent Điểm của một cặp cộng độ giống hai vector với một số hạng thời điểm $b_i = \mathbf{w}^{\top}\mathbf{t}_i$ (lượt đọc, lượt đọc $60$ ngày gần nhất, đang ra, tuổi, đã hoàn). Số hạng này được điều chỉnh bằng một cổng theo người $g_u = a\log(1+n_u) + a_0 + \delta_u$, trong đó $n_u$ là độ dài lịch sử:
+\noindent Điểm của một cặp cộng độ giống hai vector với một số hạng thời điểm $b_i = \mathbf{w}^{\top}\mathbf{t}_i$ (lượt đọc, lượt đọc $60$ ngày gần nhất, đang ra, tuổi, đã hoàn). Số hạng này được điều chỉnh bằng một cổng theo người $g_u = a\log(1+|H_u|) + a_0 + \delta_u$, trong đó $|H_u|$ là độ dài lịch sử:
 \begin{equation}
-  s(u,i) = \frac{\langle \mathbf{q}_u, \operatorname{norm}(\mathbf{v}_i)\rangle + g_u\, b_i}{T}, \qquad T = 0{,}07.
+  s(u,i) = \frac{\langle \mathbf{q}_u, \operatorname{norm}(\mathbf{v}_i)\rangle + g_u\, b_i}{\tau}, \qquad \tau = 0{,}07.
 \end{equation}
 
 \noindent Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập mẫu âm $N$ gồm truyện dương trong lô ($2.048$) và $1.024$ truyện rút đều:

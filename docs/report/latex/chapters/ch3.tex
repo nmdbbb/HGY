@@ -41,25 +41,7 @@
 
 \noindent Cái giá của thiết kế này là truyện không được nguồn nào đề cử thì không thể xuất hiện trong danh sách. Vì vậy các nguồn được chọn sao cho khác nhau, và truyện chưa có lượt đọc, vốn bị mọi nguồn hành vi bỏ qua, được xử lý ở một làn riêng.
 
-\noindent Các ký hiệu dùng trong chương được liệt kê ở Bảng~\ref{tab:notation}. Các đại lượng đếm từ hành vi, như số người đọc của một truyện, chỉ tính trên dữ liệu dùng để học, trừ một ngoại lệ được nêu ở Mục~\ref{sec:confidence}.
-\begin{table}[H]
-  \centering\small
-  \caption{Ký hiệu}
-  \label{tab:notation}
-  \begin{tabularx}{\textwidth}{L{2.6cm} Y}
-    \toprule
-    \textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
-    \midrule
-    $U$, $I$ & Tập người đọc và tập truyện\\
-    $u$; $i$, $j$ & Một người đọc; một truyện trong lịch sử và một truyện đang được chấm\\
-    $H_u$ & Lịch sử của người $u$, sắp theo thời điểm thêm vào danh sách\\
-    $c_{ui}$ & Độ tin cậy rằng $u$ quan tâm tới truyện $i$\\
-    $X$ & Ma trận nhị phân người $\times$ truyện, $x_{ui}=1$ nếu $i \in H_u$\\
-    $U_i$, $n_i$ & Tập người đã đọc truyện $i$ và số người đó\\
-    $C_u$ & Tập ứng viên của người $u$\\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\noindent Trong chương này, $H_u$ là lịch sử của người đọc $u$ xếp theo thời điểm thêm vào danh sách, $X$ là ma trận nhị phân người $\times$ truyện, $U_i$ và $n_i$ là tập người đã đọc truyện $i$ và số người đó, còn $C_u$ là tập ứng viên của $u$. Toàn bộ ký hiệu được tập hợp ở Danh mục viết tắt và ký hiệu đầu báo cáo. Các đại lượng đếm từ hành vi chỉ tính trên dữ liệu dùng để học, trừ một ngoại lệ được nêu ở Mục~\ref{sec:confidence}.
 
 \section{Tín hiệu đầu vào}
 \label{sec:inputs}

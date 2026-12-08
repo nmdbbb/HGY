@@ -116,23 +116,77 @@
 
 \tableofcontents
 
-\chapter*{Danh mục từ viết tắt}
-\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\chapter*{Danh mục viết tắt và ký hiệu}
+\addcontentsline{toc}{chapter}{Danh mục viết tắt và ký hiệu}
+\section*{Từ viết tắt}
 \begin{longtable}{L{2.3cm} L{5.6cm} L{6.4cm}}
   \toprule
-  \textbf{Ký hiệu} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Giải nghĩa}\\
+  \textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Giải nghĩa}\\
   \midrule\endhead
   \bottomrule\endfoot
   ALS & Alternating Least Squares & Phân rã ma trận bằng bình phương tối thiểu luân phiên\\
   API & Application Programming Interface & Giao diện lập trình ứng dụng\\
+  BPR & Bayesian Personalized Ranking & Xếp hạng cá nhân hóa theo phương pháp Bayes\\
   CF & Collaborative Filtering & Lọc cộng tác\\
+  CPU, GPU & Central, Graphics Processing Unit & Bộ xử lý trung tâm, bộ xử lý đồ họa\\
+  EASE & Embarrassingly Shallow Autoencoder & Mô hình tuyến tính truyện sang truyện có nghiệm đóng\\
   HR & Hit Rate & Tỷ lệ người có ít nhất một gợi ý đúng\\
   ILD & Intra-List Diversity & Độ đa dạng trong một danh sách\\
   KNN & K-Nearest Neighbors & K láng giềng gần nhất\\
   KTC & Confidence Interval & Khoảng tin cậy\\
   NDCG & Normalized Discounted Cumulative Gain & Độ lợi tích lũy có chiết khấu, đã chuẩn hóa\\
+  RP3beta & Three-step random walk, popularity penalty $\beta$ & Bước đi ngẫu nhiên ba bước, có phạt độ phổ biến\\
+  RQ & Research Question & Câu hỏi nghiên cứu\\
   SVD & Singular Value Decomposition & Phân tích giá trị suy biến\\
   TF-IDF & Term Frequency -- Inverse Document Frequency & Trọng số tần suất và độ hiếm\\
+\end{longtable}
+\section*{Ký hiệu}
+\begin{longtable}{L{3.6cm} L{11.1cm}}
+  \toprule
+  \textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
+  \midrule\endhead
+  \bottomrule\endfoot
+  \multicolumn{2}{l}{\textit{Dữ liệu và tín hiệu đầu vào}}\\*
+  $U$, $I$ & Tập người đọc và tập truyện\\
+  $u$; $i$, $j$ & Một người đọc; một truyện trong lịch sử và một truyện đang được chấm\\
+  $H_u$ & Lịch sử của người $u$, xếp theo thời điểm thêm vào danh sách\\
+  $X$, $x_{ui}$ & Ma trận nhị phân người $\times$ truyện và phần tử của nó\\
+  $U_i$, $n_i$ & Tập người đã đọc truyện $i$ và số người đó\\
+  $p_{ui}$, $F_i$ & Số chương người $u$ đã đọc và số chương hiện có của truyện $i$\\
+  $r_{ui}$ & Tỉ lệ bắt kịp\\
+  $c^0_{ui}$, $c_{ui}$ & Độ tin cậy cơ sở theo trạng thái và độ tin cậy sau khi cộng điểm\\
+  $z_{ui}$ & Điểm người đọc chấm, thang $100$\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Tầng ứng viên}}\\*
+  $C_u$ & Tập ứng viên của người $u$\\
+  $s^{(k)}_{uj}$ & Điểm của nguồn thứ $k$ cho truyện $j$\\
+  $\mathbf{p}_u$, $\mathbf{q}_i$, $Q$ & Vector người, vector truyện và ma trận vector truyện của ALS\\
+  $w_{ui}$, $\mu$, $E$ & Trọng số sai số, hệ số điều chuẩn của ALS và ma trận đơn vị\\
+  $\mathrm{sim}(i,j)$, $N(i)$ & Độ giống cosine và tập láng giềng của truyện $i$\\
+  $h_t$ & Truyện đứng thứ $t$ kể từ cuối lịch sử\\
+  $B$, $P$, $\rho$ & Ma trận trọng số, ma trận nghịch đảo và hệ số điều chuẩn của EASE\\
+  $W$, $\gamma$, $\beta$ & Ma trận chuyển và hai số mũ của RP3beta\\
+  $m_j$ & Số lượt đọc truyện $j$ trong $60$ ngày cuối của dữ liệu học\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Xếp hạng và truyện mới}}\\*
+  $f(u,j)$, $\hat f(u,j)$ & Điểm của tầng xếp hạng và điểm sau núm khám phá\\
+  $\mathcal{L}_u$ & Hàm mất mát của người đọc $u$\\
+  $\lambda$ & Hệ số ưu tiên truyện ít người biết\\
+  $\mathbf{x}_j$, $M$, $\nu$ & Vector nội dung, ma trận hồi quy ridge và hệ số điều chuẩn\\
+  \midrule
+  \multicolumn{2}{l}{\textit{Độ đo}}\\*
+  $k$ & Độ dài danh sách gợi ý được chấm\\
+  $L_u$, $T_u$ & Danh sách gợi ý và tập đáp án của người $u$\\
+  \pagebreak
+  \multicolumn{2}{l}{\textit{Mô hình hai tháp}}\\*
+  $\mathbf{e}_i$, $\mathbf{f}_i$, $\mathbf{v}_i$ & Vector định danh, vector nội dung và vector truyện\\
+  $\mathbf{h}_u$ & Vector trung bình lịch sử của người $u$\\
+  $A$, $R$ & Hai ma trận chiếu học được\\
+  $o_i$, $o_u$ & Mặt nạ bỏ ngẫu nhiên định danh\\
+  $b_i$, $\mathbf{t}_i$, $\mathbf{w}$ & Số hạng thời điểm, đặc trưng thời điểm và trọng số của chúng\\
+  $g_u$, $a$, $a_0$, $\delta_u$ & Cổng theo người và các tham số của nó\\
+  $\tau$ & Nhiệt độ\\
+  $q_i$ & Xác suất truyện $i$ được rút làm mẫu âm\\
 \end{longtable}
 
 \cleardoublepage
