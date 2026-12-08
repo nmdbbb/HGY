@@ -1,0 +1,98 @@
+% MẠCH (hồi 3 - thiết kế): mỗi bước phức tạp hơn phải có lý do từ bước trước.
+% Người viết: O1. Chuyển từ: git show feat/sua-loi-o1:docs/report/muc-phuong-phap.md
+% Chương này không công bố số kết quả của mô hình.
+\chapter{Phương pháp}
+\label{chap:method}
+
+\section*{Tổng quan}
+\noindent Chương~\ref{chap:data} đã mô tả dữ liệu và bốn mặt nội dung. Chương này đi theo đúng thứ tự nhóm đã làm: các đối thủ đơn giản, hệ hai tầng ban đầu, mô hình hai tháp, cách xử lý cold-start, rồi hệ xếp hạng nhiều nguồn ra đời khi hai tháp không đạt.
+
+\section{Bài toán và các phương pháp đối chiếu}
+\noindent Phản hồi ngầm: mỗi dòng train là cặp (người $u$, truyện $i$) kèm độ tin cậy $c$. Hệ xếp hạng toàn bộ danh mục cho mỗi người. Đối thủ gồm: phổ biến, đang nổi $60$ ngày, ALS ($64$ nhân tố), Item-KNN và Session-KNN. Bảng~\ref{tab:baselines} nêu cách chấm và điểm mù của từng phương pháp.
+\begin{table}[H]
+  \centering\small
+  \caption{Các phương pháp đối chiếu ở giao thức A}
+  \label{tab:baselines}
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y Y}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Cách chấm điểm} & \textbf{Điểm mù}\\
+    \midrule
+    Phổ biến & Số lượt trong train & Không cá nhân hoá\\
+    Đang nổi & Số lượt trong $60$ ngày trước mốc cắt & Không cá nhân hoá\\
+    ALS~\cite{hu2008} & Tích vô hướng hai vector $64$ chiều, có trọng số tin cậy & Người mới, truyện mới\\
+    Item-KNN~\cite{sarwar2001} & Cosine giữa hai truyện theo người đọc chung, $k=500$ & Truyện mới\\
+    Session-KNN~\cite{ludewig2018} & Như Item-KNN, chỉ dùng $L$ mục gần nhất, giảm trọng số theo độ cũ & Truyện mới\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Mọi phương pháp xếp hạng toàn danh mục thay vì một mẫu ứng viên, để tránh sai lệch của chỉ số tính trên mẫu~\cite{krichene2020}. Văn liệu cho thấy các phương pháp láng giềng đơn giản thường là đối thủ mạnh của mô hình nơ-ron~\cite{ludewig2018,dacrema2019}, nên chúng được giữ làm mốc bắt buộc. Gần với hướng dùng ảnh của đồ án có BALSE~\cite{balse2017}.
+
+\section{Hệ hai tầng}
+\noindent ALS lấy $400$ ứng viên, sau đó xếp lại bằng điểm CF cộng độ giống từng mặt với hồ sơ người đọc, phạt trùng người sáng tác. Giới hạn của thiết kế này là truyện không lọt vào tập ứng viên thì không cách nào được gợi ý.
+
+\section{Mô hình hai tháp}
+\noindent Chiều nhúng $64$. Tháp truyện cộng vector định danh $\mathbf{e}_i$ với phép chiếu tuyến tính của nội dung $\mathbf{c}_i \in \mathbb{R}^{220}$:
+\begin{equation}
+  \mathbf{v}_i = m_i\,\mathbf{e}_i + P\,\mathbf{c}_i ,
+\end{equation}
+trong đó $m_i$ là mặt nạ bỏ ngẫu nhiên; truyện không có trong train có $m_i = 0$. Tháp người lấy trung bình $\mathbf{h}_u$ của tối đa $200$ mục gần nhất:
+\begin{equation}
+  \mathbf{q}_u = \operatorname{norm}\!\left(H\,\mathbf{h}_u + m_u\,\mathbf{e}_u\right).
+\end{equation}
+Đầu thời điểm $b_i = \mathbf{w}^{\top}\mathbf{t}_i$ dùng $5$ đặc trưng (lượt đọc trong train, lượt đọc $60$ ngày trước mốc cắt, đang ra, tuổi, đã hoàn). Cổng theo người: $g_u = a\log(1+n_u) + a_0 + \delta_u$, với $n_u$ là độ dài lịch sử.
+
+\noindent Bỏ ngẫu nhiên khi huấn luyện theo ý tưởng DropoutNet~\cite{volkovs2017}: định danh truyện $20\%$, định danh người $20\%$, phần riêng $\delta_u$ của cổng $30\%$.
+
+\section{Điểm và hàm mất mát}
+\noindent Lúc học và lúc phục vụ dùng cùng một công thức, $T = 0{,}07$:
+\begin{equation}
+  s(u,i) = \frac{\langle \mathbf{q}_u, \operatorname{norm}(\mathbf{v}_i)\rangle + g_u\, b_i}{T}.
+\end{equation}
+Hàm mất mát là softmax lấy mẫu có trọng số tin cậy, với tập mẫu âm $N$ gồm mục dương trong lô ($2.048$) và $1.024$ truyện rút đều:
+\begin{equation}
+  \mathcal{L} = \frac{\sum c\,\ell}{\sum c}, \qquad
+  \ell(u,i^{+}) = -\log \frac{e^{s(u,i^{+}) - \log q_{i^{+}}}}{e^{s(u,i^{+}) - \log q_{i^{+}}} + \sum_{j \in N} e^{\,s(u,j) - \log q_j}} .
+\end{equation}
+Đây là hiệu chỉnh logQ~\cite{yi2019}, áp cho cả mẫu dương lẫn mẫu âm (xem thêm~\cite{khrylchenko2025}); trọng số huấn luyện trước ngày 08/12 chỉ hiệu chỉnh mẫu âm. Tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo cosine.
+
+\section{Các biến thể của mô hình hai tháp}
+\noindent Mô hình hai tháp có bốn chế độ ở Bảng~\ref{tab:engines}. Chúng được giữ trong demo để so sánh; hệ mặc định hiện nay là hệ ở Mục~\ref{sec:rerank}.
+\begin{table}[H]
+  \centering\small
+  \caption{Bốn chế độ của mô hình hai tháp}
+  \label{tab:engines}
+  \begin{tabularx}{\textwidth}{L{2.2cm} C{2.3cm} C{1.4cm} C{1.4cm} Y}
+    \toprule
+    \textbf{Engine} & \textbf{Đầu thời điểm} & \textbf{logQ} & \textbf{Cổng} & \textbf{Dùng cho}\\
+    \midrule
+    feed & có & có & không & Gu và độ phổ biến\\
+    gated & có & có & có & Mỗi người một mức thích truyện phổ biến\\
+    auto & \multicolumn{3}{c}{định tuyến} & feed cho người chưa có lịch sử, gated cho người đã có\\
+    discover & không & không & không & Khám phá và truyện mới\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\noindent Luật định tuyến của auto được chọn sau khi đã xem điểm trên tập kiểm tra, nên là một lựa chọn thiết kế, chưa phải kết quả đã kiểm chứng.
+
+\section{Cold-start}
+\subsection{Người đọc mới}
+\noindent Người mới chọn vài ảnh bìa từ lưới $12$ bìa trải đều các cụm nét vẽ; hồ sơ được dựng từ các lựa chọn đó.
+\subsection{Truyện mới và các đối thủ cùng loại}
+\noindent Lọc cộng tác thuần cho truyện mới điểm bằng $0$ do cấu trúc, nên thắng nó không chứng minh gì. Năm đối thủ xếp được truyện mới: ngẫu nhiên; mới ra trước; cùng người sáng tác; cosine TF-IDF của tag; hồi quy nội dung sang vector ALS.
+
+\section{Hệ xếp hạng nhiều nguồn}
+\label{sec:rerank}
+\noindent Sau khi hai tháp không vượt được các phương pháp đơn giản, nhóm đổi cách kết hợp: thay vì một mô hình học mọi thứ, mỗi nguồn tín hiệu đơn giản đề cử ứng viên rồi một mô hình nhỏ học cách trộn. Đây là kiến trúc hai tầng thường gặp trong hệ gợi ý thực tế.
+
+\noindent\textbf{Tầng ứng viên} lấy hợp $150$ truyện đứng đầu của bảy nguồn: ALS (gấp vector người từ lịch sử, nên dùng được cho người mới), láng giềng theo mục, láng giềng của $10$ bộ đọc gần nhất, EASE~\cite{steck2019} trên $6.000$ truyện phổ biến nhất, RP3beta~\cite{paudel2017}, đang nổi $60$ ngày và phổ biến.
+
+\noindent\textbf{Tầng xếp hạng} là LambdaRank~\cite{burges2010} cài bằng LightGBM~\cite{ke2017}. Đặc trưng gồm điểm và thứ hạng của bảy nguồn, độ giống chủ đề, người sáng tác, nét vẽ bìa, tỉ lệ cùng nước, tuổi truyện, độ phổ biến, tỉ lệ đang nổi và độ dài lịch sử. Bộ xếp hạng không dùng trực tiếp trường độ phổ biến hay điểm số chụp lúc thu thập. Một đường gián tiếp vẫn tồn tại: trên AniList, ảnh bìa chỉ được tải cho truyện phổ biến lúc thu thập, nên việc một truyện có đặc trưng bìa hay không cũng mang thông tin đó (Chương~\ref{chap:eval}).
+
+\noindent\textbf{Chọn tham số không nhìn test.} Train được cắt theo thời gian, giữ $20\%$ cuối làm validation. Các nguồn học trên phần trước; $700$ người được tách hẳn ra để đóng vai người mới (ba mục mồi). Tham số EASE, RP3beta và mô hình xếp hạng đều chọn trên validation. Sau đó các nguồn được học lại trên toàn bộ train và chấm test.
+
+\subsection{Xếp truyện mới}
+\noindent Truyện mới không có người đọc nên chỉ nội dung dùng được. Nhóm mô phỏng tình huống này trên validation: truyện chỉ xuất hiện sau mốc cắt được coi là truyện mới, và một LambdaRank học trộn bốn tín hiệu của các đối thủ ở trên với độ giống tag gần đây, chủ đề, nét vẽ bìa, nước, định dạng và năm phát hành. Riêng trên AniList, bản được báo cáo bỏ mặt nét vẽ bìa vì lý do rò rỉ vừa nêu.
+
+\section*{Kết chương}
+\noindent Chương này đã mô tả từ phương pháp đơn giản nhất đến hệ được chọn. Chương tiếp theo đo chúng theo cùng một luật.

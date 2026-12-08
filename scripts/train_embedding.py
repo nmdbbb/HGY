@@ -32,9 +32,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 torch.set_num_threads(min(4, torch.get_num_threads()))
 
 from truyen_reco.evaluation import metrics  # noqa: E402
+from truyen_reco.evaluation.als_refit import fit_als  # noqa: E402
 from truyen_reco.models.two_tower import (  # noqa: E402
     ServedTwoTower, TwoTower, build_history_tensors, log_q, pack_for_serving,
-    pool_history, unit)
+    pool_history, training_logits, unit)
 
 TIME_COLUMNS = ["log_pop_all", "log_pop_60d", "is_releasing", "age_years",
                 "is_finished"]
@@ -107,6 +108,13 @@ VARIANTS = {
 }
 
 
+def blob_path(out_dir, name, split):
+    """Đường dẫn trọng số. Chia khác `temporal` thì thêm hậu tố, để hai mục
+    tiêu không ghi đè nhau (`temporal` giữ tên cũ vì API đang đọc tên đó)."""
+    suffix = "" if split == "temporal" else f"_{split}"
+    return Path(out_dir) / f"two_tower_{name}{suffix}.pt"
+
+
 # ---------------------------------------------------------------- dữ liệu
 def load_state(out_dir):
     out_dir = Path(out_dir)
@@ -158,7 +166,9 @@ def time_features(media, train, item_index, cutoff, window_days=60):
     valid = positions.notna()
     counts = np.bincount(positions[valid].astype(int), minlength=n_items)
 
-    recent = train[train["event_time"] > cutoff - pd.Timedelta(days=window_days)]
+    # Chặn cả hai đầu: nhánh `taste` có dòng sau mốc cắt trong train.
+    recent = train[(train["event_time"] > cutoff - pd.Timedelta(days=window_days))
+                   & (train["event_time"] <= cutoff)]
     recent_positions = recent["media_id"].map(item_index).dropna().astype(int)
     recent_counts = np.bincount(recent_positions, minlength=n_items)
 
@@ -322,13 +332,13 @@ def train_model(train, item_index, content, times, cutoff, train_counts,
             logits_negative = user_vectors @ vectors.T
             # Mẫu âm trùng mục dương của chính dòng đó là âm giả, phải chặn.
             same = all_items.unsqueeze(0) == batch_items.unsqueeze(1)
-            logits_negative = logits_negative.masked_fill(same, -1e4)
 
+            positive_bias, negative_bias, gate = None, None, 1.0
             if use_time:
                 bias = model.time_bias(time_tensor[all_items])
                 # Cổng theo người đọc: `gate` là (B,1) nên nó nhân đúng theo
                 # hàng, tức mỗi người có mức thích-truyện-phổ-biến riêng. Không
-                # cổng thì `gate` là 1.0 và hai dòng dưới trùng bản cũ từng chữ.
+                # cổng thì `gate` là 1.0.
                 #
                 # `drop_delta=True` bỏ ngẫu nhiên phần riêng của từng người.
                 # Những bước đó mô hình chỉ còn phần chung — đúng cảnh người đọc
@@ -341,16 +351,19 @@ def train_model(train, item_index, content, times, cutoff, train_counts,
                                            n_history=hist_len[batch_users],
                                            drop_delta=True)
                         if model.trend is not None else 1.0)
-                logits_positive = logits_positive + gate * bias[:len(batch_items)].unsqueeze(1)
-                logits_negative = logits_negative + gate * bias.unsqueeze(0)
+                positive_bias = bias[:len(batch_items)].unsqueeze(1)
+                negative_bias = bias.unsqueeze(0)
 
-            if correction is not None:
-                # Trừ log q khỏi vế mẫu âm: bù việc truyện phổ biến hay bị rút
-                # làm mẫu âm. Vế mẫu dương không trừ, vì nó được đưa vào xác
-                # định chứ không phải rút theo q.
-                logits_negative = logits_negative - correction[all_items].unsqueeze(0)
-
-            logits = torch.cat([logits_positive, logits_negative], dim=1) / 0.07
+            # Trừ log q ở mọi cột: bù việc truyện phổ biến hay bị rút làm ứng
+            # viên. Trừ sau khi chia nhiệt độ (xem `training_logits`).
+            logits = training_logits(
+                logits_positive, logits_negative, positive_bias, negative_bias,
+                gate,
+                correction=(None if correction is None
+                            else correction[all_items].unsqueeze(0)),
+                blocked=same,
+                positive_correction=(None if correction is None
+                                     else correction[batch_items].unsqueeze(1)))
             target = torch.zeros(len(logits), dtype=torch.long)
             losses = torch.nn.functional.cross_entropy(
                 logits, target, reduction="none")
@@ -525,6 +538,10 @@ def main():
     else:
         pooled = pd.concat([state["train"], state["test"]])
         train, test = taste_split(pooled)
+        # ALS đã lưu học trên train cắt theo thời gian; học lại trên đúng train
+        # này thì phép so mới cùng dữ liệu (L3).
+        (state["als_user"], state["als_item"],
+         state["als_user_index"]) = fit_als(train, item_index)
         cold_users = state["cold_users"]
         print("chia theo gu: giữ ngẫu nhiên 20% mục mỗi người, thời gian trung hoà")
 
@@ -612,7 +629,7 @@ def main():
             # Chỉ lưu trọng số ở seed đầu: quét seed là để đo nhiễu, không phải
             # để chọn seed may mắn rồi phát bản đó.
             if args.save and label in SAVE_AS and seed == (args.seeds or [0])[0]:
-                path = args.out_dir / f"two_tower_{SAVE_AS[label]}.pt"
+                path = blob_path(args.out_dir, SAVE_AS[label], args.split)
                 torch.save(blob, path)
                 print(f"  -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
             del state, raw, units, bias, blob

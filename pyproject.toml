@@ -13,11 +13,13 @@ dependencies = [
     "fastapi",
     "uvicorn[standard]",
     "pydantic>=2",
+    "torch>=2.2",
+    "lightgbm>=4.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "httpx"]
-demo = ["streamlit"]
+dev = ["pytest", "ruff>=0.17,<0.18", "httpx"]
+demo = ["streamlit>=1.50"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -25,3 +27,18 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+# Chốt tường minh bộ luật: không khai báo thì phiên bản ruff mới bật thêm hàng
+# trăm luật phong cách và CI đỏ dù code không đổi. Chỉ giữ lỗi thật (cú pháp,
+# import, tên không tồn tại, biến thừa).
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Script chẩn đoán viết gọn kiểu sổ tay và chèn sys.path trước khi import. Vẫn
+# bắt lỗi cú pháp và tên không tồn tại, bỏ qua lỗi trình bày và biến thừa.
+"scripts/*" = ["E4", "E7", "F401", "F841"]

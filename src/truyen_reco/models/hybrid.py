@@ -21,6 +21,19 @@ def zscore(values):
     return out
 
 
+def popularity_ranking(scores, seen=(), k=10):
+    """Gợi ý theo độ phổ biến thuần: xếp cả danh mục, chỉ bỏ mục đã đọc.
+
+    Không đi qua `HybridRecommender`: ở đó tập ứng viên của người đã biết vẫn do
+    ALS lấy, nên tắt hết trọng số cũng không ra được bảng phổ biến.
+    """
+    values = np.asarray(scores, dtype=float).copy()
+    if len(seen):
+        values[np.asarray(list(seen), dtype=int)] = -np.inf
+    top = np.argsort(-values, kind="stable")[:k]
+    return [int(i) for i in top if np.isfinite(values[i])]
+
+
 class HybridRecommender:
     def __init__(self, als, facet_model, popularity, user_index, item_index,
                  cf_weight=1.0, n_candidates=400, personalize=True,
@@ -35,7 +48,11 @@ class HybridRecommender:
         self.n_candidates = n_candidates
         self.personalize = personalize
         self.creator_penalty = creator_penalty
-        self.base_weights = dict(facet_weights or DEFAULT_WEIGHTS)
+        # Chỉ `None` mới lấy mặc định: `{}` là yêu cầu rõ ràng "không dùng mặt
+        # nội dung nào" (ablation chỉ-CF), viết `or` thì nó bị hiểu thành đủ bốn
+        # mặt.
+        self.base_weights = dict(DEFAULT_WEIGHTS if facet_weights is None
+                                 else facet_weights)
         self.baseline_coherence = {}
         self.creator_groups = None
 

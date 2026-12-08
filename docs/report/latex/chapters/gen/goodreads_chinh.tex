@@ -1,0 +1,24 @@
+\begin{table}[H]
+  \centering\small
+  \caption{NDCG@10 trên Goodreads khớp quy mô, giao thức A, chấm toàn bộ người (22.892, 11.492, 7.471, 4.441 người theo thứ tự cột)}
+  \label{tab:goodreads-main}
+  \begin{tabularx}{\textwidth}{Y C{2.1cm} C{2.1cm} C{2.3cm} C{2.1cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \midrule
+    Phổ biến & 0{,}0443 & 0{,}0325 & 0{,}0444 & 0{,}1069\\
+    Đang nổi 60 ngày & 0{,}0798 & 0{,}0848 & 0{,}0730 & 0{,}0918\\
+    ALS (gấp vector người) & 0{,}0708 & 0{,}0575 & 0{,}0886 & 0{,}2553\\
+    Item-KNN & 0{,}0852 & 0{,}0774 & 0{,}1023 & 0{,}3471\\
+    Session-KNN ($L=10$) & 0{,}1017 & 0{,}1093 & 0{,}1055 & \textbf{0{,}3519}\\
+    \midrule
+    EASE & 0{,}0889 & 0{,}0870 & 0{,}0999 & 0{,}2959\\
+    RP3beta & 0{,}0873 & 0{,}0800 & 0{,}1048 & 0{,}3407\\
+    \midrule
+    auto, trọng số cũ & 0{,}0515 & 0{,}0381 & 0{,}0546 & 0{,}1229\\
+    auto, huấn luyện lại & 0{,}0861 & 0{,}0764 & 0{,}1042 & 0{,}3238\\
+    \midrule
+    Xếp hạng nhiều nguồn & \textbf{0{,}1374} & \textbf{0{,}1668} & \textbf{0{,}1315} & 0{,}3475\\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -6,4 +6,6 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ../data:/app/data
+      # Chỉ artifact đã xử lý, chỉ đọc. Không mount cả data/: data/raw chứa
+      # tên người dùng thô và salt.
+      - ../data/processed:/app/data/processed:ro

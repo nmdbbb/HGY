@@ -1,0 +1,166 @@
+% Slide thuyết trình (khoảng 12 phút). Biên dịch: latexmk -pdf slides.tex
+% Số liệu lấy từ docs/report/ket-qua/*.json (cùng nguồn với báo cáo).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{booktabs,graphicx,xcolor}
+\definecolor{acc}{RGB}{0,70,140}
+\usetheme{default}
+\setbeamercolor{frametitle}{fg=acc}
+\setbeamercolor{title}{fg=acc}
+\setbeamercolor{itemize item}{fg=acc}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\newcommand{\bignum}[2]{\begin{minipage}[t]{0.3\textwidth}\centering
+  {\fontsize{30}{34}\selectfont\color{acc}\bfseries #1}\\[2pt]{\small #2}\end{minipage}}
+\newcommand{\shot}[1]{\IfFileExists{#1}{\includegraphics[height=0.72\textheight,
+  width=\textwidth,keepaspectratio]{#1}}{\fbox{Ảnh demo (chụp cục bộ)}}}
+
+\title{Gợi ý truyện tranh: manga, manhwa, manhua}
+\subtitle{Đồ án học phần IT4613}
+\author{[Tên thành viên]}
+\date{}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Bài toán}
+  \begin{itemize}\itemsep8pt
+    \item Danh mục lớn ($34.608$ truyện trên AniList), lượt đọc đuôi dài.
+    \item Ba nhóm khó khác nhau: người đã có lịch sử, \textbf{người mới}, \textbf{truyện mới}.
+    \item Câu hỏi: nội dung (chủ đề, tác giả, nhịp truyện, nét vẽ bìa) giúp được gì?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cách đo, đặt ra trước}
+  \begin{itemize}\itemsep8pt
+    \item Chia theo thời gian; chấm \textbf{toàn bộ người}, xếp hạng \textbf{toàn danh mục}.
+    \item Bảy tiêu chí đạt ghi vào kho mã trước khi chấm.
+    \item ``Hơn'' chỉ khi khoảng tin cậy $95\%$ (bootstrap ghép cặp) và hiệu chỉnh Holm cho phép.
+    \item Hai bộ dữ liệu: AniList (tự thu) và Goodreads Comics (đối chứng, khớp quy mô).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bước ngoặt: mô hình phức tạp thua phương pháp đơn giản}
+  \centering NDCG@10, AniList, mọi người đọc ($7.510$)\\[8pt]
+  \begin{tabular}{lr}
+    \toprule
+    Hai tháp bốn mặt, trọng số cũ (sau khi sửa lỗi phục vụ) & 0,089\\
+    ALS & 0,110\\
+    Hai tháp, huấn luyện lại sau khi sửa lỗi & 0,123\\
+    RP3beta (không học gradient) & 0,125\\
+    EASE (nghiệm đóng) & \textbf{0,137}\\
+    \bottomrule
+  \end{tabular}\\[10pt]
+  Goodreads cũng vậy: hai tháp huấn luyện lại $0{,}086$, Session-KNN $0{,}102$.\\[4pt]
+  Bài học: đối thủ đơn giản phải đủ mạnh, nếu không ta tự đánh lừa mình.
+\end{frame}
+
+\begin{frame}{Giải pháp: gom nhiều nguồn rồi học cách xếp}
+  \centering
+  \setlength{\unitlength}{1mm}
+  \begin{picture}(140,36)
+    \put(0,6){\framebox(42,26){\shortstack{7 nguồn đơn giản\\ALS, láng giềng,\\EASE, RP3beta,\\đang nổi, phổ biến}}}
+    \put(42,19){\vector(1,0){7}}
+    \put(49,10){\framebox(40,18){\shortstack{Hợp top-150\\mỗi nguồn}}}
+    \put(89,19){\vector(1,0){7}}
+    \put(96,10){\framebox(40,18){\shortstack{LambdaRank\\(LightGBM)}}}
+  \end{picture}
+  \begin{itemize}
+    \item Tham số chọn trên \textbf{validation theo thời gian}, không nhìn test.
+    \item Chạy bằng CPU; một yêu cầu khoảng 25 ms.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Kết quả: đứng đầu trên cả hai bộ}
+  \centering\small NDCG@10\\[4pt]
+  \begin{tabular}{lcccc}
+    \toprule
+    & tất cả & có lịch sử & lịch sử thưa & người mới\\
+    \midrule
+    \multicolumn{5}{l}{\textbf{AniList}}\\
+    Đối thủ tốt nhất của lát & 0,137 & 0,132 & 0,150 & 0,428\\
+    Nhiều nguồn & \textbf{0,150} & \textbf{0,150} & \textbf{0,155} & \textbf{0,445}\\
+    \midrule
+    \multicolumn{5}{l}{\textbf{Goodreads}}\\
+    Đối thủ tốt nhất của lát & 0,102 & 0,109 & 0,106 & \textbf{0,352}\\
+    Nhiều nguồn & \textbf{0,137} & \textbf{0,167} & \textbf{0,132} & 0,348\\
+    \bottomrule
+  \end{tabular}\\[8pt]
+  \footnotesize Trung thực: lịch sử thưa trên AniList là hoà với RP3beta; người mới trên Goodreads không thắng; test đã được xem trước đó nên đây là kết quả thăm dò.
+\end{frame}
+
+\begin{frame}{Nói bằng người đọc (AniList)}
+  \centering
+  \bignum{54\%}{người đọc có ít nhất một gợi ý trúng trong 10 (ALS: 42\%)}\hfill
+  \bignum{90\%}{ở người mới, chỉ biết 3 truyện (phổ biến: 74\%)}\hfill
+  \bignum{7\%}{danh mục từng được gợi (ALS: 19\%): cái giá phải trả}
+  \vfill
+  \footnotesize Số đo offline: đoán đúng hành vi đã xảy ra, chưa phải tăng giữ chân.
+\end{frame}
+
+\begin{frame}{Núm khám phá: đổi một ít chính xác lấy đa dạng}
+  \centering
+  \begin{tabular}{ccccc}
+    \toprule
+    $\lambda$ & NDCG@10 & Người có gợi ý trúng & Độ phủ & Truyện ít người biết\\
+    \midrule
+    0 & 0,150 & 53,7\% & 7,4\% & 12\%\\
+    \textbf{0,2} & 0,143 & \textbf{53,5\%} & 10,6\% & \textbf{21\%}\\
+    0,4 & 0,124 & 49,7\% & 15,1\% & 33\%\\
+    0,8 & 0,093 & 41,3\% & 25,2\% & 53\%\\
+    \bottomrule
+  \end{tabular}\\[10pt]
+  Goodreads: ở $\lambda=0{,}2$ NDCG không giảm. Nền tảng chọn mức, không cần học lại mô hình.
+\end{frame}
+
+\begin{frame}{Truyện mới: một rò rỉ khó thấy}
+  \begin{itemize}\itemsep6pt
+    \item Lần đo đầu rất đẹp: $0{,}166$. Đối chứng \textbf{xáo ngẫu nhiên bìa} vẫn cho $0{,}162$.
+    \item Lý do: bìa chỉ được tải cho truyện phổ biến lúc thu thập. Việc \emph{có bìa} đã lộ tương lai.
+    \item Rút số đó, đo lại không dùng bìa: $0{,}105$ (đối thủ tốt nhất $0{,}093$).
+    \item Tháp \emph{discover} (3 seed) chỉ đạt $0{,}079$: không hơn so khớp tag.
+    \item Riêng \textbf{nét vẽ}: bìa thật hơn bìa xáo khoảng $5\%$ trên Goodreads: có tín hiệu, nhưng nhỏ.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Nội dung đóng góp ở đâu?}
+  \begin{itemize}\itemsep8pt
+    \item Truyện mới: nội dung là nguồn \textbf{duy nhất}.
+    \item Truyện đã có người đọc: AniList không thêm gì; Goodreads thêm $4$--$10\%$.
+    \item Riêng nét vẽ bìa ở truyện đã có người đọc: bìa thật $=$ bìa xáo ngẫu nhiên.
+    \item Càng nhiều hành vi, nội dung càng ít quan trọng.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Demo: người đọc mới}
+  \centering
+  \begin{columns}[c]
+    \column{0.49\textwidth}\centering\shot{../latex/assets/demo-slide-chon.png}
+    \column{0.49\textwidth}\centering\shot{../latex/assets/demo-slide-goi-y.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Demo: làn truyện mới}
+  \centering\shot{../latex/assets/demo-truyen-moi.png}
+\end{frame}
+
+\begin{frame}{Tự soát lỗi}
+  \begin{itemize}\itemsep6pt
+    \item Công thức chấm lúc phục vụ khác lúc huấn luyện.
+    \item Độ phổ biến lúc thu thập lọt vào đặc trưng (hai đường: nhịp truyện và ảnh bìa).
+    \item So với ALS học trên dữ liệu khác.
+    \item Bộ xếp hạng dừng sau một cây vì thứ tự mẫu.
+  \end{itemize}
+  \vfill Mỗi lỗi đều kèm việc rút kết luận bị ảnh hưởng.
+\end{frame}
+
+\begin{frame}{Kết luận và việc tiếp theo}
+  \begin{itemize}\itemsep8pt
+    \item Dùng được ngay: hệ nhiều nguồn, làn truyện mới, núm khám phá.
+    \item Chưa biết: tác động lên người đọc thật.
+    \item Tiếp: dữ liệu sau mốc test để xác nhận; tải bìa đủ danh mục; đặc trưng ảnh học sẵn; thử nghiệm người dùng.
+  \end{itemize}
+\end{frame}
+\end{document}
