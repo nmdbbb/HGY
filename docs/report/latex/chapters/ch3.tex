@@ -41,7 +41,7 @@
 
 \noindent Cái giá của thiết kế này là truyện không được nguồn nào đề cử thì không thể xuất hiện trong danh sách. Vì vậy các nguồn được chọn sao cho khác nhau, và truyện chưa có lượt đọc, vốn bị mọi nguồn hành vi bỏ qua, được xử lý ở một làn riêng.
 
-\noindent Các ký hiệu dùng trong chương được liệt kê ở Bảng~\ref{tab:notation}. Mọi đại lượng đếm từ hành vi, như số người đọc của một truyện, đều chỉ tính trên dữ liệu dùng để học.
+\noindent Các ký hiệu dùng trong chương được liệt kê ở Bảng~\ref{tab:notation}. Các đại lượng đếm từ hành vi, như số người đọc của một truyện, chỉ tính trên dữ liệu dùng để học, trừ một ngoại lệ được nêu ở Mục~\ref{sec:confidence}.
 \begin{table}[H]
   \centering\small
   \caption{Ký hiệu}
@@ -71,7 +71,7 @@
 \begin{equation}
   r_{ui} = \min\Big(1,\ \frac{p_{ui}}{F_i}\Big),
 \end{equation}
-\noindent trong đó $p_{ui}$ là số chương người đó đã đọc và $F_i$ là số chương hiện có. Với truyện đã hoàn thành, $F_i$ là số chương chính thức; với truyện đang ra, $F_i$ là phân vị $95$ của tiến độ mà các người đọc đã đạt, để một vài giá trị nhập sai không làm lệch thang. Mức cơ sở $c^0_{ui}$ theo từng trạng thái được cho ở Bảng~\ref{tab:confidence}.
+\noindent trong đó $p_{ui}$ là số chương người đó đã đọc và $F_i$ là số chương hiện có. Với truyện đã hoàn thành, $F_i$ là số chương chính thức; với truyện đang ra, $F_i$ là phân vị $95$ của tiến độ mà các người đọc đã đạt, để một vài giá trị nhập sai không làm lệch thang. Đây là ngoại lệ đã nói: $F_i$ được tính trên toàn bộ bản ghi thu thập được, vì nó đo độ dài của bộ truyện chứ không đo sở thích. Mức cơ sở $c^0_{ui}$ theo từng trạng thái được cho ở Bảng~\ref{tab:confidence}.
 \begin{table}[H]
   \centering\small
   \caption{Mức tin cậy cơ sở $c^0$ theo trạng thái đọc}
@@ -95,6 +95,11 @@
 \noindent Số hạng điểm chỉ được áp khi người đó thực sự chấm. Ví dụ, một người đang đọc đến chương $50$ của bộ có $100$ chương nhận $c^0 = 2$; nếu họ chấm $85$ điểm thì $c = 2{,}5$.
 
 \noindent Hai loại ma trận được dựng từ cùng dữ liệu này. Phân rã ma trận dùng độ tin cậy $c_{ui}$ làm trọng số, còn các nguồn dựa trên đồng xuất hiện chỉ dùng ma trận nhị phân $X$. Trạng thái, tiến độ và điểm đều là giá trị tại lúc thu thập (Mục~\ref{sec:data-issues}), nên độ tin cậy của một tương tác cũ có thể chứa một phần thông tin về sau.
+
+\subsection{Khác biệt trên Goodreads}
+\noindent Cùng phương pháp được chạy trên Goodreads, nơi dữ liệu nghèo hơn. Goodreads chỉ cho biết một quyển đã đọc hay chưa, không có tiến độ, tạm dừng hay bỏ dở, nên mọi tương tác dương có $c^0 = 3$; điểm từ $1$ đến $5$ sao được nhân $20$ về thang $100$ trước khi cộng vào.
+
+\noindent Về nội dung, tên các kệ sách do người dùng đặt thay cho nhãn và thể loại, vai trò người vẽ được nhận ra từ phần ghi chú tác giả, và số trang thay cho số chương. Goodreads không có xuất xứ truyện, nên đặc trưng cùng xuất xứ không mang thông tin.
 
 \subsection{Bốn mặt nội dung}
 \label{sec:facets}
@@ -159,7 +164,7 @@
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Hai đại lượng đầu trong Bảng~\ref{tab:art} gần như không đổi giữa các bìa: ngưỡng được lấy theo phân vị của chính ảnh nên tỉ lệ mực luôn xấp xỉ $0{,}25$ và mật độ cạnh xấp xỉ $0{,}10$. Nhóm phát hiện điều này khi rà soát lại và chưa sửa, nên mặt nét vẽ thực chất mang thông tin ở $13$ chiều còn lại. Mỗi chiều được chuẩn hóa trên toàn bộ bìa rồi chuẩn hóa độ dài vector; truyện không có bìa nhận vector không.
+\noindent Hai đại lượng đầu trong Bảng~\ref{tab:art} gần như không đổi giữa các bìa: ngưỡng được lấy theo phân vị của chính ảnh nên tỉ lệ mực luôn xấp xỉ $0{,}25$ và mật độ cạnh xấp xỉ $0{,}10$. Sau chuẩn hóa, số ít bìa khác thường lại nhận giá trị rất lớn ở hai chiều này: ở khoảng $1\%$ số bìa, chúng chiếm hơn một phần ba bình phương độ dài vector và lấn át các chiều khác. Nhóm phát hiện điều này khi rà soát lại và chưa sửa. Mỗi chiều được chuẩn hóa trên toàn bộ bìa rồi chuẩn hóa độ dài vector; truyện không có bìa nhận vector không.
 
 \noindent Để kiểm đặc trưng nét vẽ tách khỏi hệ gợi ý, nhóm hỏi: trong mười bìa gần nhất của một bìa theo không gian nét vẽ, có bao nhiêu bìa cùng hoạ sĩ. Trên $2.106$ truy vấn, tỉ lệ này là $0{,}0033$ so với $0{,}00028$ khi chọn ngẫu nhiên ($11{,}8$ lần). Loại các trường hợp cùng bộ truyện thì còn khoảng $7{,}6$ lần, và vì ``cùng bộ'' chỉ nhận ra qua tên nên đây là cận trên. Bìa cũng không đại diện đầy đủ cho nét vẽ ở trang trong.
 
@@ -265,7 +270,7 @@
 \noindent Để tránh thông tin tương lai, tầng này không dùng trường độ phổ biến hay điểm số chụp lúc thu thập mà đếm lại từ dữ liệu học. Một đường gián tiếp vẫn còn do ảnh bìa chỉ có ở truyện phổ biến (Mục~\ref{sec:data-issues}).
 
 \subsection{Hàm mục tiêu}
-\noindent Mô hình được học bằng LambdaRank~\cite{burges2010}, cài bằng LightGBM~\cite{ke2017}. Mỗi người đọc tạo thành một nhóm, trong đó truyện người đó thật sự đọc mang nhãn $1$ và truyện khác mang nhãn $0$. Với mọi cặp gồm một truyện đúng $i$ và một truyện sai $j$, mô hình được đẩy để điểm $f(u,i)$ cao hơn $f(u,j)$, theo một hàm mất mát mà mỗi cặp có trọng số bằng mức thay đổi NDCG khi đổi chỗ hai truyện:
+\noindent Mô hình được học bằng LambdaRank~\cite{burges2010}, cài bằng LightGBM~\cite{ke2017}. Mỗi người đọc tạo thành một nhóm, trong đó truyện người đó thật sự đọc mang nhãn $1$ và truyện khác mang nhãn $0$. Với mọi cặp gồm một truyện đúng $i$ và một truyện sai $j$, mô hình được đẩy để điểm $f(u,i)$ cao hơn $f(u,j)$, với trọng số của mỗi cặp bằng mức thay đổi NDCG khi đổi chỗ hai truyện. LambdaRank định nghĩa trực tiếp gradient chứ không định nghĩa hàm mất mát; gradient đó ứng với hàm sau, khi coi các trọng số là hằng số:
 \begin{equation}
   \mathcal{L}_u = \sum_{(i,j)} \big|\Delta \mathrm{NDCG}_{ij}\big| \, \log\big(1 + e^{-(f(u,i) - f(u,j))}\big).
 \end{equation}
@@ -338,7 +343,7 @@
 \subsection{Giải thích}
 \noindent Mỗi gợi ý $j$ kèm một lý do dựa trên truyện mà người đọc nhận ra. Hệ tìm trong lịch sử truyện $i$ có $\mathrm{sim}(i,j)$ lớn nhất, đúng độ giống của nguồn láng giềng, và viết ``Nhiều người đọc $i$ cũng đọc bộ này''. Truyện 18+ không bao giờ được dùng làm mốc vì tên của nó sẽ hiện trong câu.
 
-\noindent Khi không truyện nào trong lịch sử có $j$ trong danh sách láng giềng, lý do chuyển sang nội dung: hệ chọn mặt có độ giống (đã nhân trọng số theo người đọc) lớn nhất và nêu chi tiết theo mặt đó như ở Bảng~\ref{tab:explain}.
+\noindent Khi không truyện nào trong lịch sử có $j$ trong danh sách láng giềng, lý do chuyển sang nội dung: hệ chọn mặt có tích của độ giống và trọng số mặt lớn nhất, rồi nêu chi tiết theo mặt đó như ở Bảng~\ref{tab:explain}. Trọng số mặt lớn hơn khi các truyện trong lịch sử của người đó giống nhau ở mặt ấy hơn mức thường thấy.
 \begin{table}[H]
   \centering\small
   \caption{Nội dung của lời giải thích dự phòng theo từng mặt}
