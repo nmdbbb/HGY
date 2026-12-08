@@ -4,7 +4,7 @@
 \label{chap:system}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:eval} đã chọn được phương án cho từng nhóm người đọc. Chương này trình bày cách phương án đó đi tới người dùng: kiến trúc, các kịch bản trong demo, cách giải thích gợi ý, các ràng buộc đạo đức và phép đo vận hành.
+\noindent Chương~\ref{chap:eval} đã chọn được phương án cho từng nhóm người đọc. Chương này trình bày cách phương án đó đi tới người dùng: kiến trúc, các kịch bản trong demo, cách giải thích gợi ý và phép đo vận hành.
 
 \section{Kiến trúc và API}
 \noindent Hình~\ref{fig:arch} cho thấy hai pha: huấn luyện theo lô tạo ra các tệp mô hình, còn API chỉ đọc chúng khi phục vụ.
@@ -101,13 +101,6 @@
 
 \section{Giải thích gợi ý}
 \noindent Ở chế độ mặc định, mỗi gợi ý nêu một truyện cụ thể trong lịch sử: ``Nhiều người đọc \textit{One Piece} (bạn đã chọn) cũng đọc bộ này''. Truyện được nêu là truyện có độ đồng đọc cao nhất với truyện được gợi, tức đúng một trong các tín hiệu mô hình dùng, kèm độ giống nội dung theo từng mặt. Khi không có truyện nào như vậy (thường gặp ở truyện ít người đọc), lý do chuyển sang mặt nội dung gần nhất với một truyện đã đọc. Đây vẫn là \textbf{giải thích một phần}: mô hình xếp hạng còn dùng nhiều tín hiệu khác, và lời giải thích chưa được khảo sát với người dùng.
-
-\section{Đạo đức và tuân thủ}
-\noindent Điều khoản của AniList hạn chế thu thập hàng loạt và tích trữ, đồng thời nới tay với dự án thuần giáo dục. Nới tay không phải là cho phép, và nhóm chưa xin phép. \pending{Gửi thư xin phép và ghi lại trả lời}
-
-\noindent Tên người dùng được băm kèm muối, đây là giả danh hoá chứ không phải ẩn danh, nên tệp tên thô và muối không được chia sẻ. Ảnh bìa thuộc bản quyền của tác giả và nhà phát hành, chỉ dùng cho đồ án học tập phi thương mại và không được đưa vào kho mã công khai. Dữ liệu Goodreads chỉ dùng cho mục đích học thuật và không được phát hành lại~\cite{wan2018,wan2019}.
-
-\noindent Về công bằng giữa các xuất xứ, manhua thưa dữ liệu nhất và dễ bị phương pháp thiên về phổ biến đẩy xuống. Bộ lọc nước và núm khám phá cho người đọc chủ động chọn, nhưng không sửa được thiên lệch này.
 
 \section{Kiểm thử và độ trễ}
 \noindent Bảng~\ref{tab:latency} đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) lúc không chạy huấn luyện. Hai dòng đầu gọi thẳng lớp dịch vụ với người đọc mẫu, dòng cuối gửi yêu cầu HTTP của người mới tới API đang chạy trên cùng máy.
