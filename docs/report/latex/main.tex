@@ -3,7 +3,7 @@
 % BÁO CÁO ĐỒ ÁN IT4613 - Hệ gợi ý truyện tranh. Biên dịch: latexmk -pdf main.tex
 % Mỗi chương một tệp trong chapters/. O1: ch3, ch4. O2: ch4, ch5. O3: ch1, ch2, ch6.
 % MẠCH CHUNG: truyện tranh khó gợi ý -> thử bù bằng nội dung bốn mặt ->
-% đặt tiêu chí trước rồi đo -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
+% đo trên cách chia theo thời gian -> tự soát ra lỗi, sửa, đo lại -> nói rõ cái gì
 % đứng được, cái gì không.
 % QUY TẮC SỐ: số chỉ được điền khi có tệp JSON nguồn, mã commit, số người
 % chấm (và KTC nếu là phép so). Chưa có thì dùng \pending{...}.
@@ -99,7 +99,7 @@
     \midrule
     \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method}, \ref{chap:setup} & \\
     \addlinespace
-    \pending{O2} & & Đánh giá: tiêu chí, kiểm định, bảng số, Chương~\ref{chap:setup}, \ref{chap:eval} & \\
+    \pending{O2} & & Đánh giá: độ đo, kiểm định, bảng số, Chương~\ref{chap:setup}, \ref{chap:eval} & \\
     \addlinespace
     \pending{O3} & & Dữ liệu, đặc trưng, sản phẩm: Chương~\ref{chap:intro}, \ref{chap:data}, \ref{chap:system} & \\
     \bottomrule
@@ -108,7 +108,7 @@
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-\noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng và đánh giá hệ gợi ý cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), lặp lại trên Goodreads Comics \& Graphic, với tiêu chí đạt được ghi trước.
+\noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng và đánh giá hệ gợi ý cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), lặp lại trên Goodreads Comics \& Graphic.
 
 \noindent Mô hình hai tháp dùng bốn mặt nội dung, kể cả sau khi sửa lỗi và huấn luyện lại, vẫn thấp hơn các phương pháp đóng dạng đơn giản. Hệ xếp hạng hai tầng gom ứng viên từ bảy nguồn rồi học cách xếp đạt NDCG@10 bằng $0{,}150$ trên AniList (cao hơn đối thủ đơn lẻ tốt nhất $9{,}5\%$) và $0{,}137$ trên Goodreads (cao hơn $35\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, đổi lại độ phủ danh mục giảm. Lợi thế này không giữ được khi đáp án chỉ gồm truyện người đọc chấm từ $70$ điểm: EASE khi đó cao hơn.
 
@@ -177,6 +177,8 @@
   \multicolumn{2}{l}{\textit{Độ đo}}\\*
   $k$ & Độ dài danh sách gợi ý được chấm\\
   $L_u$, $T_u$ & Danh sách gợi ý và tập đáp án của người $u$\\
+  $G$ & Nhóm truyện đứng đầu chiếm một nửa tổng lượt đọc trong phần học\\
+  $D_u$ & Các truyện người $u$ đã bỏ dở trước mốc\\
   \pagebreak
   \multicolumn{2}{l}{\textit{Mô hình hai tháp}}\\*
   $\mathbf{e}_i$, $\mathbf{f}_i$, $\mathbf{v}_i$ & Vector định danh, vector nội dung và vector truyện\\

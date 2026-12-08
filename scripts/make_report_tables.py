@@ -228,71 +228,6 @@ def content_table():
           "Y C{2.2cm} C{2.2cm} C{2.4cm} C{2.2cm}", ["Dữ liệu", *HEAD], rows)
 
 
-def criteria_table():
-    """T1, T2, T3, T6, T7 cho ba hệ. Cùng luật: không kém quá 3% (T1, T3),
-    hơn ALS và Item-KNN (T2), +20% ở người mới (T6, T7)."""
-    old_a = load("anilist_so_sanh")["criteria"]
-    old_g = load("goodreads_so_sanh")["criteria"]
-    new = load("anilist_retrain")
-    ours_a, ours_g = load("anilist_rerank"), load("goodreads_rerank")
-
-    def word(flag):
-        return "đạt" if flag else r"\textbf{không đạt}"
-
-    def ours_row(data, nen):
-        found = {(r["b"], r["slice"]): r for r in data["comparisons"]}
-        rank = data["methods"]["rerank"]
-        best_ok = all(
-            found[max(("popularity", "als", "itemknn", "sessionknn10"),
-                      key=lambda b: nen[b][s]["ndcg"])
-                  .replace("popularity", "pop"), s]["verdict"] == "hơn"
-            for s in ("all", "warm"))
-        beats = all(found[b, s]["verdict"] == "hơn"
-                    for b in ("als", "itemknn") for s in ("all", "warm"))
-        gains = []
-        for b in ("pop", "itemknn"):
-            base = (data["methods"][b]["new_user"]["ndcg"]
-                    if b in data["methods"] and "new_user" in data["methods"][b]
-                    else nen[b]["new_user"]["ndcg"])
-            gains.append(rank["new_user"]["ndcg"] / base - 1 >= 0.2
-                         and found[b, "new_user"]["ci_low"] > 0)
-        return best_ok, beats, gains[0], gains[1]
-
-    nen_a = load("anilist_nen")["methods"]
-    nen_g = load("goodreads_nen")["methods"]
-    a, g = ours_row(ours_a, nen_a), ours_row(ours_g, nen_g)
-    retrain = new["criteria"]
-    t2_new = all(r["verdict"] == "hơn" for r in new["vs_baselines"]
-                 if r["a"] == "auto" and r["b"] in ("als", "itemknn")
-                 and r["slice"] in ("all", "warm"))
-    old1 = old_a["khong_kem_all"]["pass"] and old_a["khong_kem_warm"]["pass"]
-    old2 = all(old_a[k]["pass"] for k in old_a if k.startswith("hon_"))
-    old3 = old_g["khong_kem_all"]["pass"] and old_g["khong_kem_warm"]["pass"]
-    retrain_g = load("goodreads_retrain")
-    t3_new = "chưa huấn luyện lại"
-    if retrain_g:
-        t3_new = word(retrain_g["criteria"]["T1_all"]["pass"]
-                      and retrain_g["criteria"]["T1_warm"]["pass"])
-    rows = [
-        ["T1", word(old1),
-         word(retrain["T1_all"]["pass"] and retrain["T1_warm"]["pass"]),
-         word(a[0])],
-        ["T2", word(old2), word(t2_new), word(a[1])],
-        ["T3", word(old3), t3_new, word(g[0])],
-        ["T4", "---", word(load("anilist_discover")["criteria"]["T4"]), "---"],
-        ["T5", "---", word(load("anilist_discover")["criteria"]["T5"]), "---"],
-        ["T6", word(old_a["nguoi_moi_vs_popularity"]["pass"]),
-         word(retrain["T6"]["pass"]), word(a[2])],
-        ["T7", word(old_a["nguoi_moi_vs_itemknn"]["pass"]),
-         word(retrain["T7"]["pass"]), word(a[3])],
-    ]
-    table("tieu_chi", "Phán quyết theo tiêu chí đã chốt. Cột cuối áp cùng "
-          "ngưỡng cho phương pháp đề xuất sau, nên chỉ có giá trị thăm dò",
-          "tab:verdicts", "C{1.2cm} Y Y Y",
-          ["Mã", "Hai tháp, trọng số cũ", "Hai tháp, huấn luyện lại",
-           "Nhiều nguồn"], rows)
-
-
 def beyond_table():
     data = load("anilist_bo_chi_so")
     if not data:
@@ -465,7 +400,6 @@ def main():
     discover_table()
     seed_table()
     content_table()
-    criteria_table()
     figure()
     beyond_table()
     relevance_table()

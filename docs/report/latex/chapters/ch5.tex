@@ -1,4 +1,4 @@
-% MẠCH: đặt luật, đo, bước ngoặt. Mỗi mục kết bằng phán quyết.
+% MẠCH: đo, kiểm lại cách đo, tự soát lỗi.
 % Bảng trong gen/ do scripts/make_report_tables.py sinh từ ../../ket-qua/*.json: đừng sửa tay.
 % KHÔNG đưa vào như kết quả: cổng +1,9%/-5,2%; "auto lấy max"; logQ là núm đánh đổi;
 % "+90% so phổ biến"; "+48% so ALS"; discover 0,0173 và 0,1864; "gấp 3 lần", "+104%";
@@ -7,7 +7,7 @@
 \label{chap:eval}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:setup} đã định nghĩa cách chia dữ liệu, các lát, độ đo và tiêu chí. Chương này trình bày kết quả cho người đã có lịch sử, người mới và truyện mới, kiểm lại chính cách đo, thử cải tiến thêm, và cuối cùng là các lỗi nhóm tự tìm ra cùng phán quyết theo tiêu chí.
+\noindent Chương~\ref{chap:setup} đã định nghĩa cách chia dữ liệu, các lát và độ đo. Chương này trình bày kết quả cho người đã có lịch sử, người mới và truyện mới, kiểm lại chính cách đo, thử cải tiến thêm, và cuối cùng là các lỗi nhóm tự tìm ra.
 
 \section{Người đã có lịch sử}
 \label{sec:res-history}
@@ -35,7 +35,7 @@
 
 \section{Người đọc mới}
 \label{sec:res-newuser}
-\noindent Cột new\_user của Bảng~\ref{tab:anilist-main} cho thấy trên AniList, hệ nhiều nguồn đạt $0{,}4446$, hơn danh sách phổ biến $40\%$ (đạt T6) và hơn Item-KNN $16{,}5\%$. Mức sau thấp hơn ngưỡng $+20\%$ nên T7 không đạt. Cần lưu ý ba mục mồi là ba mục cũ nhất của mỗi người, không phải lựa chọn thật từ lưới bìa, nên con số này chưa nói được trải nghiệm đăng ký thực tế.
+\noindent Cột new\_user của Bảng~\ref{tab:anilist-main} cho thấy trên AniList, hệ nhiều nguồn đạt $0{,}4446$, hơn danh sách phổ biến $40\%$ và hơn Item-KNN $16{,}5\%$. Cần lưu ý ba mục mồi là ba mục cũ nhất của mỗi người, không phải lựa chọn thật từ lưới bìa, nên con số này chưa nói được trải nghiệm đăng ký thực tế.
 
 \section{Giá trị cho người đọc và nền tảng}
 \label{sec:res-value}
@@ -76,7 +76,7 @@
 \noindent Cấu hình ghép được chấm một lần trên tập kiểm tra của mỗi bộ dữ liệu. Bảng~\ref{tab:extended} so nó với bản hiện tại; khoảng tin cậy ở đây chưa hiệu chỉnh Holm.
 \input{chapters/gen/mo_rong}
 
-\noindent Khoảng tin cậy của hiệu không chứa $0$ ở cả tám lát, riêng sparse\_user trên AniList có cận dưới sát $0$; do chưa hiệu chỉnh Holm, nhóm chỉ xem đây là tín hiệu. Mức tăng khiêm tốn và trên AniList chỉ khoảng một nửa so với validation. Khi chỉ tính truyện chấm từ $70$ điểm, nó đạt $0{,}098$, vẫn thấp hơn EASE ($0{,}111$). Vì tập kiểm tra đã được xem nhiều lần và phần tính đặc trưng mới chưa được đưa vào dịch vụ, các số chính, phán quyết theo tiêu chí và demo vẫn dùng bản hiện tại.
+\noindent Khoảng tin cậy của hiệu không chứa $0$ ở cả tám lát, riêng sparse\_user trên AniList có cận dưới sát $0$; do chưa hiệu chỉnh Holm, nhóm chỉ xem đây là tín hiệu. Mức tăng khiêm tốn và trên AniList chỉ khoảng một nửa so với validation. Khi chỉ tính truyện chấm từ $70$ điểm, nó đạt $0{,}098$, vẫn thấp hơn EASE ($0{,}111$). Vì tập kiểm tra đã được xem nhiều lần và phần tính đặc trưng mới chưa được đưa vào dịch vụ, các số chính và demo vẫn dùng bản hiện tại.
 
 \section{Truyện mới}
 \label{sec:res-newitem}
@@ -100,15 +100,15 @@
 
 \section{Mô hình hai tháp sau khi huấn luyện lại}
 \label{sec:res-twotower}
-\noindent Mô hình hai tháp được huấn luyện lại trên AniList sau khi sửa ba lỗi: hiệu chỉnh logQ, công thức chấm lúc phục vụ và đặc trưng nhịp truyện (chi tiết sẽ được trình bày ở Mục~\ref{sec:selfcheck}); số trong Bảng~\ref{tab:anilist-main} là của một seed. Điểm lát all tăng từ $0{,}0892$ lên $0{,}1227$, hơn ALS, Item-KNN và Session-KNN, tức đạt T1 và T2 theo đúng danh sách đối thủ đã chốt.
+\noindent Mô hình hai tháp được huấn luyện lại trên AniList sau khi sửa ba lỗi: hiệu chỉnh logQ, công thức chấm lúc phục vụ và đặc trưng nhịp truyện (chi tiết sẽ được trình bày ở Mục~\ref{sec:selfcheck}); số trong Bảng~\ref{tab:anilist-main} là của một seed. Điểm lát all tăng từ $0{,}0892$ lên $0{,}1227$, hơn ALS, Item-KNN và Session-KNN.
 
-\noindent Kết quả này không nên đọc là mô hình sâu thắng phương pháp đơn giản, vì EASE ($0{,}1372$) và RP3beta ($0{,}1251$) đều cao hơn, còn hệ nhiều nguồn hơn nó ở mọi lát trừ sparse\_user. Ở người mới, mô hình không khác phổ biến và thấp hơn Item-KNN khoảng $12\%$ (không đạt T6, T7). Ngoài ra đầu vào của nó vẫn có mặt bìa nói trên, nên có thể đang được lợi từ rò rỉ; nhóm chưa tách được phần này.
-\noindent Cùng cấu hình được chạy lại trên Goodreads (một seed, đặc trưng nhịp sạch). Lát all tăng từ $0{,}0515$ lên $0{,}0861$, hơn ALS và ngang Item-KNN, nhưng vẫn thấp hơn Session-KNN ($0{,}1017$) ở cả all lẫn warm, nên T3 \textbf{không đạt}. Ở cả bốn lát nó đều thua hệ nhiều nguồn. Việc sửa lỗi vì vậy cải thiện mô hình rõ rệt trên hai bộ, nhưng không đổi được kết luận về nó. Quy tắc dừng ghi trước gắn với T1, mà T1 đạt trên AniList, nên không bị kích hoạt; nhóm vẫn quyết định không phát triển tiếp hai tháp cho người đã có lịch sử, vì T3 không đạt và mô hình thua EASE, RP3beta cùng hệ nhiều nguồn.
+\noindent Kết quả này không nên đọc là mô hình sâu thắng phương pháp đơn giản, vì EASE ($0{,}1372$) và RP3beta ($0{,}1251$) đều cao hơn, còn hệ nhiều nguồn hơn nó ở mọi lát trừ sparse\_user. Ở người mới, mô hình không khác phổ biến và thấp hơn Item-KNN khoảng $12\%$. Ngoài ra đầu vào của nó vẫn có mặt bìa nói trên, nên có thể đang được lợi từ rò rỉ; nhóm chưa tách được phần này.
+\noindent Cùng cấu hình được chạy lại trên Goodreads (một seed, đặc trưng nhịp sạch). Lát all tăng từ $0{,}0515$ lên $0{,}0861$, hơn ALS và ngang Item-KNN, nhưng vẫn thấp hơn Session-KNN ($0{,}1017$) ở cả all lẫn warm. Ở cả bốn lát nó đều thua hệ nhiều nguồn. Việc sửa lỗi vì vậy cải thiện mô hình rõ rệt trên hai bộ, nhưng không đổi được kết luận về nó. Vì vậy nhóm không phát triển tiếp mô hình hai tháp cho người đã có lịch sử: nó thua Session-KNN trên Goodreads, và thua EASE, RP3beta cùng hệ nhiều nguồn.
 
-\noindent Biến thể discover, được thiết kế riêng để xếp truyện mới, được huấn luyện lại với $3$ seed trên đặc trưng nhịp sạch. Vì đầu vào của nó cũng có mặt bìa, Bảng~\ref{tab:discover} báo cáo cả hai bản và phán quyết lấy theo bản đã bỏ bìa của truyện mới (giữ nguyên trọng số). Theo quy tắc đã chốt, NDCG của mỗi người được lấy trung bình qua các seed trước khi kiểm định.
+\noindent Biến thể discover, được thiết kế riêng để xếp truyện mới, được huấn luyện lại với $3$ seed trên đặc trưng nhịp sạch. Vì đầu vào của nó cũng có mặt bìa, Bảng~\ref{tab:discover} báo cáo cả hai bản và kết luận dựa trên bản đã bỏ bìa của truyện mới (giữ nguyên trọng số).
 \input{chapters/gen/discover}
 
-\noindent discover hơn các đối thủ theo luật nhưng không khác tag TF-IDF và thấp hơn hồi quy nội dung sang ALS khoảng $15\%$, nên T4 và T5 đều \textbf{không đạt}. Kể cả bản còn bìa, tức được lợi từ rò rỉ, điểm vẫn dưới đối thủ đó. Theo quy tắc ghi trước, gợi ý truyện mới dùng phương pháp nội dung tốt hơn thay cho discover.
+\noindent discover hơn các đối thủ theo luật nhưng không khác tag TF-IDF và thấp hơn hồi quy nội dung sang ALS khoảng $15\%$. Kể cả bản còn bìa, tức được lợi từ rò rỉ, điểm vẫn dưới đối thủ đó. Vì vậy gợi ý truyện mới dùng phương pháp nội dung tốt hơn thay cho discover.
 
 \section{Ảnh hưởng của cách chia và rổ ứng viên}
 \label{sec:res-split}
@@ -143,7 +143,5 @@
 \noindent Do các lỗi trên, nhóm rút các kết luận cũ sau: (i) cổng độ phổ biến theo người cho mức tốt nhất ở mọi lát; (ii) hiệu chỉnh logQ là núm đánh đổi giữa truyện phổ biến và đuôi dài; (iii) hệ hai tầng hơn phổ biến $90\%$; (iv) hai tháp hơn ALS $48\%$ về gu; (v) bốn mặt gấp ba lần chỉ dùng chủ đề ở truyện mới; (vi) bộ xếp truyện mới đạt $0{,}1661$ trên AniList nhờ nét vẽ bìa.
 
 \section*{Kết chương}
-\noindent Bảng~\ref{tab:verdicts} gom phán quyết của cả bảy tiêu chí.
-\input{chapters/gen/tieu_chi}
 
-\noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó chưa đạt ngưỡng cao ở T7 và thua EASE khi chỉ tính truyện người đọc chấm cao. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.
+\noindent Hệ xếp hạng nhiều nguồn là phương án tốt nhất đo được cho người đã có lịch sử trên cả hai bộ và cho người mới trên AniList; nó thua EASE khi chỉ tính truyện người đọc chấm cao. Mô hình hai tháp là một kết quả âm so với các phương pháp đơn giản mạnh. Chương tiếp theo trình bày cách phương án được chọn đi tới người dùng.
