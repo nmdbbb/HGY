@@ -65,7 +65,7 @@
     EASE (nghiệm đóng) & \textbf{0,137}\\
     \bottomrule
   \end{tabular}\\[10pt]
-  Goodreads: hai tháp $0{,}086$, Session-KNN $0{,}102$.\\[4pt]
+  Goodreads: hai tháp $0{,}086$, Session-KNN $0{,}102$. \textcolor{red}{[hai tháp: lượt đo trước]}\\[4pt] % TAM
   Vì vậy nhóm đi theo hướng kết hợp các phương pháp mạnh thay vì thay thế chúng.
 \end{frame}
 
@@ -96,12 +96,11 @@
     Đề xuất & \textbf{0,158} & \textbf{0,160} & \textbf{0,162} & \textbf{0,460}\\
     \midrule
     \multicolumn{5}{l}{\textbf{Goodreads}}\\
-    Đối thủ tốt nhất của lát & 0,102 & 0,109 & 0,106 & \textbf{0,352}\\
-    Đề xuất & \textbf{0,137} & \textbf{0,167} & \textbf{0,132} & 0,348\\
+    Đối thủ tốt nhất của lát & 0,102 & 0,109 & 0,106 & 0,352\\
+    Đề xuất & \textbf{0,141} & \textbf{0,172} & \textbf{0,135} & \textbf{0,358}\\
     \bottomrule
   \end{tabular}\\[8pt]
-  \footnotesize Người mới trên Goodreads không thắng. Nếu chỉ tính truyện được chấm từ $70$ điểm, EASE hơn ($0{,}111$ so với $0{,}099$).\\
-  \textcolor{red}{[Số Goodreads là của lượt đo trước]} % TAM
+  \footnotesize Người mới trên Goodreads chỉ hơn khoảng $1{,}6\%$. Nếu chỉ tính truyện được chấm từ $70$ điểm, EASE hơn ($0{,}111$ so với $0{,}099$).\\
 \end{frame}
 
 \begin{frame}{Nói bằng người đọc (AniList)}
@@ -139,15 +138,15 @@
     Học trộn, bỏ nhãn và chủ đề & 0,079\\
     \bottomrule
   \end{tabular}\\[10pt]
-  Nhãn chủ đề là tín hiệu quyết định. Nét vẽ bìa (đo trên Goodreads) có tín hiệu nhưng nhỏ.
+  Nhãn chủ đề là tín hiệu quyết định. Trên Goodreads, bìa thật không hơn bìa xáo ngẫu nhiên.
 \end{frame}
 
 \begin{frame}{Đóng góp của nội dung}
   \begin{itemize}\itemsep8pt
     \item Truyện mới: nội dung là nguồn \textbf{duy nhất}.
-    \item Truyện đã có người đọc: AniList không thêm gì; Goodreads thêm $4$--$10\%$.
-    \item Riêng nét vẽ bìa ở truyện đã có người đọc: bìa thật $=$ bìa xáo ngẫu nhiên.
-    \item Càng nhiều hành vi, nội dung càng ít quan trọng.
+    \item Truyện đã có người đọc: AniList không thêm gì; Goodreads chỉ thêm khoảng $1\%$.
+    \item Riêng nét vẽ bìa ở truyện đã có người đọc: bỏ đi điểm không đổi.
+    \item Có hành vi đọc thì nội dung gần như không còn cần.
   \end{itemize}
 \end{frame}
 

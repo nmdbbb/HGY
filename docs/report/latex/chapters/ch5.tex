@@ -6,7 +6,7 @@
 \section*{Tổng quan}
 \noindent Chương~\ref{chap:setup} đã định nghĩa cách chia dữ liệu, các lát, độ đo và danh sách thí nghiệm. Chương này trả lời lần lượt sáu câu hỏi: phương pháp đề xuất đứng ở đâu với người đã có lịch sử; kết luận đó có đổi khi đổi cách đo; thành phần nào tạo ra kết quả; người mới được lợi bao nhiêu; nội dung giúp được gì ở truyện mới; và các con số có ý nghĩa gì với người đọc và nền tảng. Phần cuối chương thảo luận mức điểm tuyệt đối và giới hạn của việc đánh giá ngoại tuyến.
 
-\noindent\pending{Số liệu Goodreads và dòng ``Hai tháp'' là số của lượt đo trước, sẽ thay khi chạy xong.} % TAM
+\noindent\pending{Dòng ``Hai tháp'' là số của lượt đo trước, sẽ thay khi chạy xong.} % TAM
 
 \section{Người đã có lịch sử}
 \label{sec:res-history}
@@ -25,7 +25,7 @@
 \input{chapters/gen/goodreads_so_sanh}
 \input{chapters/gen/hinh_ndcg}
 
-\noindent Kết luận chính lặp lại ở ba lát: phương pháp đề xuất đạt $0{,}1374$ trên all, hơn đối thủ tốt nhất là Session-KNN ($0{,}1017$) khoảng $35\%$; trên warm hơn khoảng $53\%$ và trên sparse\_user khoảng $25\%$. Khoảng cách rộng hơn hẳn so với AniList. Riêng người mới thì không lặp lại: phương pháp đề xuất ($0{,}3475$) thấp hơn Session-KNN ($0{,}3519$) khoảng $1{,}3\%$, một chênh lệch nhỏ nhưng có ý nghĩa thống kê.
+\noindent Kết luận chính lặp lại ở cả bốn lát, và đối thủ tốt nhất trên Goodreads luôn là Session-KNN. Phương pháp đề xuất đạt $0{,}1412$ trên all, hơn Session-KNN ($0{,}1017$) khoảng $39\%$; trên warm hơn khoảng $57\%$ và trên sparse\_user khoảng $28\%$. Ở ba lát này khoảng cách rộng hơn hẳn so với AniList. Riêng người mới, mức hơn chỉ còn khoảng $1{,}6\%$ ($0{,}3576$ so với $0{,}3519$), nhỏ nhưng có ý nghĩa thống kê.
 
 \noindent Thứ hạng giữa các phương pháp đối chiếu đổi theo bộ dữ liệu. Trên Goodreads, láng giềng theo các truyện đọc gần nhất vượt cả EASE, RP3beta lẫn ALS. Bộ này có ít quan sát trên mỗi người hơn nhiều và chứa nhiều bộ truyện in thành từng tập, nên tập vừa đọc báo hiệu rất mạnh tập sẽ đọc tiếp. Việc gom nhiều nguồn có lợi đúng ở điểm này: tầng xếp hạng tự học nên tin nguồn nào trên từng bộ, thay vì phải chọn sẵn một phương pháp.
 
@@ -60,13 +60,13 @@
 \noindent Bảng~\ref{tab:gain} gộp độ lợi mà mỗi đặc trưng đem lại khi mô hình cây tách nhánh theo bảy nhóm.
 \input{chapters/gen/dong_gop}
 
-\noindent Trên AniList, nhóm lịch sử gần đóng góp nhiều nhất, riêng hai biến thể EASE và RP3beta có trọng số giảm theo thời gian chiếm hơn $40\%$ độ lợi. Điều này cho thấy cùng một quan hệ giữa các truyện, khi tính nặng hơn cho những gì vừa đọc, dự đoán tốt hơn hẳn khi coi mọi mục trong lịch sử như nhau. Nhóm đặc trưng so nội dung chỉ chiếm phần rất nhỏ. Cần đọc bảng này như mức độ mô hình \textit{dùng} đặc trưng, không phải mức đóng góp nhân quả: các đặc trưng tương quan với nhau có thể thay thế cho nhau.
+\noindent Trên cả hai bộ, nhóm lịch sử gần đóng góp nhiều nhất ($48\%$ trên AniList và gần $42\%$ trên Goodreads). Riêng hai biến thể EASE và RP3beta có trọng số giảm theo thời gian đã chiếm hơn $40\%$ độ lợi trên AniList, còn trên Goodreads biến thể RP3beta một mình chiếm khoảng $30\%$. Điều này cho thấy cùng một quan hệ giữa các truyện, khi tính nặng hơn cho những gì vừa đọc, dự đoán tốt hơn hẳn khi coi mọi mục trong lịch sử như nhau. Nhóm đặc trưng so nội dung chỉ chiếm khoảng $3\%$. Cần đọc bảng này như mức độ mô hình \textit{dùng} đặc trưng, không phải mức đóng góp nhân quả: các đặc trưng tương quan với nhau có thể thay thế cho nhau.
 
 \subsection{Vai trò của nội dung}
-\noindent Bảng~\ref{tab:content} so phương pháp đề xuất với bản được \textit{học lại} sau khi bỏ các đặc trưng so nội dung.
+\noindent Bảng~\ref{tab:content} so phương pháp đề xuất với bản được \textit{học lại} sau khi bỏ các đặc trưng so nội dung, và trên Goodreads thêm một bản chỉ bỏ đặc trưng nét vẽ.
 \input{chapters/gen/noi_dung}
 
-\noindent Trên AniList, bỏ đặc trưng nội dung không làm điểm đổi một cách có ý nghĩa ở lát nào: khi đã có hàng trăm lượt đọc mỗi người, tín hiệu hành vi chứa gần hết điều mà nhãn và tác giả nói được. Trên Goodreads, nơi lịch sử ngắn hơn, nội dung giúp thêm từ khoảng $4\%$ đến $10\%$, nhiều nhất ở người mới. Riêng nét vẽ bìa, một phép đối chứng xáo ngẫu nhiên bìa giữa các truyện rồi học lại cho điểm không đổi, nên đặc trưng bìa thủ công của đồ án không đóng góp khi xếp truyện đã có người đọc. Nội dung vì vậy là phần bổ trợ cho người ít dữ liệu, không phải nguồn lợi chính.
+\noindent Trên AniList, bỏ đặc trưng nội dung không làm điểm đổi một cách có ý nghĩa ở lát nào. Trên Goodreads, nội dung giúp có ý nghĩa ở all và warm nhưng chỉ khoảng $1\%$, còn ở sparse\_user và new\_user thì chưa khác biệt. Riêng nét vẽ bìa, bỏ nó đi không làm điểm đổi ở lát nào, nên đặc trưng bìa thủ công của đồ án không đóng góp khi xếp truyện đã có người đọc. Một cách giải thích là tín hiệu hành vi, nhất là các đặc trưng lịch sử gần, đã chứa gần hết điều mà nhãn và tác giả nói được: truyện cùng tác giả hay cùng chủ đề vốn cũng thường được cùng một nhóm người đọc. Nội dung vì vậy không phải nguồn lợi ở truyện đã có người đọc.
 
 \subsection{Giới hạn của tầng lấy ứng viên}
 \noindent Bảng~\ref{tab:ceiling} đo trên validation tỉ lệ đáp án lọt vào tập ứng viên và NDCG@10 đạt được nếu mọi đáp án trong tập được xếp lên đầu.
@@ -80,7 +80,7 @@
 
 \noindent Trên AniList, phương pháp đề xuất đạt $0{,}4603$, hơn đối thủ tốt nhất là RP3beta ($0{,}4275$) khoảng $8\%$ và hơn danh sách phổ biến $45\%$. Khoảng cách với danh sách phổ biến cho thấy chỉ ba truyện đã đủ để cá nhân hóa. Khoảng cách nhỏ với RP3beta thì phù hợp với lượng thông tin ít: khi lịch sử chỉ có ba truyện, các đặc trưng mô tả thói quen và nhịp đọc gần đây gần như không còn gì để khai thác.
 
-\noindent Trên Goodreads, người mới không được lợi từ tầng xếp hạng: Session-KNN, Item-KNN và phương pháp đề xuất gần như ngang nhau. Với ba truyện thường thuộc cùng một vài bộ, láng giềng trực tiếp đã chỉ ra được tập kế tiếp và không còn nhiều thứ để học thêm. Kết quả ở hai bộ cho thấy lợi ích của tầng xếp hạng cho người mới phụ thuộc dữ liệu, nên không nên coi là chắc chắn.
+\noindent Trên Goodreads, phương pháp đề xuất cũng đứng đầu nhưng chỉ nhỉnh hơn Session-KNN và Item-KNN: ba phương pháp nằm trong khoảng $0{,}347$--$0{,}358$. Với ba truyện thường thuộc cùng một vài bộ, láng giềng trực tiếp đã chỉ ra được tập kế tiếp và không còn nhiều thứ để học thêm. Kết quả ở hai bộ cho thấy tầng xếp hạng có lợi cho người mới, nhưng mức lợi phụ thuộc dữ liệu, từ khoảng $8\%$ trên AniList xuống chưa đến $2\%$ trên Goodreads.
 
 \noindent Điểm của lát này cao hơn hẳn các lát khác chủ yếu vì tập đáp án của người mới lớn hơn: mọi truyện họ đọc ngoài ba truyện đầu đều được tính, nên không so trực tiếp được với warm. Ba truyện mồi cũng là ba truyện sớm nhất trong lịch sử chứ không phải lựa chọn thật từ lưới bìa khi đăng ký, nên các số này chưa phản ánh đầy đủ trải nghiệm đăng ký.
 
@@ -92,7 +92,7 @@
 
 \noindent Trên AniList, bộ học trộn đạt $0{,}1056$, hơn phương pháp đơn tốt nhất (hồi quy nội dung sang ALS, $0{,}0941$) khoảng $12\%$ và hơn cách xếp theo ngày ra mắt hơn năm lần. Bỏ nhãn và chủ đề làm điểm rơi còn $0{,}0795$, trong khi bỏ người sáng tác không tạo khác biệt. Lý do khả dĩ là phần lớn truyện mới thuộc về tác giả mà người đọc chưa từng đọc, còn nhãn chủ đề thì truyện nào cũng có.
 
-\noindent Trên Goodreads, bộ học trộn ($0{,}1140$) không khác nhãn TF-IDF đơn thuần ($0{,}1147$): một tín hiệu đơn đã mạnh đến mức học cách trộn không thêm được gì. Bỏ nhãn hoặc bỏ người sáng tác đều làm điểm rơi còn khoảng $0{,}071$, tức truyện in thành tập được nhận ra tốt qua cả hai. Riêng nét vẽ, bìa thật hơn bìa xáo ngẫu nhiên khoảng $5\%$, một tín hiệu có thật nhưng nhỏ; kết luận này chỉ áp dụng cho các thống kê thủ công trên bìa, không áp dụng cho đặc trưng hình ảnh học sâu. Như vậy nội dung quyết định khả năng xếp truyện mới, nhưng giá trị nằm chủ yếu ở nhãn chủ đề hơn là ở việc kết hợp nhiều loại nội dung.
+\noindent Trên Goodreads, bộ học trộn ($0{,}1092$) không vượt được nhãn TF-IDF đơn thuần ($0{,}1147$); nó còn thấp hơn một chút, dù chênh lệch chưa có ý nghĩa sau hiệu chỉnh: một tín hiệu đơn đã mạnh đến mức học cách trộn không thêm được gì. Bỏ người sáng tác hoặc bỏ nhãn đều làm điểm rơi còn khoảng $0{,}07$, tức truyện in thành tập được nhận ra nhờ cả hai. Riêng ảnh bìa, bỏ bìa làm điểm giảm nhẹ ($0{,}1065$) nhưng thay bìa thật bằng bìa xáo ngẫu nhiên giữa các truyện có bìa thì điểm không đổi ($0{,}1094$). Phần hơn vì thế nhiều khả năng đến từ việc truyện có bìa hay không, không phải từ nét vẽ trên bìa; kết luận này chỉ áp dụng cho các thống kê thủ công, không áp dụng cho đặc trưng hình ảnh học sâu. Như vậy nội dung quyết định khả năng xếp truyện mới, nhưng giá trị nằm chủ yếu ở nhãn chủ đề và người sáng tác hơn là ở ảnh bìa hay việc trộn nhiều tín hiệu.
 
 \section{Ý nghĩa với người đọc và nền tảng}
 \label{sec:res-value}
@@ -100,13 +100,13 @@
 \noindent NDCG khó diễn giải với người ra quyết định, nên Bảng~\ref{tab:business} nói lại kết quả bằng hai đại lượng: tỉ lệ người đọc thấy ít nhất một truyện họ thật sự đọc trong mười gợi ý, và tỉ lệ danh mục từng được gợi ý.
 \input{chapters/gen/nghiep_vu}
 
-\noindent Trên AniList, phương pháp đề xuất giúp $55{,}6\%$ người đọc có ít nhất một gợi ý trúng, so với $46{,}4\%$ của EASE, đối thủ tốt nhất trong bảng, tức thêm khoảng $9$ người trong mỗi $100$ người; trên Goodreads là $42{,}2\%$ so với $32{,}9\%$. Về độ phủ, trên AniList nó ngang EASE (khoảng $7\%$) và thấp hơn nhiều so với ALS ($18{,}7\%$): danh sách chính xác hơn ALS nhưng dồn vào ít truyện hơn, bất lợi cho tác giả ít người biết. Đây là đánh đổi mà nền tảng phải chọn.
+\noindent Trên AniList, phương pháp đề xuất giúp $55{,}6\%$ người đọc có ít nhất một gợi ý trúng, so với $46{,}4\%$ của EASE, đối thủ tốt nhất trong bảng, tức thêm khoảng $9$ người trong mỗi $100$ người; trên Goodreads là $42{,}8\%$ so với $32{,}9\%$. Về độ phủ, trên AniList nó ngang EASE (khoảng $7\%$) và thấp hơn nhiều so với ALS ($18{,}7\%$): danh sách chính xác hơn ALS nhưng dồn vào ít truyện hơn, bất lợi cho tác giả ít người biết. Đây là đánh đổi mà nền tảng phải chọn.
 
 \subsection{Đánh đổi giữa độ chính xác và khám phá}
 \noindent Danh sách chính xác thường dồn vào ít truyện. Mức ưu tiên này điều chỉnh được mà không phải học lại mô hình, bằng cách lấy điểm xếp hạng đã chuẩn hóa trừ đi $\lambda$ lần độ phổ biến đã chuẩn hóa. Bảng~\ref{tab:discovery} đo vài mức, trong đó ``đuôi dài'' là các truyện nằm ngoài nhóm đầu chiếm một nửa tổng lượt đọc.
 \input{chapters/gen/kham_pha}
 
-\noindent Trên AniList, ở $\lambda = 0{,}2$ tỉ lệ người có gợi ý trúng gần như giữ nguyên ($54{,}5\%$ so với $55{,}6\%$) và NDCG giảm khoảng $6\%$, trong khi độ phủ tăng từ $7{,}2\%$ lên $10{,}1\%$ và tỉ lệ truyện đuôi dài từ $15\%$ lên $24\%$. Trên Goodreads đánh đổi còn rẻ hơn: NDCG không giảm ở cùng mức này, độ phủ tăng từ $26{,}5\%$ lên $32{,}4\%$. Khi $\lambda$ lớn hơn, độ chính xác giảm nhanh. Nền tảng vì vậy có thể tăng khám phá ở mức vừa phải mà gần như không mất độ chính xác. Bảng được đo trên phần kiểm tra để mô tả đánh đổi; $\lambda$ của các số kết quả luôn bằng $0$.
+\noindent Trên AniList, ở $\lambda = 0{,}2$ tỉ lệ người có gợi ý trúng gần như giữ nguyên ($54{,}5\%$ so với $55{,}6\%$) và NDCG giảm khoảng $6\%$, trong khi độ phủ tăng từ $7{,}2\%$ lên $10{,}1\%$ và tỉ lệ truyện đuôi dài từ $15\%$ lên $24\%$. Trên Goodreads đánh đổi còn rẻ hơn: NDCG không giảm ở cùng mức này, độ phủ tăng từ $25{,}3\%$ lên $31{,}9\%$. Khi $\lambda$ lớn hơn, độ chính xác giảm nhanh. Nền tảng vì vậy có thể tăng khám phá ở mức vừa phải mà gần như không mất độ chính xác. Bảng được đo trên phần kiểm tra để mô tả đánh đổi; $\lambda$ của các số kết quả luôn bằng $0$.
 
 \section{Thảo luận chung}
 \label{sec:discussion}
@@ -117,4 +117,4 @@
 \noindent Cuối cùng, mọi kết quả trong chương đều là ngoại tuyến. Chúng đo khả năng dự đoán hành vi đã xảy ra khi người đọc chưa nhìn thấy các gợi ý này, chưa đo được việc người đọc có bấm vào, đọc tiếp hay quay lại nhiều hơn khi hệ thống được triển khai.
 
 \section*{Kết chương}
-\noindent Với người đã có lịch sử, phương pháp đề xuất đứng đầu trên cả hai bộ khi mục tiêu là dự đoán truyện người đọc sẽ thêm vào danh sách, nhưng thua EASE khi chỉ tính truyện được chấm cao. Lợi thế đến từ nhiều thành phần nhỏ cộng lại, trong đó lịch sử gần được mô hình dùng nhiều nhất; nội dung chỉ giúp thêm khi lịch sử thưa. Với người mới, tầng xếp hạng có lợi trên AniList nhưng không trên Goodreads. Với truyện mới, nội dung, chủ yếu là nhãn chủ đề, là thứ duy nhất xếp được chúng. Chương tiếp theo trình bày cách phương pháp được đưa tới người dùng.
+\noindent Với người đã có lịch sử, phương pháp đề xuất đứng đầu trên cả hai bộ khi mục tiêu là dự đoán truyện người đọc sẽ thêm vào danh sách, nhưng thua EASE khi chỉ tính truyện được chấm cao. Lợi thế đến từ nhiều thành phần nhỏ cộng lại, trong đó lịch sử gần được mô hình dùng nhiều nhất; nội dung gần như không thêm gì ở truyện đã có người đọc. Với người mới, tầng xếp hạng có lợi trên cả hai bộ, nhưng mức hơn trên Goodreads rất nhỏ. Với truyện mới, nội dung, nhất là nhãn chủ đề, là thứ duy nhất xếp được chúng. Chương tiếp theo trình bày cách phương pháp được đưa tới người dùng.
