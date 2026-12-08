@@ -16,7 +16,7 @@ import numpy as np
 
 OUT = Path("data/processed_v3/exp_rerank")
 ITEM = ("trend7", "trend30", "trend180", "ratio30", "growth", "first_seen",
-        "median_lag", "drop_rate")
+        "median_lag")
 USER = ("u_idle", "u_recent_n", "u_pop", "pop_gap", "u_item_age", "age_gap")
 RECENT = ("knn_last1", "knn_last3", "ease_decay", "rp3_decay", "session",
           "ease_recent")
@@ -28,9 +28,9 @@ PARAMS = {"objective": "lambdarank", "learning_rate": 0.03, "num_leaves": 31,
 
 
 def config(groups=(), windows=(80,), negatives=200, block=False, tag="",
-           **params):
+           exclude=(), **params):
     return {"groups": groups, "windows": windows, "negatives": negatives,
-            "block": block, "tag": tag, "params": params}
+            "block": block, "tag": tag, "exclude": exclude, "params": params}
 
 
 CONFIGS = {
@@ -52,6 +52,12 @@ CONFIGS = {
     "combo_slow": config(groups=ITEM + USER + RECENT, windows=(80, 70, 60),
                          block=True, negatives=500, learning_rate=0.015,
                          min_data_in_leaf=500),
+    "no_content": config(groups=ITEM + USER + RECENT, windows=(80, 70, 60),
+                         block=True, negatives=500,
+                         exclude=("theme_sim", "creator_sim", "art_sim",
+                                  "country_share")),
+    "no_art": config(groups=ITEM + USER + RECENT, windows=(80, 70, 60),
+                     block=True, negatives=500, exclude=("art_sim",)),
     "wide300": config(groups=ITEM + USER + RECENT, windows=(80, 70, 60),
                       block=True, negatives=500, tag="_n300"),
 }

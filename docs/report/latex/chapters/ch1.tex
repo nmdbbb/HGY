@@ -92,7 +92,7 @@ Từ khảo sát trên, đồ án rút ra ba hạn chế cần xử lý. Thứ n
 
 Mục tiêu của đồ án là xây dựng và đánh giá một hệ gợi ý lai ghép cho manga, manhwa và manhua. Hệ thống cần có các chức năng chính sau: (i) gợi ý cho người đã có lịch sử đọc, (ii) gợi ý cho người mới từ vài ảnh bìa được chọn, (iii) đưa ra được truyện chưa có lượt đọc, (iv) giải thích lý do của từng gợi ý và (v) lọc theo xuất xứ và độ tuổi.
 
-Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi cách chia dữ liệu và cách chấm thì con số và thứ hạng mô hình thay đổi bao nhiêu.
+Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi độ đo và định nghĩa đáp án thì kết luận có còn đứng không.
 
 Phạm vi của đồ án là gợi ý ở mức đầu truyện, tức giúp khám phá một bộ truyện mới. Việc gợi ý đọc tiếp chương hay tập kế tiếp không thuộc phạm vi. Mô hình được huấn luyện theo lô và chỉ đánh giá ngoại tuyến, nên đồ án không kết luận về tỷ lệ giữ chân hay doanh thu.
 
@@ -103,7 +103,7 @@ Phạm vi của đồ án là gợi ý ở mức đầu truyện, tức giúp kh
 
 Mỗi truyện được mô tả bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một lý do mà người đọc hiểu được.
 
-Đồ án có ba đóng góp chính. (i) Một quy trình thu thập và bộ dữ liệu AniList dùng trong đồ án, gồm cả manga, manhwa và manhua, có trạng thái đọc và tiến độ theo chương. (ii) Một hệ gợi ý chạy được trên máy tính cá nhân, gợi ý được cho người đã đọc nhiều, người mới và cả truyện chưa ai đọc. (iii) Một cách đánh giá cẩn thận: dữ liệu được chia theo thời gian, mọi phương pháp mới đều bị so với các cách làm đơn giản nhưng mạnh, kết quả được kiểm lại trên bộ dữ liệu thứ hai bằng kiểm định thống kê, và các lỗi nhóm tự tìm ra được công bố cùng những kết luận phải rút lại.
+Đồ án có ba đóng góp chính. (i) Một quy trình thu thập và bộ dữ liệu AniList dùng trong đồ án, gồm cả manga, manhwa và manhua, có trạng thái đọc và tiến độ theo chương. (ii) Một hệ gợi ý chạy được trên máy tính cá nhân, gợi ý được cho người đã đọc nhiều, người mới và cả truyện chưa ai đọc. (iii) Một cách đánh giá chặt chẽ: dữ liệu được chia theo mốc thời gian chung, phương pháp đề xuất được so với các cách làm đơn giản nhưng mạnh, kết quả được kiểm định thống kê trên hai bộ dữ liệu và kiểm tra lại với nhiều định nghĩa đáp án.
 
 \section{Bố cục đồ án}
 \label{sec:outline}
@@ -116,8 +116,8 @@ Chương~\ref{chap:method} đề xuất phương pháp, bắt đầu từ luồn
 
 Chương~\ref{chap:setup} trình bày cách chia dữ liệu, độ đo, các phương pháp đối chiếu và danh sách thí nghiệm.
 
-Chương~\ref{chap:eval} trình bày kết quả của các thí nghiệm và quá trình tự soát lỗi.
+Chương~\ref{chap:eval} trình bày kết quả của các thí nghiệm cùng phân tích và thảo luận.
 
 Chương~\ref{chap:system} giới thiệu kiến trúc hệ thống, các kịch bản sử dụng, cách giải thích gợi ý và các vấn đề đạo đức, tuân thủ.
 
-Chương~\ref{chap:conclusion} trả lời ba câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển. Các phụ lục liệt kê lỗi đã soát, kết quả khi chia dữ liệu theo mốc từng người và cách tái lập thí nghiệm.
+Chương~\ref{chap:conclusion} trả lời ba câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.

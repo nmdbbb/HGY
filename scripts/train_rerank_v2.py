@@ -1,11 +1,13 @@
-"""Chốt một cấu hình đã chọn trên validation rồi chấm test (thăm dò).
+"""Học và chấm bộ xếp hạng cuối cùng (phương pháp đề xuất).
 
     python scripts/train_rerank_v2.py rank --config combo500
+    python scripts/train_rerank_v2.py rank --config no_content
+    python scripts/train_rerank_v2.py rank --config no_art
     python scripts/train_rerank_v2.py test
 
 `rank` học 3 bộ xếp hạng trên mọi người của validation (chỉ import lightgbm).
-`test` học lại các nguồn trên toàn train và chấm test (không import lightgbm,
-vì thư viện OpenMP của nó đụng với torch).
+`test` học lại các nguồn trên toàn train rồi chấm test mọi cấu hình đã học
+(không import lightgbm, vì thư viện OpenMP của nó đụng với torch).
 """
 
 import argparse
@@ -24,7 +26,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from truyen_reco.models.rerank import History, TreeEnsemble
 
 SLICES = ("all", "warm", "sparse_user", "new_user")
+MAIN = "combo500"
+LABELS = {MAIN: "rerank", "no_content": "rerank_no_content",
+          "no_art": "rerank_no_art"}
 EMPTY = History(np.zeros(0, np.int64), np.zeros(0))
+DEPTH = 50
 START = time.monotonic()
 
 
@@ -40,9 +46,9 @@ def rank_stage(args):
     cfg = ev.CONFIGS[args.config]
     main = ev.tables(80, cfg["tag"])
     names = list(main["names"])
-    used = names[:22] + list(cfg["groups"])
+    used = [c for c in names[:22] + list(cfg["groups"]) if c not in cfg["exclude"]]
     columns = [names.index(c) for c in used]
-    forests, trees = [], []
+    forests, trees, gain = [], [], np.zeros(len(used))
     for seed in range(3):
         rng = np.random.default_rng(seed)
         parts, dev = [], []
@@ -75,38 +81,37 @@ def rank_stage(args):
         forests.append(TreeEnsemble(
             booster.dump_model(num_iteration=booster.best_iteration)))
         trees.append(booster.best_iteration)
-        log(f"seed {seed}: {booster.best_iteration} cây")
+        part = booster.feature_importance("gain", iteration=booster.best_iteration)
+        gain += part / part.sum() / 3
+        log(f"{args.config} seed {seed}: {booster.best_iteration} cây")
     args.work.mkdir(parents=True, exist_ok=True)
-    with open(args.work / "rankers.pkl", "wb") as handle:
+    with open(args.work / f"rankers_{args.config}.pkl", "wb") as handle:
         pickle.dump({"forests": forests, "features": used, "config": args.config,
-                     "block": cfg["block"], "per_source_tag": cfg["tag"],
-                     "trees": trees}, handle, protocol=5)
+                     "block": cfg["block"], "trees": trees,
+                     "gain": dict(zip(used, gain.tolist()))}, handle, protocol=5)
 
 
 def test_stage(args):
-    import exp_rerank_tables as tb
     from train_embedding import build_histories, load_state, preprocess_slices
 
     from truyen_reco.evaluation import metrics
     from truyen_reco.models.rerank import (
+        EXTRA,
         FEATURES,
+        Ensemble,
+        ExtraFeatures,
         MultiSource,
         build_histories_with_confidence,
+        dropped_before,
         item_content,
+        ranked_candidates,
     )
-
-    with open(args.work / "rankers.pkl", "rb") as handle:
-        bundle = pickle.load(handle)
-    per_source = int(bundle["per_source_tag"][2:] or 150)
-    all_names = list(FEATURES) + list(tb.EXTRA)
-    columns = [all_names.index(c) for c in bundle["features"]]
-    tb.DATA = args.data
 
     state = load_state(args.data)
     item_index, train, test = state["item_index"], state["train"], state["test"]
     cold, cut = state["cold_users"], state["cutoff"]
     content = item_content(state["facets"], state["media"], item_index, cut.year)
-    model = MultiSource(ease_reg=args.ease_reg, per_source=per_source).fit(
+    model = MultiSource(ease_reg=args.ease_reg).fit(
         train, item_index, cut, content, log=log)
 
     history, seed, holdout = build_histories(train, cold, item_index)
@@ -124,76 +129,74 @@ def test_stage(args):
     for user, positions in seed.items():
         with_conf[user] = History(np.asarray(positions), np.ones(len(positions)))
 
-    users = set()
-    for frame in slices.values():
-        users.update(frame["user"].unique())
-    extra = tb.Extra(model, train, item_index, cut, users)
-    reverse = {v: k for k, v in item_index.items()}
-    cache = {}
+    dropped = dropped_before(args.data / "interactions.parquet", item_index, cut)
+    extra = ExtraFeatures(model, train, item_index, cut, dropped, log=log)
 
-    def recommend(user, _items):
-        if user not in cache:
-            past = with_conf.get(user, EMPTY)
-            if not len(past.positions):
-                values = model.pop_score.astype(np.float64)
-                top = np.argsort(-values, kind="stable")[:10]
+    names = list(FEATURES) + list(EXTRA)
+    blobs = {}
+    for path in sorted(args.work.glob("rankers_*.pkl")):
+        with open(path, "rb") as handle:
+            bundle = pickle.load(handle)
+        ranker = Ensemble(bundle["forests"],
+                          [names.index(c) for c in bundle["features"]])
+        blobs[LABELS[bundle["config"]]] = (
+            {"sources": model, "extra": extra, "ranker": ranker,
+             "block": bundle["block"]}, bundle)
+
+    popular = np.argsort(-model.pop_score, kind="stable")[:DEPTH + 10]
+    users = sorted(set().union(*(set(f["user"]) for f in slices.values())))
+    lists = {label: {} for label in blobs}
+    for done, user in enumerate(users):
+        past = with_conf.get(user, EMPTY)
+        if user in seed_times:
+            times, known = seed_times[user], None   # chưa biết họ đã bỏ gì
+        else:
+            times = extra.times.get(user, np.zeros(0))[-len(past.positions):]
+            known = user
+        for label, (blob, _) in blobs.items():
+            if len(past.positions):
+                ids, scores = ranked_candidates(blob, past, times, known)
+                top = ids[np.argsort(-scores, kind="stable")[:DEPTH]].tolist()
             else:
-                times = (seed_times[user] if user in seed_times
-                         else extra.times[user][-len(past.positions):])
-                ids, table, _ = model.candidates(past)
-                full = np.hstack([table, extra.table(past, ids, times)])
-                matrix = full[:, columns]
-                scores = sum(f.predict(matrix) for f in bundle["forests"])
-                if bundle["block"] and user not in seed_times:
-                    gone = np.isin(ids, extra.dropped.get(user, []))
-                    scores = np.where(gone, -np.inf, scores)
-                top = ids[np.argsort(-scores, kind="stable")[:10]]
-            cache[user] = [reverse[int(i)] for i in top]
-        return cache[user]
+                top = []
+            if len(top) < DEPTH:
+                seen = set(past.positions.tolist()) | set(top)
+                top += [int(i) for i in popular if i not in seen][:DEPTH - len(top)]
+            lists[label][user] = top
+        if done % 2000 == 1999:
+            log(f"  {done + 1:,}/{len(users):,} người")
 
-    report = {"config": bundle["config"], "trees": bundle["trees"],
-              "ghi_chu": "thăm dò: test đã được xem nhiều lần trước đó",
-              "slices": {}}
-    per_user, lists = {}, {}
-    for name in SLICES:
-        got = metrics.evaluate(recommend, slices[name], combined, k=10,
-                               max_users=10**9, catalog_size=len(item_index),
-                               return_per_user=True)
-        values = got.pop("per_user")
-        order = sorted(values)
-        per_user[f"rerank_v2|{name}"] = np.array([values[u][0] for u in order])
-        per_user[f"rerank_v2_hit|{name}"] = np.array([values[u][2] for u in order])
-        # cùng thứ tự với per_user.npz, không kèm mã người đọc
-        lists[name] = [cache[u] for u in order]
-        report["slices"][name] = {
-            "ndcg": got["ndcg"], "recall": got["recall"],
-            "hit_rate": got["hit_rate"], "coverage": got["coverage"],
-            "n_users": len(order)}
-        log(f"TEST {name}: ndcg {got['ndcg']:.4f} hit {got['hit_rate']:.3f} "
-            f"coverage {got['coverage']:.3f} n {len(order)}")
+    reverse = {v: k for k, v in item_index.items()}
+    report = {"methods": {}, "rankers": {}}
+    per_user = {}
+    for label, (_, bundle) in blobs.items():
+        report["rankers"][label] = {"features": bundle["features"],
+                                    "trees": bundle["trees"],
+                                    "gain": bundle["gain"]}
 
-    if args.compare:
-        old = np.load(args.compare)
+        def recommend(user, _items, chosen=lists[label]):
+            return [reverse[i] for i in chosen[user][:10]]
+
+        row = report["methods"][label] = {}
         for name in SLICES:
-            diff = per_user[f"rerank_v2|{name}"] - old[f"rerank|{name}"]
-            rng = np.random.default_rng(0)
-            means = np.array([diff[rng.integers(0, len(diff), len(diff))].mean()
-                              for _ in range(2000)])
-            low, high = np.percentile(means, [2.5, 97.5])
-            report["slices"][name]["vs_cu"] = {
-                "cu": float(old[f"rerank|{name}"].mean()),
-                "diff": float(diff.mean()), "ci": [float(low), float(high)]}
-            log(f"  {name}: cũ {old[f'rerank|{name}'].mean():.4f} "
-                f"Δ{diff.mean():+.4f} [{low:+.4f},{high:+.4f}]")
+            got = metrics.evaluate(recommend, slices[name], combined, k=10,
+                                   max_users=10**9, catalog_size=len(item_index),
+                                   return_per_user=True)
+            values = got.pop("per_user")
+            per_user[f"{label}|{name}"] = np.array(
+                [values[u][0] for u in sorted(values)])
+            row[name] = {"ndcg": got["ndcg"], "recall": got["recall"],
+                         "hit_rate": got["hit_rate"],
+                         "coverage": got["coverage"], "n_users": len(values)}
+        log(f"TEST {label:<18}" + "  ".join(
+            f"{s}={row[s]['ndcg']:.4f}" for s in SLICES))
 
     np.savez_compressed(args.work / "per_user.npz", **per_user)
-    # danh sách gợi ý theo lát (để tính thêm chỉ số): chỉ nằm cục bộ
-    with open(args.work / "top10.pkl", "wb") as handle:
-        pickle.dump(lists, handle, protocol=5)
-    with open(args.work / "model_v2.pkl", "wb") as handle:
-        pickle.dump({"sources": model, "rankers": bundle["forests"],
-                     "features": bundle["features"], "block": bundle["block"]},
-                    handle, protocol=5)
+    # danh sách gợi ý theo người và gói phục vụ: chỉ nằm cục bộ
+    np.savez_compressed(args.work / "recs.npz", users=np.array(users),
+                        items=np.array([lists["rerank"][u] for u in users]))
+    with open(args.work / "model.pkl", "wb") as handle:
+        pickle.dump(blobs["rerank"][0], handle, protocol=5)
     (args.work / "rerank_v2.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -201,15 +204,14 @@ def test_stage(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=("rank", "test"))
-    parser.add_argument("--config", default="combo500")
+    parser.add_argument("--config", default=MAIN, choices=list(LABELS))
     parser.add_argument("--tables", type=Path,
-                        default=Path("data/processed_v3/exp_rerank"))
-    parser.add_argument("--data", type=Path, default=Path("data/processed"))
+                        default=Path("data/processed_v3/fix/exp_ani"))
+    parser.add_argument("--data", type=Path,
+                        default=Path("data/processed_v3/fix/ani"))
     parser.add_argument("--work", type=Path,
-                        default=Path("data/processed_v3/rerank_v2"))
+                        default=Path("data/processed_v3/fix/v2_ani"))
     parser.add_argument("--ease-reg", type=float, default=800.0)
-    parser.add_argument("--compare", type=Path,
-                        help="per_user.npz của bản cũ để so ghép cặp")
     args = parser.parse_args()
     (rank_stage if args.stage == "rank" else test_stage)(args)
 

@@ -32,7 +32,7 @@
 \noindent API gồm \id{GET /onboarding} (lưới bìa), \id{POST /recommend} (danh sách kèm lý do và engine thực dùng, nhận thêm tham số \id{discovery} cho núm khám phá) và \id{GET /health}. Chế độ mặc định là hệ xếp hạng nhiều nguồn (Mục~\ref{sec:rerank}); thiếu tệp mô hình thì hệ rơi về hệ hai tầng ALS và nội dung. Mô hình cây được xuất thành mảng và chấm bằng numpy, nên máy phục vụ không cần \id{lightgbm} (thư viện này xung đột đa luồng với \id{torch} trên macOS).
 
 \section{Kịch bản sử dụng}
-\noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. Nút chọn nhịp ``ngắn/dài'' không có tác dụng lên kết quả đã được bỏ. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn. Các ảnh trong mục này được chụp từ demo chạy trên dữ liệu AniList.
+\noindent Demo có hai chế độ: người mới (chọn bìa) và người đọc mẫu lấy từ train, giao diện chỉ hiện số thứ tự chứ không hiện mã người dùng. Truyện 18+ bị loại ở lưới bìa, ở gợi ý và ở tên truyện nêu trong lời giải thích. Bộ lọc nước áp trên toàn bộ điểm trước khi lấy top-$k$ nên vẫn đủ số lượng. API giới hạn \id{top\_k} từ $1$ đến $50$, lưới bìa từ $1$ đến $48$ và tối đa $100$ truyện đã chọn. Các ảnh trong mục này được chụp từ demo chạy phương pháp đề xuất trên dữ liệu AniList; ảnh bìa chỉ dùng để hiển thị, dựng lưới chọn và mô tả độ giống nét vẽ, không tham gia xếp hạng.
 \subsection{Người đọc mới}
 \noindent Người mới chọn vài bìa và nhận ngay danh sách kèm lý do (Hình~\ref{fig:demo-cold}).
 \begin{figure}[htbp]\centering
@@ -40,7 +40,7 @@
   \caption{Gợi ý cho người đọc mới}
   \label{fig:demo-cold}
 \end{figure}
-\noindent Sau ba lựa chọn (đánh dấu trên lưới), hai gợi ý đầu danh sách gắn với hai lựa chọn khác nhau. Gợi ý thứ nhất, \textit{Tokyo Ghoul}, là phần trước của \textit{Tokyo Ghoul:re} vừa chọn: đúng hành vi đọc chung nhưng ít giá trị khám phá, cùng hiện tượng truyện cùng bộ đã bàn ở Chương~\ref{chap:eval}.
+\noindent Sau ba lựa chọn (đánh dấu trên lưới), hai gợi ý đầu danh sách gắn với hai lựa chọn khác nhau. Gợi ý thứ nhất, \textit{Tokyo Ghoul}, là phần trước của \textit{Tokyo Ghoul:re} vừa chọn: đúng hành vi đọc chung nhưng ít giá trị khám phá, cùng hiện tượng truyện cùng bộ đã bàn ở Mục~\ref{sec:discussion}.
 \subsection{Người đọc có lịch sử}
 \noindent Với người đã có lịch sử, lý do nêu đúng một truyện họ đã đọc (Hình~\ref{fig:demo-history}).
 \begin{figure}[H]\centering
@@ -50,7 +50,7 @@
 \end{figure}
 \noindent Người đọc mẫu này có $200$ truyện trong lịch sử, giao diện chỉ hiện sáu bìa. Truyện được nêu trong lý do không nằm trong sáu bìa đó, vì lý do được chọn theo độ đọc chung trên toàn bộ lịch sử chứ không theo truyện nổi bật nhất.
 \subsection{Làn truyện mới}
-\noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS (đơn giản hơn bộ xếp học trộn, vốn đạt $0{,}105$ ở Chương~\ref{chap:eval}), đạt NDCG@10 $0{,}093$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do rò rỉ đã nêu ở Chương~\ref{chap:eval}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
+\noindent Truyện chưa có lượt đọc không thể cạnh tranh trong danh sách chính vì mọi tín hiệu hành vi của chúng bằng không, nên demo đặt chúng ở một làn riêng (Hình~\ref{fig:demo-new}). Làn này dùng phép hồi quy từ chủ đề và người sáng tác sang không gian ALS (đơn giản hơn bộ xếp học trộn, vốn đạt $0{,}106$ ở Mục~\ref{sec:res-newitem}), đạt NDCG@10 $0{,}094$ trên $3.331$ người và $572$ truyện mới, và không dùng ảnh bìa vì lý do đã nêu ở Mục~\ref{sec:data-issues}. Vì truyện mới chưa được người đọc nào sàng lọc, làn này loại thêm thể loại Ecchi bên cạnh nhãn 18+.
 \begin{figure}[H]\centering
   \smartimage[0.9\textwidth]{assets/demo-truyen-moi.png}{Ảnh demo: làn truyện mới}
   \caption{Làn truyện mới, chưa ai đọc}
@@ -65,7 +65,7 @@
   \caption{Cùng người đọc mẫu của Hình~\ref{fig:demo-history}, núm đặt ở $0{,}4$}
   \label{fig:demo-discovery}
 \end{figure}
-\noindent So với Hình~\ref{fig:demo-history}, truyện đầu danh sách đã đổi và vị trí thứ hai là một truyện trước đó không có mặt; với người đọc này, sáu trong mười gợi ý được thay. Mức thay đổi phụ thuộc người đọc: với người mới ở Hình~\ref{fig:demo-cold}, chỉ ba truyện được thay (Bảng~\ref{tab:demo-knob}).
+\noindent So với Hình~\ref{fig:demo-history}, truyện đầu danh sách đã đổi và vị trí thứ hai là một truyện trước đó không có mặt; với người đọc này, năm trong mười gợi ý được thay và trung vị số người đọc của danh sách giảm từ $530$ còn $247$. Mức thay đổi phụ thuộc người đọc: với người mới ở Hình~\ref{fig:demo-cold}, chỉ ba truyện được thay (Bảng~\ref{tab:demo-knob}).
 \begin{table}[H]\centering\small
   \caption{Mười gợi ý cho người mới ở hai mức của núm khám phá; cột số là số người đọc truyện đó trong tập huấn luyện}
   \label{tab:demo-knob}
@@ -74,21 +74,21 @@
     Hạng & $\lambda = 0$ & Số người & $\lambda = 0{,}4$ & Số người \\
     \midrule
     1 & Tokyo Ghoul & 1.354 & Tokyo Ghoul & 1.354 \\
-    2 & Solo Leveling & 3.030 & Bleach & 1.168 \\
-    3 & Berserk & 1.400 & Berserk & 1.400 \\
-    4 & Bleach & 1.168 & Hunter x Hunter & 836 \\
-    5 & Omniscient Reader & 2.331 & Omniscient Reader & 2.331 \\
-    6 & Chainsaw Man & 2.226 & Solo Leveling & 3.030 \\
-    7 & Jujutsu Kaisen & 1.829 & My Hero Academia & 1.303 \\
-    8 & Hunter x Hunter & 836 & Attack on Titan & 1.240 \\
-    9 & Demon Slayer & 1.580 & The God of High School & 679 \\
-    10 & One-Punch Man & 1.519 & Demon Slayer & 1.580 \\
+    2 & Solo Leveling & 3.030 & Jujutsu Kaisen Modulo & 619 \\
+    3 & Chainsaw Man & 2.226 & Chainsaw Man & 2.226 \\
+    4 & Omniscient Reader & 2.331 & Solo Leveling & 3.030 \\
+    5 & One Piece & 1.623 & Tower of God: Urek Mazino & 124 \\
+    6 & Jujutsu Kaisen Modulo & 619 & Kagurabachi & 1.014 \\
+    7 & Kagurabachi & 1.014 & Hunter x Hunter & 836 \\
+    8 & Bleach & 1.168 & Jujutsu Kaisen 0 & 725 \\
+    9 & Berserk & 1.400 & Omniscient Reader & 2.331 \\
+    10 & My Hero Academia & 1.303 & Bleach & 1.168 \\
     \midrule
-    \multicolumn{2}{l}{Trung vị số người đọc} & 1.549 & & 1.328 \\
+    \multicolumn{2}{l}{Trung vị số người đọc} & 1.377 & & 1.091 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\noindent Ba truyện bị thay đều có hơn $1.500$ người đọc, còn ba truyện thế chỗ có ít người đọc hơn. Dù vậy cả danh sách vẫn gồm truyện quen thuộc: khi ba lựa chọn đầu vào đều rất phổ biến, núm ở mức vừa phải không biến danh sách thành truyện ít tên tuổi. Đây là minh hoạ trên một trường hợp, số đo trên toàn tập kiểm tra là Bảng~\ref{tab:discovery}.
+\noindent Ba truyện bị thay đều có từ $1.300$ người đọc trở lên, còn ba truyện thế chỗ có dưới $900$. Phần lớn danh sách của người mới này vẫn gồm truyện quen thuộc: khi ba lựa chọn đầu vào đều rất phổ biến, núm ở mức vừa phải không biến danh sách thành truyện ít tên tuổi. Đây là minh họa trên hai trường hợp, số đo trên toàn tập kiểm tra là Bảng~\ref{tab:discovery}.
 
 \subsection{Lọc theo nước xuất xứ}
 \noindent Khi chỉ chọn manhua, danh sách vẫn đủ mười truyện (Hình~\ref{fig:demo-filter}).
@@ -97,7 +97,7 @@
   \caption{Lọc trước khi cắt danh sách}
   \label{fig:demo-filter}
 \end{figure}
-\noindent Hai truyện đầu trong ảnh có độ giống nét vẽ rất khác nhau ($63\%$ và $0\%$) nhưng đều được gợi. Dòng ``độ giống nội dung'' chỉ mô tả truyện được gợi so với gu đã đọc, không phải cách mô hình tính điểm. Truyện thứ ba trong ảnh có lý do kiểu khác (giống về nhịp truyện) vì không có truyện nào trong lịch sử đủ độ đọc chung với nó.
+\noindent Hai truyện đầu trong ảnh có độ giống nét vẽ rất khác nhau ($41\%$ và $0\%$) nhưng đều được gợi. Dòng ``độ giống nội dung'' chỉ mô tả truyện được gợi so với gu đã đọc, không phải cách mô hình tính điểm. Truyện thứ hai trong ảnh có lý do kiểu khác (gần về chủ đề) vì không có truyện nào trong lịch sử đủ độ đọc chung với nó.
 
 \section{Giải thích gợi ý}
 \noindent Ở chế độ mặc định, mỗi gợi ý nêu một truyện cụ thể trong lịch sử: ``Nhiều người đọc \textit{One Piece} (bạn đã chọn) cũng đọc bộ này''. Truyện được nêu là truyện có độ đồng đọc cao nhất với truyện được gợi, tức đúng một trong các tín hiệu mô hình dùng, kèm độ giống nội dung theo từng mặt. Khi không có truyện nào như vậy (thường gặp ở truyện ít người đọc), lý do chuyển sang mặt nội dung gần nhất với một truyện đã đọc. Đây vẫn là \textbf{giải thích một phần}: mô hình xếp hạng còn dùng nhiều tín hiệu khác, và lời giải thích chưa được khảo sát với người dùng.
@@ -110,6 +110,8 @@
 \noindent Về công bằng giữa các xuất xứ, manhua thưa dữ liệu nhất và dễ bị phương pháp thiên về phổ biến đẩy xuống. Bộ lọc nước và núm khám phá cho người đọc chủ động chọn, nhưng không sửa được thiên lệch này.
 
 \section{Kiểm thử và độ trễ}
+\noindent\pending{Bảng độ trễ là số của mô hình trước, sẽ đo lại khi máy rảnh.} % TAM
+
 \noindent Bảng~\ref{tab:latency} đo trên máy phát triển (8 nhân, 8~GB RAM, chỉ CPU) lúc không chạy huấn luyện. Hai dòng đầu gọi thẳng lớp dịch vụ với người đọc mẫu, dòng cuối gửi yêu cầu HTTP của người mới tới API đang chạy trên cùng máy.
 \begin{table}[H]\centering\small
   \caption{Độ trễ phục vụ (mili giây)}
@@ -124,7 +126,7 @@
     \bottomrule
   \end{tabular}
 \end{table}
-\noindent Mọi phép đo đều thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ mất khoảng $4$ giây. Đây là phép đo nhỏ, tuần tự, không phải kiểm thử tải. Kho mã có $140$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
+\noindent Mọi phép đo đều thấp hơn nhiều so với ngưỡng $300$~ms; nạp dịch vụ mất khoảng $4$ giây. Đây là phép đo nhỏ, tuần tự, không phải kiểm thử tải. Kho mã có $141$ kiểm thử tự động cho dữ liệu, mô hình, đánh giá, phục vụ và API, chạy trên CI cùng với kiểm tra phong cách mã.
 
 \section*{Kết chương}
 \noindent Hệ thống chạy được trên một máy tính cá nhân không có GPU và trả lời trong vài chục mili giây. Chương cuối tổng kết các câu trả lời và những gì còn bỏ ngỏ.

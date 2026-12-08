@@ -22,6 +22,7 @@ from truyen_reco.models.rerank import (
     History,
     build_histories_with_confidence,
     discovery_scores,
+    ranked_candidates,
 )
 from truyen_reco.models.two_tower import RoutedTwoTower, ServedTwoTower
 
@@ -261,13 +262,17 @@ class RecommenderService:
                       discovery=0.0):
         """Xếp hạng nhiều nguồn. Lý do là truyện trong lịch sử có nhiều người
         đọc chung nhất với truyện được gợi (đúng tín hiệu nguồn láng giềng)."""
-        sources, ranker = self.rerank["sources"], self.rerank["ranker"]
+        sources, extra_features = self.rerank["sources"], self.rerank.get("extra")
         past = self.rerank_history.get(user_id)
+        times = known = None
         if past is None:
             past = History(np.asarray(history, dtype=np.int64),
                            np.ones(len(history)))
-        ids, table, _ = sources.candidates(past, blocked=blocked,
-                                           allowed=allowed)
+        elif extra_features is not None:
+            times = extra_features.times[user_id][-len(past.positions):]
+            known = user_id
+        ids, scores = ranked_candidates(self.rerank, past, times, known,
+                                        blocked=blocked, allowed=allowed)
         if len(ids) < k:  # bộ lọc hẹp: bù bằng truyện phổ biến được phép
             extra = masked_top_k(sources.pop_score, allowed,
                                  blocked | set(ids.tolist()), k - len(ids))
@@ -275,7 +280,6 @@ class RecommenderService:
             extra = np.zeros(0, dtype=int)
         order = ids
         if len(ids):
-            scores = ranker.predict(table)
             if discovery > 0:
                 scores = discovery_scores(scores, self.read_counts[ids],
                                           discovery)

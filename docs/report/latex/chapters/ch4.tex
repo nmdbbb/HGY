@@ -41,12 +41,9 @@
 \noindent Số người trong phần kiểm tra của AniList lớn hơn trong phần học vì có những người chỉ bắt đầu ghi danh sách sau mốc.
 
 \subsection{Tập kiểm định}
-\noindent Mọi siêu tham số được chọn trên một \textit{tập kiểm định} (validation) cắt từ phần học, nên phần kiểm tra không tham gia vào việc chọn tham số. Mốc kiểm định đặt tại phân vị $80$ của thời điểm trong phần học, ứng với ngày 12/03/2026 trên AniList và 15/07/2015 trên Goodreads. Ngoài ra, $700$ người được tách ra để đóng vai người mới trong quá trình học tầng xếp hạng (Mục~\ref{sec:training}).
+\noindent Siêu tham số và cấu hình của phương pháp đề xuất được chọn trên một \textit{tập kiểm định} (validation) cắt từ phần học, nên phần kiểm tra không tham gia vào việc chọn. Mốc kiểm định đặt tại phân vị $80$ của thời điểm trong phần học, ứng với ngày 12/03/2026 trên AniList và 15/07/2015 trên Goodreads. Dữ liệu huấn luyện của tầng xếp hạng (Mục~\ref{sec:training}) lấy thêm hai mốc ở phân vị $70$ và $60$; $700$ người được tách ra để đóng vai người mới, và trên Goodreads mỗi mốc dùng tối đa $3.000$ người đã có lịch sử.
 
-\noindent Sau khi chọn tham số và học tầng xếp hạng, các nguồn ứng viên được học lại trên toàn bộ phần học rồi mới chấm trên phần kiểm tra. Bộ xếp hạng cho truyện mới được học theo cùng nguyên tắc, trong đó truyện chỉ xuất hiện sau mốc kiểm định đóng vai truyện mới.
-
-\subsection{Cách chia theo mốc từng người}
-\noindent Cách chia phụ lấy $70\%$ tương tác đầu của mỗi người để học, $10\%$ kế tiếp để chỉnh tham số và $20\%$ cuối làm đáp án. Cách này chỉ được dùng để khảo sát ảnh hưởng của cách chia lên kết quả. Số liệu của hai cách chia không so trực tiếp được với nhau, do khác cả định nghĩa nhãn dương, ngưỡng lọc và tập truyện được xếp hạng.
+\noindent Để đo đóng góp của từng thành phần, một nhóm cố định (trên AniList gồm $1.108$ người đã có lịch sử và $300$ người mới) được giữ riêng khỏi việc học. Sau khi chọn cấu hình, mô hình cuối được học trên toàn bộ người của tập kiểm định, các nguồn được học lại trên toàn bộ phần học rồi mới chấm trên phần kiểm tra. Bộ xếp hạng cho truyện mới được học theo cùng nguyên tắc, trong đó truyện chỉ xuất hiện sau mốc kiểm định đóng vai truyện mới.
 
 \section{Lát đánh giá}
 \label{sec:slices}
@@ -145,7 +142,7 @@
 \subsection{Kiểm định thống kê}
 \noindent Chênh lệch giữa hai phương pháp được kiểm định bằng bootstrap ghép cặp theo người đọc. Tập người được lấy mẫu lại có hoàn lại $10.000$ lần; mỗi lần tính hiệu trung bình NDCG@10 của hai phương pháp trên cùng những người được chọn. Khoảng tin cậy $95\%$ lấy theo phân vị của các hiệu này, còn giá trị $p$ hai phía được ước lượng từ tỉ lệ hiệu đổi dấu, có cộng một vào tử và mẫu để không bao giờ bằng $0$.
 
-\noindent Do một lần so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ họ phép so cùng loại, gồm mọi đối thủ và mọi lát được xét trong lần đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ. Riêng biến thể discover của mô hình hai tháp được huấn luyện với ba hạt giống, NDCG của mỗi người được lấy trung bình qua ba lần trước khi kiểm định.
+\noindent Do một lần so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ họ phép so cùng loại, gồm mọi đối thủ và mọi lát được xét trong lần đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ.
 
 \section{Phương pháp đối chiếu}
 \label{sec:baselines}
@@ -176,14 +173,11 @@
 \end{table}
 \noindent Tất cả các phương pháp ở Bảng~\ref{tab:baselines} đều dựa trên hành vi nên không xếp được truyện mới. Session-KNN dùng đúng công thức của nguồn ``đọc gần đây''; số truyện $10$ là giá trị cho điểm cao nhất trên phần kiểm tra trong ba giá trị thử $\{2, 5, 10\}$, một lựa chọn có lợi cho phương pháp đối chiếu.
 
-\subsection{Hệ hai tầng ban đầu}
-\noindent Phiên bản đầu tiên của hệ thống dùng ALS lấy $400$ ứng viên, sau đó xếp lại bằng điểm ALS cộng độ giống từng mặt nội dung với hồ sơ người đọc, có phạt các truyện trùng người sáng tác. Giới hạn của thiết kế này là truyện không lọt vào tập ứng viên thì không thể được gợi ý: ở lần đo đầu, chỉ $35{,}6\%$ truyện trong đáp án nằm trong $400$ ứng viên đó.
-
 \subsection{Mô hình hai tháp}
 \label{sec:twotower}
-\noindent Đây là mô hình học sâu đầu tiên của nhóm cho bài toán lai ghép. Nó được thiết kế để chấm toàn danh mục và theo kịp thời điểm, vì $82{,}4\%$ đáp án ở lần đo đầu là truyện người đọc vừa bắt đầu. Một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều.
+\noindent Mô hình hai tháp là đại diện cho hướng học sâu lai ghép giữa hành vi và nội dung. Nó chấm được toàn danh mục: một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều.
 
-\noindent Vector truyện là tổng của vector định danh $\mathbf{e}_i$ và phép chiếu của vector nội dung $\mathbf{f}_i \in \mathbb{R}^{220}$, ghép từ bốn mặt ở Mục~\ref{sec:facets}:
+\noindent Vector truyện là tổng của vector định danh $\mathbf{e}_i$ và phép chiếu của vector nội dung $\mathbf{f}_i \in \mathbb{R}^{218}$, ghép từ bốn mặt ở Mục~\ref{sec:facets} (trên AniList, khối nét vẽ bằng không):
 \begin{equation}
   \mathbf{v}_i = o_i\,\mathbf{e}_i + A\,\mathbf{f}_i ,
 \end{equation}
@@ -204,22 +198,7 @@
 \end{equation}
 \noindent Số hạng $\log q$ hiệu chỉnh việc truyện phổ biến được rút làm mẫu âm nhiều hơn~\cite{yi2019,khrylchenko2025}. Theo ý tưởng DropoutNet~\cite{volkovs2017}, vector định danh bị bỏ ngẫu nhiên với tỉ lệ $20\%$ và phần riêng $\delta_u$ của cổng với tỉ lệ $30\%$. Mô hình được tối ưu bằng Adam, tốc độ học $5\cdot10^{-3}$ giảm theo hàm cosine.
 
-\noindent Mô hình có bốn chế độ như ở Bảng~\ref{tab:engines}. Luật chọn chế độ của \id{auto} được đặt sau khi đã xem điểm trên phần kiểm tra, nên là một lựa chọn thiết kế chứ chưa phải kết quả đã được kiểm chứng.
-\begin{table}[H]
-  \centering\small
-  \caption{Bốn chế độ của mô hình hai tháp}
-  \label{tab:engines}
-  \begin{tabularx}{\textwidth}{L{2.2cm} C{2.3cm} C{1.4cm} C{1.4cm} Y}
-    \toprule
-    \textbf{Chế độ} & \textbf{Số hạng thời điểm} & \textbf{logQ} & \textbf{Cổng} & \textbf{Dùng cho}\\
-    \midrule
-    feed & có & có & không & Sở thích kết hợp độ phổ biến\\
-    gated & có & có & có & Mức ưa truyện phổ biến riêng cho từng người\\
-    auto & \multicolumn{3}{c}{chọn giữa hai chế độ trên} & feed cho người chưa có lịch sử, gated cho người đã có\\
-    discover & không & không & không & Khám phá và truyện mới\\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\noindent Hai phiên bản được huấn luyện: bản không có cổng, tức $g_u = 1$, và bản có cổng theo người. Khi chấm, người chưa có lịch sử dùng bản thứ nhất, người đã có lịch sử dùng bản thứ hai; trong các bảng kết quả, hệ ghép này được gọi là ``Hai tháp''.
 
 \subsection{Phương pháp đối chiếu cho truyện mới}
 \noindent Lọc cộng tác thuần cho mọi truyện mới điểm $0$, nên việc vượt nó không mang thông tin. Bộ xếp hạng cho truyện mới được so với năm phương pháp ở Bảng~\ref{tab:newbaselines}, đều có khả năng xếp truyện chưa có lượt đọc.
@@ -252,18 +231,16 @@
     \toprule
     \textbf{TN} & \textbf{Câu hỏi} & \textbf{Dữ liệu} & \textbf{Mục trình bày}\\
     \midrule
-    1 & Với người đã có lịch sử, phương pháp nào tốt nhất và kết quả có lặp lại không & AniList, Goodreads & \ref{sec:res-history}\\
-    2 & Người mới được lợi bao nhiêu & AniList, Goodreads & \ref{sec:res-newuser}\\
-    3 & Kết quả có ý nghĩa gì với người đọc và nền tảng & AniList, Goodreads & \ref{sec:res-value}\\
-    4 & Kết luận có đổi khi đổi độ đo và định nghĩa đáp án không & AniList & \ref{sec:measure}\\
-    5 & Còn cải thiện được bao nhiêu & AniList, Goodreads & \ref{sec:improve}\\
-    6 & Nội dung giúp được gì ở truyện mới và truyện cũ & AniList, Goodreads & \ref{sec:res-newitem}, \ref{sec:res-content}\\
-    7 & Mô hình hai tháp đứng ở đâu & AniList, Goodreads & \ref{sec:res-twotower}\\
-    8 & Cách chia dữ liệu ảnh hưởng đến con số bao nhiêu & Goodreads & \ref{sec:res-split}\\
+    1 & Với người đã có lịch sử, phương pháp đề xuất đứng ở đâu và kết quả có lặp lại không & AniList, Goodreads & \ref{sec:res-history}\\
+    2 & Kết luận có đổi khi đổi độ đo và định nghĩa đáp án không & AniList & \ref{sec:measure}\\
+    3 & Thành phần nào của phương pháp tạo ra kết quả & AniList, Goodreads & \ref{sec:ablation}\\
+    4 & Người mới được lợi bao nhiêu & AniList, Goodreads & \ref{sec:res-newuser}\\
+    5 & Nội dung giúp được gì ở truyện mới & AniList, Goodreads & \ref{sec:res-newitem}\\
+    6 & Kết quả có ý nghĩa gì với người đọc và nền tảng & AniList, Goodreads & \ref{sec:res-value}\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Hệ xếp hạng nhiều nguồn được đề xuất sau khi mô hình hai tháp đã được chấm và thua các phương pháp đơn lẻ, và phần kiểm tra của cách chia chính đã được xem nhiều lần. Vì vậy kết quả của hệ này, cùng các thí nghiệm 4 và 5, mang tính thăm dò; muốn xác nhận cần dữ liệu mới chưa được dùng.
+\noindent Cấu hình của phương pháp đề xuất được chọn hoàn toàn trên tập kiểm định. Tuy vậy, phần kiểm tra đã được xem trong quá trình phát triển hệ thống, nên các kết quả trên nó mang tính thăm dò; muốn xác nhận cần dữ liệu mới chưa được dùng. Riêng hai lựa chọn của phương pháp đối chiếu, gồm số truyện của Session-KNN và quy tắc ghép hai bản hai tháp, được quyết theo điểm trên phần kiểm tra; cả hai đều có lợi cho phương pháp đối chiếu.
 
 \section*{Kết chương}
 \noindent Chương này đã mô tả cách chia dữ liệu, các lát đánh giá, độ đo, cách kiểm định và các phương pháp đối chiếu. Chương tiếp theo trình bày kết quả theo đúng danh sách thí nghiệm ở Bảng~\ref{tab:experiments}.

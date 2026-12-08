@@ -13,22 +13,22 @@
     \toprule
     \textbf{Mã} & \textbf{Trả lời được} & \textbf{Còn bỏ ngỏ}\\
     \midrule
-    RQ1 & Nội dung quyết định khả năng xếp truyện mới. Ở truyện đã có người đọc, nó không giúp gì trên AniList và giúp khoảng $4$--$10\%$ trên Goodreads. Nét vẽ bìa có tín hiệu nhỏ ở truyện mới và không có gì ở truyện đã có người đọc. & Đặc trưng ảnh học sẵn; bìa cho toàn bộ danh mục AniList\\
+    RQ1 & Nội dung, chủ yếu là nhãn chủ đề, quyết định khả năng xếp truyện mới. Ở truyện đã có người đọc, nó không tạo khác biệt trên AniList và giúp khoảng $4$--$10\%$ trên Goodreads. & Đặc trưng ảnh học sẵn; bìa cho toàn bộ danh mục AniList\\
     \addlinespace
-    RQ2 & Việc hệ nhiều nguồn đứng đầu ở người đã có lịch sử lặp lại trên cả hai bộ. Thứ hạng giữa các đối thủ đơn giản và kết quả ở người mới thì không lặp lại. & Bộ dữ liệu thứ ba, cùng định nghĩa phản hồi\\
+    RQ2 & Phương pháp đề xuất đứng đầu ở người đã có lịch sử trên cả hai bộ. Thứ hạng giữa các phương pháp đối chiếu và kết quả ở người mới thì không lặp lại. & Bộ dữ liệu thứ ba, cùng định nghĩa phản hồi\\
     \addlinespace
-    RQ3 & Đổi rất nhiều: riêng việc loại truyện cùng bộ làm giảm $35$--$38\%$ điểm lọc cộng tác. & Tách ảnh hưởng của khác biệt nhãn giữa hai bộ (L4)\\
+    RQ3 & Kết luận đứng vững khi đổi độ đo chính xác và khi bỏ các đợt thêm hàng loạt, nhưng đảo chiều khi đáp án chỉ gồm truyện được chấm cao. & Tách ảnh hưởng của việc điểm được chụp lúc thu thập\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\noindent Về sản phẩm, kết quả dùng được ngay là hệ xếp hạng nhiều nguồn: trên AniList, tỉ lệ người đọc nhận được ít nhất một gợi ý trúng trong mười tăng từ $41{,}9\%$ (ALS) lên $53{,}7\%$, mô hình chạy bằng CPU và trả lời trong vài chục mili giây. Lợi thế này đúng với việc đoán truyện người đọc sắp mở; khi chỉ tính truyện họ chấm cao, EASE vẫn hơn (Mục~\ref{sec:measure}). Cái giá là danh sách tập trung hơn, nên một làn riêng cho truyện mới và truyện ít người biết là cần thiết.
+\noindent Về sản phẩm, kết quả dùng được ngay là phương pháp đề xuất: trên AniList, $55{,}6\%$ người đọc nhận được ít nhất một gợi ý trúng trong mười (EASE: $46{,}4\%$), và mô hình chạy bằng CPU. Lợi thế này đúng với việc dự đoán truyện người đọc sắp mở (Mục~\ref{sec:measure}). Cái giá là danh sách tập trung vào ít truyện hơn và kém đa dạng về chủ đề, nên núm khám phá và một làn riêng cho truyện mới là cần thiết.
 
-\noindent Về phương pháp, ba bài học đứng vững nhất là: đối thủ đơn giản phải đủ mạnh (EASE và RP3beta đã vượt mô hình hai tháp); mọi đặc trưng phải được hỏi ``giá trị này có sẵn tại mốc cắt không'', kể cả việc nó có tồn tại hay không; và phép đối chứng xáo trộn giúp phân biệt tín hiệu nội dung với tín hiệu rò rỉ.
+\noindent Về phương pháp, ba bài học rút ra là: phương pháp đối chiếu đơn giản phải đủ mạnh (EASE và RP3beta đã vượt mô hình hai tháp); mọi đặc trưng phải được hỏi ``giá trị này có sẵn tại mốc cắt không'', kể cả việc nó có tồn tại hay không; và định nghĩa đáp án phải được nêu cùng mọi con số, vì nó có thể đổi thứ hạng.
 
 \section{Hạn chế}
 \label{sec:limits}
-\noindent Đồ án có sáu hạn chế chính. (i) Đánh giá chỉ ngoại tuyến; hệ nhiều nguồn được đề xuất sau khi tập kiểm tra đã được xem, dù tham số được chọn trên validation theo thời gian~\cite{sun2023,timetosplit}, nên kết quả của nó là kết quả thăm dò. (ii) Một phần trường được chụp lúc thu thập, trong đó có trạng thái đọc dùng để tính độ tin cậy và việc chọn truyện được tải bìa; manhua thưa và không có thông tin nhân khẩu. (iii) Đặc trưng ảnh chỉ là thống kê thủ công từ bìa. (iv) Lời giải thích chỉ phản ánh một phần phép xếp hạng. (v) Chưa nối được NDCG với hành vi đọc tiếp hay giữ chân. (vi) Đáp án đánh giá là truyện được thêm vào danh sách, chưa phải truyện người đọc thích; ở định nghĩa chặt hơn theo điểm chấm, thứ hạng với EASE đảo chiều.
+\noindent Đồ án có bảy hạn chế chính. (i) Đánh giá chỉ ngoại tuyến, và phần kiểm tra đã được xem trong quá trình phát triển nên kết quả mang tính thăm dò. (ii) Dữ liệu được lọc phần lõi trước khi chia theo thời gian~\cite{sun2023,timetosplit}, và trạng thái đọc chụp lúc thu thập quyết định truyện nào được tính vào lịch sử và đáp án; cả hai có thể đưa một phần thông tin tương lai vào đánh giá. (iii) Đáp án là truyện được thêm vào danh sách, chưa phải truyện người đọc thích; truyện cùng bộ không bị loại. (iv) Chưa so với mô hình chuỗi trên cách chia chính, và các phương pháp đối chiếu được tinh chỉnh ít hơn phương pháp đề xuất. (v) Đặc trưng ảnh chỉ là thống kê thủ công từ bìa và không dùng được trên AniList; manhua thưa. (vi) Lời giải thích chỉ phản ánh một phần phép xếp hạng. (vii) Chưa nối được NDCG với hành vi đọc tiếp hay giữ chân.
 
 \section{Hướng phát triển}
-\noindent Ứng với sáu hạn chế trên, các việc tiếp theo là: (i) thu thêm dữ liệu sau mốc kiểm tra hiện tại để có một tập chưa ai xem, rồi chạy thử nghiệm với người dùng; (ii) dựng lại trạng thái tại mốc cắt, tải bìa cho toàn bộ danh mục và thu thêm manhua; (iii) so với bộ mã hóa ảnh học sẵn như CLIP hoặc DINOv2; (iv) tách điểm theo từng mặt để lời giải thích đi thẳng từ phép tính; (v) đo riêng bài toán đọc tiếp và tác động lên giữ chân; (vi) đưa bộ xếp hạng mở rộng (Mục~\ref{sec:improve}) vào dịch vụ và thử mục tiêu học có tính đến điểm chấm.
+\noindent Ứng với các hạn chế trên, các việc tiếp theo là: (i) thu dữ liệu sau mốc kiểm tra hiện tại để có một tập chưa ai xem, rồi thử nghiệm với người dùng; (ii) ghi lại trạng thái đọc theo thời gian và lọc phần lõi chỉ trên phần học; (iii) thử mục tiêu học có tính đến điểm chấm và đo riêng khả năng gợi truyện ngoài các bộ đã đọc; (iv) so với mô hình chuỗi như SASRec; (v) tải bìa cho toàn bộ danh mục và dùng bộ mã hóa ảnh học sẵn như CLIP hoặc DINOv2; (vi) tách điểm theo từng tín hiệu để lời giải thích đi thẳng từ phép tính; (vii) đo bài toán đọc tiếp và tác động lên giữ chân.

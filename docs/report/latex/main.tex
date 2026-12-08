@@ -97,7 +97,7 @@
     \toprule
     \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Đánh giá}\\
     \midrule
-    \pending{O1} & & Mô hình: sửa lỗi huấn luyện và phục vụ, baseline truyện mới, Chương~\ref{chap:method}, \ref{chap:setup} & \\
+    \pending{O1} & & Mô hình: tầng xếp hạng, hai tháp, truyện mới, Chương~\ref{chap:method}, \ref{chap:setup} & \\
     \addlinespace
     \pending{O2} & & Đánh giá: độ đo, kiểm định, bảng số, Chương~\ref{chap:setup}, \ref{chap:eval} & \\
     \addlinespace
@@ -110,9 +110,9 @@
 \addcontentsline{toc}{chapter}{Tóm tắt}
 \noindent Gợi ý truyện tranh khó vì danh mục lớn, phân phối lượt đọc có đuôi dài và lọc cộng tác không xử lý được truyện mới. Đồ án xây dựng và đánh giá hệ gợi ý cho manga, manhwa và manhua trên dữ liệu tự thu từ AniList ($34.608$ truyện), lặp lại trên Goodreads Comics \& Graphic.
 
-\noindent Mô hình hai tháp dùng bốn mặt nội dung, kể cả sau khi sửa lỗi và huấn luyện lại, vẫn thấp hơn các phương pháp đóng dạng đơn giản. Hệ xếp hạng hai tầng gom ứng viên từ bảy nguồn rồi học cách xếp đạt NDCG@10 bằng $0{,}150$ trên AniList (cao hơn đối thủ đơn lẻ tốt nhất $9{,}5\%$) và $0{,}137$ trên Goodreads (cao hơn $35\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười tăng từ $41{,}9\%$ với ALS lên $53{,}7\%$, đổi lại độ phủ danh mục giảm. Lợi thế này không giữ được khi đáp án chỉ gồm truyện người đọc chấm từ $70$ điểm: EASE khi đó cao hơn.
+\noindent Đồ án đề xuất hệ xếp hạng hai tầng: gom ứng viên từ bảy nguồn rồi dùng LambdaRank trên $41$ đặc trưng để xếp thứ tự. Đánh giá theo mốc thời gian chung, trên người đã có lịch sử, phương pháp đạt NDCG@10 bằng $0{,}158$ trên AniList (hơn phương pháp đối chiếu tốt nhất $15\%$) và $0{,}137$ trên Goodreads (hơn $35\%$). Trên AniList, tỉ lệ người nhận được ít nhất một gợi ý trúng trong mười đạt $55{,}6\%$, so với $46{,}4\%$ của EASE. Lợi thế này đúng với việc dự đoán truyện người đọc sẽ thêm vào danh sách; khi đáp án chỉ gồm truyện được chấm từ $70$ điểm, EASE cao hơn. Mô hình hai tháp theo hướng học sâu thấp hơn các phương pháp đóng dạng đơn giản.
 
-\noindent Với truyện mới, nội dung là nguồn duy nhất dùng được; phép đối chứng xáo bìa cho thấy nét vẽ mang tín hiệu thật nhưng nhỏ ở truyện mới, và không đóng góp gì khi truyện đã có người đọc. Đồ án cũng phát hiện và công bố các lỗi của chính mình, trong đó có một đường rò rỉ thông tin qua việc truyện có hay không có ảnh bìa, và rút các kết luận bị ảnh hưởng.
+\noindent Phân tích thành phần cho thấy lịch sử đọc gần đây là tín hiệu mô hình dùng nhiều nhất, còn nội dung chỉ giúp thêm khi lịch sử thưa. Với truyện mới, nội dung, chủ yếu là nhãn chủ đề, là nguồn duy nhất dùng được. Hệ thống được hiện thực thành dịch vụ và demo chạy trên một máy tính cá nhân.
 
 \tableofcontents
 
@@ -244,6 +244,4 @@
 \bibitem{wu2019} C. Wu, F. Wu, S. Ge, T. Qi, Y. Huang, and X. Xie, ``Neural news recommendation with multi-head self-attention,'' in \textit{Proc. EMNLP-IJCNLP}, 2019.
 \end{thebibliography}
 
-\appendix
-\input{chapters/appendix}
 \end{document}

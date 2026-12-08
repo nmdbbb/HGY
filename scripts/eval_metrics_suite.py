@@ -239,6 +239,7 @@ def main():
 
     data = Data(args.data)
     rankers = {}
+    overridden = {name for name, _ in args.recs}
     for name, path in [("rerank", args.current), *args.model]:
         with open(path, "rb") as handle:
             blob = pickle.load(handle)
@@ -247,7 +248,8 @@ def main():
 
     users = sorted(set().union(*data.slices.values(), *data.variants.values()))
     log(f"{len(users):,} người, {len(rankers)} mô hình xếp hạng")
-    lists = recommend_all(data, users, sources, rankers)
+    lists = recommend_all(data, users, sources,
+                          {n: v for n, v in rankers.items() if n not in overridden})
     for name, path in args.recs:
         stored = np.load(path, allow_pickle=False)
         lists[name] = {u: [int(i) for i in row]

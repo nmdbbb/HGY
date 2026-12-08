@@ -30,8 +30,6 @@ def describe_art(raw_row, names):
         parts.append("màu rực")
     elif values.get("saturation_mean", 0) < 0.15:
         parts.append("gần như đen trắng")
-    if values.get("ink_ratio", 0) > 0.3:
-        parts.append("mảng tối lớn")
     return ", ".join(parts)
 
 

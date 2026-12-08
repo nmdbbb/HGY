@@ -30,9 +30,9 @@
 \end{table}
 
 \section{Thu thập và làm sạch}
-\noindent Dữ liệu AniList được thu theo bốn bước: liệt kê truyện, lấy mẫu người đọc, lấy danh sách đọc của từng người và lấy thông tin truyện kèm ảnh bìa. Người đọc được lấy mẫu có chủ đích theo xuất xứ (Hàn $0{,}35$; Trung $0{,}35$; Nhật $0{,}30$) để manhwa và manhua không bị manga áp đảo. Dữ liệu thô gồm $37.282$ người đọc và khoảng $14{,}66$ triệu mục danh sách. Tên người dùng được băm kèm muối trước khi xử lý.
+\noindent Dữ liệu AniList được thu theo bốn bước: liệt kê truyện, lấy mẫu người đọc, lấy danh sách đọc của từng người và lấy thông tin truyện kèm ảnh bìa. Người đọc được lấy mẫu có chủ đích theo xuất xứ (Hàn $0{,}35$; Trung $0{,}35$; Nhật $0{,}30$) để manhwa và manhua không bị manga áp đảo. Việc thu thập diễn ra theo nhiều đợt, đạt $37.282$ người đọc và khoảng $14{,}66$ triệu mục danh sách. Các thí nghiệm của đồ án dùng một bản chụp từ giai đoạn đầu, nhỏ hơn đáng kể. Tên người dùng được băm kèm muối trước khi xử lý.
 
-\noindent Dữ liệu được lọc lấy phần lõi, tức chỉ giữ người đọc và truyện có ít nhất $5$ tương tác, vì các đối tượng quá thưa không đủ để học hay để chấm. Sau khi lọc, danh mục gồm $34.608$ truyện. Mục ``định đọc'' không được tính là đã đọc. Riêng Goodreads, bộ đối chứng được lấy mẫu để có số tương tác và cỡ danh mục xấp xỉ AniList.
+\noindent Dữ liệu được lọc lấy phần lõi, tức chỉ giữ người đọc và truyện có ít nhất $5$ tương tác, vì các đối tượng quá thưa không đủ để học hay để chấm. Sau khi lọc, bản dùng cho thí nghiệm gồm $8.977$ người đọc, $34.608$ truyện và khoảng $2{,}11$ triệu lượt tương tác. Mục ``định đọc'' không được tính là đã đọc. Riêng Goodreads, bộ đối chứng được lấy mẫu để có số tương tác và cỡ danh mục xấp xỉ AniList.
 
 \section{Các vấn đề của dữ liệu}
 \label{sec:data-issues}
@@ -42,7 +42,7 @@
 
 \noindent Vấn đề thứ ba là một số trường phản ánh thời điểm thu thập chứ không phải thời điểm người đọc tương tác. Trạng thái đọc, điểm chấm và độ phổ biến của truyện đều được chụp một lần lúc thu thập. Dùng chúng để dự đoán một thời điểm trước đó có thể đưa thông tin tương lai vào mô hình.
 
-\noindent Vấn đề thứ tư nằm ở ảnh bìa. Do giới hạn số ảnh tải về, bìa chỉ được lấy cho các truyện đứng đầu theo độ phổ biến lúc thu thập, tương ứng $57{,}8\%$ danh mục. Việc một truyện có hay không có bìa vì thế cũng mang thông tin về độ phổ biến của nó; ảnh hưởng của điều này lên kết quả sẽ được trình bày chi tiết ở Chương~\ref{chap:eval}.
+\noindent Vấn đề thứ tư nằm ở ảnh bìa. Do giới hạn số ảnh tải về, bìa chỉ được lấy cho các truyện đứng đầu theo độ phổ biến lúc thu thập, tương ứng $57{,}8\%$ danh mục. Việc một truyện có hay không có bìa vì thế cũng mang thông tin về độ phổ biến của nó. Trong $572$ truyện chỉ xuất hiện sau mốc chia của AniList, chỉ $8{,}6\%$ có bìa, và mỗi truyện có bìa nhận trung bình khoảng $181$ lượt đọc sau mốc so với $14$ của truyện không bìa. Vì vậy trên AniList, ảnh bìa không được đưa vào bất kỳ mô hình xếp hạng nào; ảnh hưởng của nét vẽ được đo trên Goodreads.
 
 \noindent Cuối cùng, dữ liệu tự thu không có phiên bản đóng băng được công bố, nên người ngoài khó tái lập đúng từng con số.
 

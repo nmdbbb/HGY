@@ -45,4 +45,4 @@ for label, group in (("known", cases), ("new", fresh)):
     log(f"{label} so dich trung vi={np.median([len(t) for _, t in pick]):.0f} "
         f"lich su trung vi={np.median([len(h.positions) for h, _ in pick]):.0f}")
 Path("docs/report/ket-qua/anilist_tran_ung_vien.json").write_text(
-    json.dumps(report, indent=1), encoding="utf-8")
+    json.dumps(report, indent=1) + "\n", encoding="utf-8")

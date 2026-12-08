@@ -5,6 +5,7 @@
 Thăm dò trên test, chỉ ghi số gộp.
 """
 
+import argparse
 import json
 import pickle
 import sys
@@ -19,14 +20,18 @@ from eval_metrics_suite import Data, recommend_all
 from truyen_reco.evaluation import metrics
 from truyen_reco.evaluation.bootstrap import paired_bootstrap
 
-DATA = Path("data/processed")
-
-
 def main():
-    data = Data(DATA)
-    with open(DATA / "rerank/model.pkl", "rb") as handle:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--base", type=Path, required=True,
+                        help="gói của train_rerank, cho danh sách EASE")
+    parser.add_argument("--recs", type=Path, required=True,
+                        help="recs.npz của bộ xếp hạng cuối")
+    args = parser.parse_args()
+    data = Data(args.data)
+    with open(args.base, "rb") as handle:
         blob = pickle.load(handle)
-    test = pd.read_parquet(DATA / "test.parquet",
+    test = pd.read_parquet(args.data / "test.parquet",
                            columns=["user", "media_id", "score", "status"])
     group = set(data.variants["cham_tu_70_diem"])
     test = test[test["user"].isin(group)]
@@ -40,8 +45,10 @@ def main():
         "da_doc_xong": test[status == "COMPLETED"],
         "dang_doc": test[status == "CURRENT"],
     }
-    lists = recommend_all(data, sorted(group), blob["sources"],
-                          {"rerank": (blob["sources"], blob["ranker"])})
+    lists = recommend_all(data, sorted(group), blob["sources"], {})
+    stored = np.load(args.recs)
+    lists["rerank"] = {u: [int(i) for i in row] for u, row in
+                       zip(stored["users"].tolist(), stored["items"])}
     report = {"note": "thăm dò; cùng nhóm người có ít nhất một đáp án chấm từ 70"}
     for label, frame in variants.items():
         answers = data.answers(frame)
