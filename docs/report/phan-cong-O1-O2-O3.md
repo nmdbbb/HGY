@@ -199,7 +199,7 @@ Ghi rõ dưới mọi bảng so AniList với Goodreads ở giao thức B. Chạ
 ### O2.10 Bảng số chuẩn và mục Đánh giá / Kết quả (P0, ~4 giờ)
 
 - Một bảng duy nhất: số, file JSON nguồn, commit, số người chấm.
-- Bảng "đã rút": cổng +1,9%/−5,2%, "auto lấy max", logQ là núm đánh đổi, "+90% so phổ biến", "+48% so ALS".
+- Bảng "đã rút": cổng +1,9%/−5,2%, "auto lấy max", logQ là hệ số đánh đổi, "+90% so phổ biến", "+48% so ALS".
 - Phán quyết từng tiêu chí: đạt / không đạt / lý do.
 - **Xong khi:** O1 soát chéo xong.
 

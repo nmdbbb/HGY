@@ -79,7 +79,7 @@ Hệ quả cần nói rõ:
 
 - Sửa M2 không "cải thiện" mô hình cũ. Giả thuyết, chưa kiểm chứng: M1 và M2 bù trừ nhau, vì trọng số cũ học với hiệu chỉnh logQ quá mạnh còn công thức phục vụ cũ lại thu nhỏ số hạng phổ biến. Kế hoạch: huấn luyện lại `feed`, `gated` (1 seed, 15 epoch) và `discover` (3 seed, 30 epoch) trên `data/processed_v3` với code đã sửa.
 
-- Kết luận "logQ làm hỏng cold-start, là núm đánh đổi đầu–đuôi" (`docs/research-notes.md` mục 6) được đo với logQ mạnh gấp 14 lần. **Đã rút**; chưa biết nó còn đúng sau khi sửa M1 hay không.
+- Kết luận "logQ làm hỏng cold-start, là hệ số đánh đổi đầu–đuôi" (`docs/research-notes.md` mục 6) được đo với logQ mạnh gấp 14 lần. **Đã rút**; chưa biết nó còn đúng sau khi sửa M1 hay không.
 - Các số về cổng và quét cổng đo trên thang trước khi sửa M2. **Đã rút**; chỉ dùng số chấm lại.
 - `discover` không có đầu thời điểm và không dùng logQ, nên M1 và M2 không đụng tới nó. L2 thì có.
 

@@ -334,7 +334,7 @@ Mất mát:      sampled softmax: mẫu âm trong lô + mẫu âm đều, nhân 
 <table><tr><th>Thành phần</th><th>Ý tưởng</th><th>Vì sao làm</th><th>Tình trạng</th></tr>
 <tr><td><b>Bỏ ngẫu nhiên vector ID truyện</b> (20%; ID người 20%, <code>delta_u</code> của cổng 30%)</td><td>DropoutNet (Volkovs, Yu &amp; Poutanen, NeurIPS 2017): dropout lên đầu vào để mạng học chạy khi thiếu vế preference</td><td>Truyện mới chỉ có <code>P·c_i</code>; lúc huấn luyện phải có bước nó cũng chỉ có thế</td><td><span class="ok">Dùng được</span> (phải trích dẫn như phương pháp đã công bố, không phải sáng kiến riêng)</td></tr>
 <tr><td><b>Cổng độ phổ biến</b> <code>g_u = base(log(1+n_u)) + delta_u</code>, bỏ <code>delta_u</code> với p = 0,3</td><td>Mỗi người có hệ số thích truyện phổ biến riêng; DropoutNet áp cho cổng để đường gu của người mới không phải mang tín hiệu phổ biến</td><td>Đầu thời điểm cộng chung đẩy mọi người về cùng một danh sách</td><td><span class="no">Rút</span> (M2, M1)</td></tr>
-<tr><td><b>Hiệu chỉnh logQ</b></td><td>Trừ log q khỏi logit mẫu âm</td><td>Bù việc truyện phổ biến hay bị rút làm mẫu âm</td><td><span class="no">Rút</span> "núm đánh đổi" (M1: bị chia cho 0,07)</td></tr>
+<tr><td><b>Hiệu chỉnh logQ</b></td><td>Trừ log q khỏi logit mẫu âm</td><td>Bù việc truyện phổ biến hay bị rút làm mẫu âm</td><td><span class="no">Rút</span> "hệ số đánh đổi" (M1: bị chia cho 0,07)</td></tr>
 <tr><td><b><code>auto</code> định tuyến</b></td><td>người chưa có lịch sử → <code>feed</code>; đã có → <code>gated</code></td><td>Hai kết quả ngược chiều ở hai lát</td><td><span class="no">Rút</span> (M2, M6)</td></tr></table>
 <div class="badbox">Các thành phần này chịu lỗi M1, M2: chi tiết và bằng chứng ở <a href="#p2-pp">Phần 2</a>.</div>
 <p class="small">Phép đối chứng "cùng khởi tạo đến từng bit, chỉ khác có bỏ <code>delta_u</code> hay không" là thiết kế thí nghiệm tốt; con số +99% cần đo lại sau khi sửa M2 và M1.</p>
@@ -499,7 +499,7 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
 <table class="tight"><tr><th>Mô hình</th><th class="n">AniList</th><th class="n">Goodreads</th></tr>
 <tr><td>ALS / Item-KNN / Session-KNN</td><td class="n">0,0000</td><td class="n">0,0000</td></tr>
 <tr><td><b>Hai tháp nhánh nội dung (<code>discover</code>)</b></td><td class="n"><b>0,0173</b></td><td class="n"><b>0,0330</b></td></tr></table>
-<p>CF không thể gợi truyện chưa có tương tác. <code>discover</code> phủ 18,8% danh mục (số của README; success-criteria ghi 0,158, research-notes §9.9 ghi 0,1506) và 11% manhua (so 3,5% và 2% của chế độ mặc định): đây là núm sản phẩm, đổi chính xác lấy độ phủ.</p>
+<p>CF không thể gợi truyện chưa có tương tác. <code>discover</code> phủ 18,8% danh mục (số của README; success-criteria ghi 0,158, research-notes §9.9 ghi 0,1506) và 11% manhua (so 3,5% và 2% của chế độ mặc định): đây là hệ số sản phẩm, đổi chính xác lấy độ phủ.</p>
 <div class="warnbox">Baseline = 0 do cấu trúc: "thắng" chưa chứng minh nội dung hơn luật đơn giản (mới ra trước, phổ biến theo người sáng tác, theo tag…) hoặc hồi quy nội dung → vector CF (M4). Đánh giá: <b>tốt theo cấu trúc, chưa khẳng định</b>.</div>
 </div><div>
 <h3>Ablation bốn mặt (truyện mới, seed 0)</h3>
@@ -618,9 +618,9 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
 <table><tr><th>Thí nghiệm</th><th>Số đã ghi</th><th>Vì sao rút / cần đo lại</th></tr>
 <tr><td>Cổng: so gated với feed (4 seed ghép cặp)</td><td>+1,9% ở all (t = 4,27); −5,2% người mới (t = −5,79); +4,4% lát thưa (t = 2,60, chưa vượt 3,18); +1,9% lát warm (t = 2,62, chưa vượt)</td><td>M2: cả hai bản cùng bị phục vụ sai; M6</td></tr>
 <tr><td><code>auto</code> định tuyến (lấy max ở mọi lát)</td><td>all 0,1202; người mới 0,3771; thưa 0,1387; warm 0,1051</td><td>Lấy max gần như số học; chọn sau khi xem test (M6)</td></tr>
-<tr><td>Quét giá trị cổng (9 mức)</td><td>NDCG người mới 0,048 → 0,395; phủ 0,125 → 0,021</td><td>M2 làm đầu phổ biến yếu đi ~14×; "một núm" phải rút</td></tr>
+<tr><td>Quét giá trị cổng (9 mức)</td><td>NDCG người mới 0,048 → 0,395; phủ 0,125 → 0,021</td><td>M2 làm đầu phổ biến yếu đi ~14×; "một hệ số" phải rút</td></tr>
 <tr><td>DropoutNet cho cổng</td><td>người mới 0,1774 → 0,3533 (+99%); tại cùng phủ 0,2944 → 0,3498</td><td>Thiết kế đối chứng tốt, nhưng số đo bằng đường phục vụ sai</td></tr>
-<tr><td>logQ</td><td>"núm đánh đổi đầu–đuôi"</td><td>M1: chia nhiệt độ 0,07 (mạnh ~14×)</td></tr>
+<tr><td>logQ</td><td>"hệ số đánh đổi đầu–đuôi"</td><td>M1: chia nhiệt độ 0,07 (mạnh ~14×)</td></tr>
 <tr><td>Ablation hệ hai tầng</td><td>"+90% so phổ biến"; "0,1072 → 0,1072"</td><td>M3a: dòng "phổ biến" chạy đủ bốn mặt</td></tr>
 <tr><td>+48% so ALS (taste)</td><td>0,2327 vs 0,1570</td><td>L3, M1, M2</td></tr></table>
 <p class="small">Hướng xử lý (xem Phần 3): sửa M2 rồi chấm lại bằng trọng số đã lưu (không cần huấn luyện lại nếu còn artifact); sửa M1 + L1 + L2 cùng lúc rồi huấn luyện lại với 4 seed, đọc test một lần.</p>
@@ -668,7 +668,7 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
 <tr><th>#</th><th>Vấn đề hàng đầu</th><th>Mức</th><th>Hệ quả</th></tr>
 <tr><td>1</td><td>Đầu độ phổ biến <b>huấn luyện một thang, phục vụ thang khác</b> (yếu đi khoảng 14 lần)</td><td><span class="c">Nghiêm trọng</span></td><td>Mọi kết luận về cổng, <code>gated</code>, <code>auto</code>, phép quét cổng</td></tr>
 <tr><td>2</td><td>Ablation hệ hai tầng: dòng “phổ biến” và “CF” thực ra <b>chạy đủ bốn mặt nội dung</b></td><td><span class="h">Cao</span></td><td>“+90% so phổ biến” và “0,1072 → 0,1072” sai nhãn</td></tr>
-<tr><td>3</td><td>Hiệu chỉnh <b>logQ bị chia cho nhiệt độ 0,07</b>, mạnh gấp khoảng 14 lần công thức chuẩn</td><td><span class="h">Cao</span></td><td>Kết luận “logQ là núm đánh đổi đầu–đuôi”</td></tr>
+<tr><td>3</td><td>Hiệu chỉnh <b>logQ bị chia cho nhiệt độ 0,07</b>, mạnh gấp khoảng 14 lần công thức chuẩn</td><td><span class="h">Cao</span></td><td>Kết luận “logQ là hệ số đánh đổi đầu–đuôi”</td></tr>
 <tr><td>4</td><td>Biến thể, cổng và luật định tuyến <b>chọn sau khi xem test</b>; kiểm định chỉ đo <b>nhiễu seed</b>, không đo nhiễu giữa người dùng</td><td><span class="m">Trung bình–cao</span></td><td>Giới hạn mọi tuyên bố “hơn bao nhiêu %” và quyết định engine mặc định</td></tr>
 <tr><td>5</td><td>Demo và tái lập: làm đúng README <b>không ra đúng mô hình đã quảng bá</b>; <code>torch</code> chưa khai báo; CI hỏng ở lint; <b>nút không hoạt động</b>, lọc nước trả thiếu, <b>không lọc truyện 18+</b></td><td><span class="h">Cao</span></td><td>Rủi ro ngay lúc trình diễn</td></tr>
 </table></div>
@@ -1024,7 +1024,7 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
 <div class="deb">
 <b>Reviewer</b><div>Hiệu chỉnh trừ trước khi chia 0,07 (<code>train_embedding.py:346-353</code>), thành <code>log q / 0,07</code>; mẫu dương không hiệu chỉnh. Theo Yi và cộng sự 2019: <code>cos/τ − log q</code>.</div>
 <b>Bảo vệ</b><div>Nhận cơ chế. Xin hạ từ Nghiêm trọng: các số vẫn là phép đo hợp lệ của cấu hình đã dựng; sai ở tên gọi và lời giải thích.</div>
-<b>Đối đáp</b><div>Nhượng mức Cao, nhưng cả ba engine chính đều huấn luyện với hiệu chỉnh quá mạnh này; câu “núm đánh đổi đầu–đuôi” phải rút, không chỉ đổi nhãn.</div>
+<b>Đối đáp</b><div>Nhượng mức Cao, nhưng cả ba engine chính đều huấn luyện với hiệu chỉnh quá mạnh này; câu “hệ số đánh đổi đầu–đuôi” phải rút, không chỉ đổi nhãn.</div>
 <b>Phân xử</b><div><b>Cao</b>. Việc không hiệu chỉnh mẫu dương <i>còn tranh cãi được</i> (có nghiên cứu 2025 bàn chính chỗ này); lỗi chắc chắn là thang 1/τ. M1 và M2 tương tác nhau (đầu thời điểm học trên mẫu số đã hiệu chỉnh quá), nên sửa cả hai rồi mới huấn luyện lại.</div>
 <b>Sửa</b><div>Chia nhiệt độ trước, trừ <code>log q</code> sau; chạy lại 2×2 (logQ × đầu thời điểm).</div>
 </div></details>
@@ -1087,9 +1087,9 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
 <p class="small">Đây là bảng hiệu lực duy nhất của tài liệu; kết luận theo code hiện tại.</p>
 <div class="scroll"><table>
 <tr><th>Kết quả</th><th>Trạng thái</th><th>Do</th></tr>
-<tr><td>Cổng: +1,9% all, −5,2% người mới; “<code>auto</code> lấy max”; phép quét “một núm”, “cần cổng 5,0”</td><td><span class="c">Rút ngay</span></td><td>M2, M6</td></tr>
+<tr><td>Cổng: +1,9% all, −5,2% người mới; “<code>auto</code> lấy max”; phép quét “một hệ số”, “cần cổng 5,0”</td><td><span class="c">Rút ngay</span></td><td>M2, M6</td></tr>
 <tr><td>Bỏ ngẫu nhiên cổng riêng +99% / +102,8% (bản review đầu xếp “khá chắc”)</td><td><span class="c">Rút lời giải thích, đo lại</span></td><td>M2, M1</td></tr>
-<tr><td>logQ là núm đánh đổi đầu–đuôi</td><td><span class="c">Rút ngay</span></td><td>M1</td></tr>
+<tr><td>logQ là hệ số đánh đổi đầu–đuôi</td><td><span class="c">Rút ngay</span></td><td>M1</td></tr>
 <tr><td>“+90% so phổ biến”, “0,1072 → 0,1072”, ablation phẳng vì trần ứng viên</td><td><span class="c">Rút ngay</span></td><td>M3a</td></tr>
 <tr><td>+48% so ALS (taste)</td><td><span class="c">Chưa dùng</span></td><td>L3, M1, M2</td></tr>
 <tr><td><code>feed</code> hơn ALS trên AniList (+7%)</td><td><span class="m">Kiểm lại</span></td><td>M1, M2, M5</td></tr>
@@ -1308,7 +1308,7 @@ ILD         = 1 − độ giống cosine trung bình giữa các cặp trong dan
     <ul>
       <li><b>Sản phẩm (giữ từ 06/11):</b> p95 &lt; 300 ms (đã 7,5–9,6 ms); 100% gợi ý có lý do; trùng người sáng tác top-10 ≤ 0,30; chọn ≤ 5 bìa; <b>thêm:</b> không có truyện 18+, lọc nước trước top-k, không còn nút chết.</li>
       <li><b>Tái lập:</b> <code>pip install -e .</code> trên máy sạch chạy được API (khai báo <code>torch</code>); CI qua lint + test; mọi số trong báo cáo ghi commit, seed, file kết quả.</li>
-      <li><b>Báo cáo:</b> đủ mục tiêu / dữ liệu / phương pháp / đánh giá / hạn chế; <b>bảng hiệu lực</b> nêu tuyên bố nào đã rút (cổng +1,9%/−5,2%, “auto lấy max”, logQ là núm đánh đổi, “+90% so phổ biến”, “+48% so ALS” nếu chưa chấm lại); bảng truy vết yêu cầu; trích dẫn DropoutNet, logQ (Yi 2019), hai bài Goodreads.</li>
+      <li><b>Báo cáo:</b> đủ mục tiêu / dữ liệu / phương pháp / đánh giá / hạn chế; <b>bảng hiệu lực</b> nêu tuyên bố nào đã rút (cổng +1,9%/−5,2%, “auto lấy max”, logQ là hệ số đánh đổi, “+90% so phổ biến”, “+48% so ALS” nếu chưa chấm lại); bảng truy vết yêu cầu; trích dẫn DropoutNet, logQ (Yi 2019), hai bài Goodreads.</li>
       <li><b>Tuân thủ:</b> xoá/tách <code>usernames.json</code>, ghi nguồn ảnh bìa và điều khoản AniList, giấy phép Goodreads.</li>
       <li><b>Vẫn phải nói thẳng:</b> chỉ đánh giá offline; bìa ≠ nét vẽ trong truyện; nhịp đo bằng đại diện; thiên lệch lấy mẫu; manhua thưa (7,0% &lt; ngưỡng 8%).</li>
     </ul>

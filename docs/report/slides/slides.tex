@@ -1,31 +1,39 @@
-% Slide thuyết trình (khoảng 12 phút). Biên dịch: latexmk -pdf slides.tex
+% Slide thuyết trình kỹ thuật, bám theo báo cáo (Chương 1 đến 7). Biên dịch: latexmk -pdf slides.tex
 % Số liệu lấy từ docs/report/ket-qua/*.json (cùng nguồn với báo cáo).
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
 \usepackage[vietnamese]{babel}
-\usepackage{booktabs,graphicx,xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \definecolor{acc}{RGB}{0,70,140}
+\definecolor{good}{RGB}{0,120,60}
+\definecolor{bad}{RGB}{170,40,40}
 \usetheme{default}
 \setbeamercolor{frametitle}{fg=acc}
 \setbeamercolor{title}{fg=acc}
 \setbeamercolor{itemize item}{fg=acc}
+\setbeamercolor{itemize subitem}{fg=acc}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
+\setbeamertemplate{headline}{\vspace{1.5mm}\hfill{\color{gray}\scriptsize\insertsection}\hspace{9mm}}
+\setbeamerfont{frametitle}{size=\large}
 \newcommand{\bignum}[2]{\begin{minipage}[t]{0.3\textwidth}\centering
-  {\fontsize{30}{34}\selectfont\color{acc}\bfseries #1}\\[2pt]{\small #2}\end{minipage}}
-\newcommand{\shot}[1]{\IfFileExists{#1}{\includegraphics[height=0.72\textheight,
-  width=\textwidth,keepaspectratio]{#1}}{\fbox{Ảnh demo (chụp cục bộ)}}}
+  {\fontsize{28}{32}\selectfont\color{acc}\bfseries #1}\\[2pt]{\small #2}\end{minipage}}
+\newcommand{\shot}[2][0.72\textheight]{\IfFileExists{#2}{\includegraphics[height=#1,
+  width=\textwidth,keepaspectratio]{#2}}{\fbox{Ảnh demo (chụp cục bộ)}}}
+\newcommand{\gbar}[3]{#1 & \begin{tikzpicture}[baseline=-0.5ex]\fill[acc] (0,-0.09) rectangle (#2*0.052,0.09);\node[anchor=west,font=\scriptsize] at (#2*0.052+0.05,0) {#2\%};\end{tikzpicture} & \begin{tikzpicture}[baseline=-0.5ex]\fill[good] (0,-0.09) rectangle (#3*0.052,0.09);\node[anchor=west,font=\scriptsize] at (#3*0.052+0.05,0) {#3\%};\end{tikzpicture}\\}
+\newcommand{\tb}[1]{{\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{4pt}#1}}
 
-\title{Gợi ý truyện tranh: manga, manhwa, manhua}
-\subtitle{Đồ án học phần IT4613: Hệ gợi ý}
-% Thông tin cá nhân nằm ở thong-tin.tex (không đưa vào git).
-\newcommand{\giangvien}{}
-\newcommand{\svaten}{\textcolor{red}{[O1]}}\newcommand{\svama}{}
-\newcommand{\svbten}{\textcolor{red}{[O2]}}\newcommand{\svbma}{}
-\newcommand{\svcten}{\textcolor{red}{[O3]}}\newcommand{\svcma}{}
-\IfFileExists{thong-tin.tex}{\input{thong-tin.tex}}{}
-\author{\svaten\ $\cdot$ \svbten\ $\cdot$ \svcten}
+\title{Nghiên cứu xây dựng hệ gợi ý truyện tranh (manga, manhwa, manhua) theo hướng lai ghép nội dung và hành vi đọc}
+\subtitle{Đồ án học phần IT4613: Hệ gợi ý\\Nhóm 4}
+% Thông tin trên bìa.
+\newcommand{\giangvien}{Giảng viên hướng dẫn: PGS.TS. Nguyễn Thị Kim Anh}
+\newcommand{\svaten}{Nguyễn Quốc Khánh}\newcommand{\svama}{20235118}
+\newcommand{\svbten}{Nguyễn Minh Đức}\newcommand{\svbma}{20235043}
+\newcommand{\svcten}{Nguyễn Đình Duy}\newcommand{\svcma}{20235064}
+\author{\small\begin{tabular}{@{}llr@{}}\svaten & MSSV & \svama\\ \svbten & MSSV & \svbma\\ \svcten & MSSV & \svcma\end{tabular}}
 \institute{\giangvien}
 \date{}
 
@@ -39,122 +47,387 @@
     \toprule
     Họ và tên & MSSV & Nhiệm vụ & Đánh giá\\
     \midrule
-    \svaten & \svama & Mô hình: tầng xếp hạng, hai tháp, truyện mới (Chương 3, 4) & \\
-    \svbten & \svbma & Đánh giá: độ đo, kiểm định, bảng số (Chương 4, 5) & \\
-    \svcten & \svcma & Dữ liệu, đặc trưng, sản phẩm (Chương 1, 2, 6) & \\
+    \svaten & \svama & Thiết kế thí nghiệm, đo và so sánh kết quả, viết báo cáo và slide & 100\%\\
+    \svbten & \svbma & Xây dựng mô hình gợi ý: các nguồn ứng viên, bộ xếp hạng, hai tháp, xử lý truyện mới & 100\%\\
+    \svcten & \svcma & Thu thập và làm sạch dữ liệu, dựng đặc trưng, xây dựng hệ thống demo & 100\%\\
     \bottomrule
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Bài toán}
-  \begin{itemize}\itemsep8pt
-    \item Danh mục lớn ($34.608$ truyện trên AniList), lượt đọc đuôi dài.
-    \item Ba nhóm khó khác nhau: người đã có lịch sử, \textbf{người mới}, \textbf{truyện mới}.
-    \item Câu hỏi: nội dung (chủ đề, tác giả, nhịp truyện, nét vẽ bìa) giúp được gì?
+%==================================================================
+\section{Bối cảnh và bài toán}
+
+\begin{frame}[t]{Thị trường truyện tranh}
+  \small
+  \begin{itemize}\itemsep9pt
+    \item \textbf{Nhật Bản:} doanh số manga năm 2024 đạt $704{,}3$ tỷ yên, trong đó bản số chiếm $72{,}7\%$; số tập truyện tranh mới mỗi năm tăng gấp đôi, từ $6.721$ (1995) lên $13.420$ (2021).
+    \item \textbf{Hàn Quốc:} doanh thu webtoon năm 2024 đạt $2.286$ tỷ won, với $14.723$ webtoon ra mắt mới trong năm.
+    \item Người đọc tiếp cận cùng lúc manga (Nhật), manhwa (Hàn) và manhua (Trung).
+    \item Truyện mới liên tục được bổ sung trong khi truyện cũ vẫn còn, nên danh mục ngày càng lớn.
+    \item Không ai đọc hết danh mục: truyện nào được nhìn thấy phụ thuộc vào cách hệ thống sắp xếp và gợi ý.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Cách đo}
-  \begin{itemize}\itemsep8pt
-    \item Chia theo thời gian; chấm \textbf{toàn bộ người}, xếp hạng \textbf{toàn danh mục}.
-    \item Đáp án: truyện người đọc thêm vào danh sách sau mốc.
-    \item ``Hơn'' chỉ khi khoảng tin cậy $95\%$ (bootstrap ghép cặp) và hiệu chỉnh Holm cho phép.
-    \item Hai bộ dữ liệu: AniList (tự thu) và Goodreads Comics (đối chứng, khớp quy mô).
+\begin{frame}[t]{Đặc thù và thách thức}
+  \begin{columns}[T]
+    \column{0.50\textwidth}\centering
+    {\scriptsize Phân bố lượt đọc theo truyện (AniList, tập train)}\\[2pt]
+    \resizebox{\linewidth}{!}{\input{../latex/figures/fig_duoi_dai}}\\[2pt]
+    {\scriptsize Hệ số Gini $0{,}715$; một nửa số truyện có không quá $12$ lượt đọc.}
+    \column{0.49\textwidth}\scriptsize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{p{1.6cm}p{4.1cm}}
+      \toprule
+      \textbf{Khía cạnh} & \textbf{Khó khăn đặt ra}\\
+      \midrule
+      Đuôi dài & Phần lớn truyện có rất ít lượt đọc\\
+      Hình ảnh & Nhãn chủ đề không mô tả được nét vẽ\\
+      Đọc nhiều kỳ & Một lượt đọc chưa chắc là một lượt thích\\
+      Người sáng tác & Người viết và người vẽ có thể khác nhau\\
+      Xuất xứ & Manhua chỉ $7{,}0\%$ danh mục; dữ liệu chênh lệch\\
+      Độ tuổi & Gợi ý không phù hợp gây rủi ro\\
+      Truyện mới, người mới & Chưa có lượt đọc, lọc cộng tác không xử lý được\\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Mục tiêu và phạm vi}
+  \small
+  \textbf{Mục tiêu:} xây dựng và đánh giá hệ gợi ý lai ghép cho manga, manhwa, manhua, với năm chức năng:
+  \begin{itemize}\itemsep3pt
+    \item gợi ý cho người đã có lịch sử đọc;
+    \item gợi ý cho người mới từ vài ảnh bìa đã chọn;
+    \item đưa được truyện chưa có lượt đọc;
+    \item giải thích từng gợi ý;
+    \item lọc theo xuất xứ và độ tuổi.
+  \end{itemize}
+  \vspace{4pt}
+  \textbf{Phạm vi:}
+  \begin{itemize}\itemsep3pt
+    \item gợi ý ở mức đầu truyện (khám phá bộ mới), không gợi ý đọc tiếp chương;
+    \item huấn luyện theo lô, chạy trên CPU;
+    \item đánh giá ngoại tuyến trên hai bộ dữ liệu, không kết luận về tỷ lệ giữ chân hay doanh thu.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Phương pháp đơn giản rất mạnh}
-  \centering NDCG@10, AniList, mọi người đọc ($7.510$)\\[8pt]
-  \begin{tabular}{lr}
+%==================================================================
+\section{Dữ liệu}
+
+\begin{frame}[t]{Bộ dữ liệu}
+  \centering\scriptsize\tb{
+  \begin{tabular}{p{4.6cm}p{4.2cm}p{4.0cm}}
     \toprule
-    ALS & 0,110\\
-    Hai tháp (học sâu, bốn mặt nội dung) & 0,115\\
-    RP3beta (không học gradient) & 0,125\\
-    EASE (nghiệm đóng) & \textbf{0,137}\\
+    \textbf{Thuộc tính} & \textbf{AniList (chính)} & \textbf{Goodreads (đối chứng)}\\
+    \midrule
+    Nguồn & Nhóm tự thu qua API công khai & Goodreads Comics \& Graphic (UCSD), đến cuối 2017\\
+    Phân biệt xuất xứ Nhật, Hàn, Trung & Có & Không\\
+    Trạng thái đọc & Nhiều mức, gồm tạm dừng, bỏ dở & Chỉ đã đọc hoặc định đọc\\
+    Tiến độ theo chương & Có & Không\\
+    Người sáng tác, ảnh bìa & Người viết, người vẽ; bìa & Ghi chú tác giả; bìa\\
+    Lịch sử trung vị mỗi người & $117$ truyện & $13$ truyện\\
+    Tập train: tương tác / người / truyện & $1.520.121$ / $6.535$ / $34.036$ & $1.462.766$ / $40.855$ / $33.527$\\
     \bottomrule
-  \end{tabular}\\[10pt]
-  Goodreads: hai tháp $0{,}084$, Session-KNN $0{,}102$.\\[4pt]
-  Vì vậy nhóm đi theo hướng kết hợp các phương pháp mạnh thay vì thay thế chúng.
-\end{frame}
-
-\begin{frame}{Giải pháp: gom nhiều nguồn rồi học cách xếp}
-  \centering
-  \setlength{\unitlength}{1mm}
-  \begin{picture}(140,36)
-    \put(0,6){\framebox(42,26){\shortstack{7 nguồn đơn giản\\ALS, láng giềng,\\EASE, RP3beta,\\đang nổi, phổ biến}}}
-    \put(42,19){\vector(1,0){7}}
-    \put(49,10){\framebox(40,18){\shortstack{Hợp top-150\\mỗi nguồn}}}
-    \put(89,19){\vector(1,0){7}}
-    \put(96,10){\framebox(40,18){\shortstack{LambdaRank\\$41$ đặc trưng}}}
-  \end{picture}
-  \begin{itemize}
-    \item Tham số chọn trên \textbf{validation theo thời gian}.
-    \item Chạy hoàn toàn bằng CPU.
+  \end{tabular}}\\[8pt]
+  \footnotesize\raggedright
+  \begin{itemize}\itemsep3pt
+    \item AniList: thu theo bốn bước, lấy mẫu người đọc theo xuất xứ (Hàn $0{,}35$, Trung $0{,}35$, Nhật $0{,}30$); toàn bộ đợt thu $37.282$ người và $14{,}66$ triệu mục, thí nghiệm dùng snapshot nhỏ hơn đã lọc k-core ($8.977$ người, $34.608$ truyện, $2{,}11$ triệu tương tác).
+    \item Goodreads được lấy mẫu để khớp quy mô AniList, dùng kiểm tra xem kết luận có lặp lại trên một cộng đồng đọc khác.
+    \item Lưu ý: $19{,}3\%$ truyện gắn nhãn 18+; ảnh bìa chỉ có cho $57{,}8\%$ danh mục (truyện phổ biến), nên không dùng làm đặc trưng trên AniList.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Kết quả: đứng đầu trên cả hai bộ}
-  \centering\small NDCG@10\\[4pt]
+%==================================================================
+\section{Phương pháp}
+
+\begin{frame}[t]{Tổng quan phương pháp}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=15mm, text width=2.7cm, inner sep=3pt, font=\small},
+      arr/.style={-{Stealth[length=2mm]}, semithick}]
+    \node[box] (in) at (0,0) {\textbf{Đầu vào}\\ lịch sử đọc, hoặc vài bìa đã chọn};
+    \node[box] (cand) at (3.6,0) {\textbf{Tầng ứng viên}\\ $7$ nguồn $\times$ $150$ truyện, hợp lại thành vài trăm};
+    \node[box] (rank) at (7.2,0) {\textbf{Tầng xếp hạng}\\ $41$ đặc trưng, LambdaRank (LightGBM)};
+    \node[box] (out) at (10.8,0) {\textbf{Đầu ra}\\ hệ số khám phá, mười truyện, lý do};
+    \node[box, text width=5.4cm] (meta) at (2.7,-2.5) {Thông tin truyện: chủ đề, người sáng tác, nhịp truyện, nét vẽ};
+    \node[box, text width=4.8cm] (new) at (8.7,-2.5) {\textbf{Nhánh truyện mới}\\ chỉ dùng nội dung};
+    \draw[arr] (in) -- (cand); \draw[arr] (cand) -- (rank); \draw[arr] (rank) -- (out);
+    \draw[arr] (meta.north) -- ++(0,0.5) -| (rank.south west);
+    \draw[arr] (meta) -- (new);
+    \draw[arr] (new.north) -- ++(0,0.5) -| (out.south);
+  \end{tikzpicture}\\[8pt]
+  \begin{itemize}\itemsep4pt\footnotesize\raggedright
+    \item Tầng ứng viên thu $34.608$ truyện xuống vài trăm bằng các phép tính rẻ và bổ khuyết nhau; tầng xếp hạng dùng nhiều đặc trưng và học cách tin từng nguồn.
+    \item Truyện không nguồn nào đề cử thì không thể xuất hiện, nên các nguồn được chọn khác nhau và truyện chưa có lượt đọc có nhánh riêng.
+    \item Tham số chọn trên tập validation theo thời gian; toàn bộ chạy trên CPU.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Tín hiệu đầu vào}
+  \footnotesize
+  \textbf{Hành vi đọc} là phản hồi ngầm, nên mỗi cặp người--truyện được gán độ tin cậy $c_{ui}$ theo trạng thái và tiến độ $r_{ui}=\min(1,p_{ui}/F_i)$:
+  đã đọc xong $3$; đọc lại $3{,}5$; đang đọc $1+2r_{ui}$; tạm dừng $0{,}5+r_{ui}$; bỏ dở và định đọc không là tín hiệu dương; điểm chấm điều chỉnh thêm $(z_{ui}-70)/30$. Trạng thái và điểm cập nhật sau mốc học không được dùng.\\[8pt]
+  \textbf{Nội dung} gồm bốn khía cạnh vector tách riêng (tổng $218$ chiều):\\[3pt]
+  \centering\scriptsize\tb{
+  \begin{tabular}{p{2.0cm}cp{5.8cm}p{3.4cm}}
+    \toprule
+    \textbf{Mặt} & \textbf{Chiều} & \textbf{Cách dựng} & \textbf{Dùng ở}\\
+    \midrule
+    Chủ đề & $128$ & Nhãn (có trọng số) và thể loại, TF-IDF, SVD & Xếp hạng, truyện mới\\
+    Người sáng tác & $64$ & Người viết và người vẽ: hai SVD $32$ chiều & Xếp hạng, truyện mới\\
+    Nhịp truyện & $13$ & Thông tin xuất bản, hành vi đọc & Hiển thị độ giống\\
+    Nét vẽ & $13$ & Độ dày nét, kết cấu, sắc độ, màu từ ảnh bìa & Xếp hạng (Goodreads)\\
+    \bottomrule
+  \end{tabular}}\\[6pt]
+  \raggedright\footnotesize Tách bốn khía cạnh cho biết hai truyện giống nhau \textit{ở chỗ nào} và vẫn dùng được khi thiếu một khía cạnh.
+\end{frame}
+
+\begin{frame}[t]{Tầng ứng viên}
+  \centering\footnotesize\tb{
+  \begin{tabular}{p{2.6cm}p{6.3cm}p{3.6cm}}
+    \toprule
+    \textbf{Nguồn} & \textbf{Ý tưởng} & \textbf{Điểm mạnh}\\
+    \midrule
+    ALS & Người và truyện chung không gian vector $64$ chiều & Gu chung dài hạn\\
+    Láng giềng theo truyện & Truyện nhiều người đọc chung với lịch sử & Truyện hay đọc cùng\\
+    Đọc gần đây & Như trên, chỉ $10$ truyện mới nhất & Sở thích hiện tại\\
+    EASE & Mô hình tuyến tính truyện sang truyện & Chính xác ở truyện đông người\\
+    RP3beta & Bước đi ngẫu nhiên trên đồ thị người--truyện & Ít dồn vào truyện nổi\\
+    Đang nổi & Lượt đọc $60$ ngày gần nhất & Bắt xu hướng\\
+    Phổ biến & Tổng lượt đọc & Dùng được khi chưa biết gì\\
+    \bottomrule
+  \end{tabular}}\\[10pt]
+  \small Loại truyện đã đọc, truyện 18+ và truyện ngoài xuất xứ được chọn; mỗi nguồn giữ $150$ truyện điểm dương cao nhất rồi lấy hợp, còn vài trăm ứng viên.
+\end{frame}
+
+\begin{frame}[t]{Tầng xếp hạng}
+  \centering\scriptsize\tb{
+  \begin{tabular}{p{3.1cm}cp{7.6cm}}
+    \toprule
+    \textbf{Nhóm đặc trưng} & \textbf{Số} & \textbf{Nội dung}\\
+    \midrule
+    Điểm và thứ hạng nguồn & $14$ & Điểm, hạng của bảy nguồn, chuẩn hóa trong tập ứng viên của từng người\\
+    So nội dung & $4$ & Cosine với lịch sử theo chủ đề, người sáng tác, nét vẽ; cùng xuất xứ\\
+    Bối cảnh & $4$ & Tuổi truyện, độ phổ biến, tỉ lệ đang nổi, độ dài lịch sử\\
+    Xu hướng của truyện & $7$ & Lượt đọc $7$/$30$/$180$ ngày, đà tăng, năm bắt đầu được đọc\\
+    Người đọc so với truyện & $6$ & Lần thêm gần nhất, độ phổ biến và ``đời'' trung bình của lịch sử\\
+    Lịch sử gần & $6$ & Láng giềng, EASE, RP3beta nặng về truyện vừa đọc\\
+    \bottomrule
+  \end{tabular}}\\[8pt]
+  \footnotesize\raggedright
+  \begin{itemize}\itemsep3pt
+    \item \textbf{LambdaRank:} mỗi người là một nhóm; cặp (đúng, sai) được đẩy sao cho điểm truyện đúng cao hơn, trọng số bằng mức đổi NDCG khi hoán đổi.
+    \item \textbf{Dữ liệu huấn luyện:} cắt theo thời gian ở ba mốc (phân vị $80$, $70$, $60$); nguồn và đặc trưng học trên đoạn trước mốc, nhãn lấy từ đoạn sau; có thêm người được giả làm người mới.
+    \item Mỗi người giữ mọi ứng viên đúng và tối đa $500$ ứng viên sai; điểm cuối là tổng của ba mô hình cây; sau đó các nguồn được học lại trên toàn bộ tập train.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Người mới, truyện mới và danh sách đầu ra}
+  \footnotesize
+  \textbf{Người mới.} Chọn vài bìa từ lưới $12$ bìa (K-means trên vector nét vẽ của $600$ truyện phổ biến); các bìa chọn làm lịch sử và đi qua đúng luồng chính.\\[5pt]
+  \textbf{Truyện mới.} Truyện chưa có lượt đọc bị mọi nguồn hành vi bỏ qua nên có nhánh riêng chỉ dùng nội dung: hồi quy ridge ánh xạ nội dung sang vector ALS, rồi một bộ LambdaRank thứ hai ($15$ đặc trưng) trộn với tín hiệu nhãn, người sáng tác, năm phát hành; học trên mô phỏng.\\[5pt]
+  \textbf{Hệ số khám phá.} Hệ số $\lambda\ge0$ ưu tiên truyện ít người biết, đổi được lúc phục vụ mà không học lại:
+  \[ \hat f(u,j)=\mathrm{std}\big(f(u,j)\big)-\lambda\,\mathrm{std}\big(\log(1+n_j)\big) \]
+  \textbf{Giải thích.} Mặc định nêu một truyện trong lịch sử có độ đồng đọc cao nhất với truyện được gợi ý (``Nhiều người đọc $i$ cũng đọc bộ này''); không có thì chuyển sang khía cạnh nội dung gần nhất (nhãn chung, người sáng tác, nét vẽ). Đây là giải thích một phần.
+\end{frame}
+
+%==================================================================
+\section{Thiết lập thí nghiệm}
+
+\begin{frame}[t]{Chia dữ liệu và nhóm đánh giá}
+  \scriptsize
+  Mốc thời gian chung ở phân vị $80$ (AniList: 26/08/2026; Goodreads: 20/06/2016); sau mốc là tập test và truyện đích. $10\%$ người đọc được tách riêng làm người mới. Siêu tham số chọn trên tập validation cắt từ tập train.\\[6pt]
+  \centering\tb{
+  \begin{tabular}{p{1.9cm}p{4.9cm}rrrr}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Số người}} & \multicolumn{2}{c}{\textbf{Truyện đích TV}}\\
+    \textbf{Nhóm} & \textbf{Người được chấm} & \textbf{AL} & \textbf{GR} & \textbf{AL} & \textbf{GR}\\
+    \midrule
+    all & Mọi người có tương tác sau mốc & $7.510$ & $22.892$ & $18$ & $6$\\
+    warm & Từ $10$ tương tác trong tập train & $5.518$ & $11.492$ & $12$ & $6$\\
+    sparse\_user & $1$ đến $9$ tương tác trong tập train & $398$ & $7.471$ & $16$ & $4$\\
+    new\_user & Người tách riêng; ba truyện đầu làm lịch sử & $893$ & $4.441$ & $116$ & $14$\\
+    new\_item & Người có truyện đích là truyện mới & $3.331$ & $8.791$ & $3$ & $2$\\
+    \bottomrule
+  \end{tabular}}\\[4pt]
+  \raggedright AL: AniList; GR: Goodreads; TV: trung vị. Chỉ so các phương pháp trên cùng một nhóm.
+\end{frame}
+
+\begin{frame}[t]{Độ đo và baseline}
+  \footnotesize
+  \[ \mathrm{NDCG@}k=\frac{\sum_{r=1}^{k}\mathbf 1[L_u^{(r)}\in T_u]/\log_2(r+1)}{\sum_{r=1}^{\min(k,|T_u|)}1/\log_2(r+1)} \]
+  \begin{itemize}\itemsep3pt
+    \item \textbf{Độ đo:} NDCG@10 là chính; kèm HR@10, Recall@50, độ phủ danh mục, tỉ lệ đuôi dài, đa dạng, tỉ lệ gợi ý truyện đã bỏ dở. Xếp hạng toàn bộ danh mục.
+    \item \textbf{Kiểm định:} bootstrap ghép cặp theo người ($10.000$ lần, khoảng tin cậy $95\%$), hiệu chỉnh Holm trên toàn họ phép so.
+    \item \textbf{Truyện đích:} mọi truyện thêm vào danh sách sau mốc; ba định nghĩa chặt hơn dùng để kiểm độ bền.
+    \item \textbf{Baseline:} phổ biến, đang nổi, ALS, EASE, Item-KNN, Session-KNN, RP3beta; mô hình hai tháp (hành vi và nội dung, mất mát softmax có hiệu chỉnh); cho truyện mới: ngẫu nhiên, mới ra trước, cùng người sáng tác, TF-IDF nhãn, hồi quy nội dung sang ALS.
+    \item Các baseline được chọn tham số trên tập validation, riêng $L=10$ của Session-KNN chọn trên tập test (có lợi cho đối thủ).
+  \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Kết quả}
+
+\begin{frame}[t]{Kết quả trên AniList}
+  \centering\scriptsize NDCG@10 (số người: $7.510$ / $5.518$ / $398$ / $893$)\\[3pt]\tb{
   \begin{tabular}{lcccc}
     \toprule
-    & tất cả & có lịch sử & lịch sử thưa & người mới\\
+    \textbf{Phương pháp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
     \midrule
-    \multicolumn{5}{l}{\textbf{AniList}}\\
-    Đối thủ tốt nhất của lát & 0,137 & 0,132 & 0,150 & 0,428\\
-    Đề xuất & \textbf{0,158} & \textbf{0,160} & \textbf{0,162} & \textbf{0,460}\\
+    Phổ biến & 0,0769 & 0,0523 & 0,0926 & 0,3167\\
+    ALS & 0,1095 & 0,0939 & 0,1336 & 0,3640\\
+    Item-KNN & 0,1077 & 0,0918 & 0,1261 & 0,3816\\
+    Session-KNN ($L=10$) & 0,1096 & 0,0957 & 0,1208 & 0,3719\\
+    EASE & 0,1372 & 0,1324 & 0,1282 & 0,3609\\
+    RP3beta & 0,1251 & 0,1141 & 0,1500 & 0,4275\\
+    Hai tháp & 0,1147 & 0,1053 & 0,1368 & 0,3163\\
     \midrule
-    \multicolumn{5}{l}{\textbf{Goodreads}}\\
-    Đối thủ tốt nhất của lát & 0,102 & 0,109 & 0,106 & 0,352\\
-    Đề xuất & \textbf{0,141} & \textbf{0,172} & \textbf{0,135} & \textbf{0,358}\\
+    \textbf{Xếp hạng nhiều nguồn (đề xuất)} & \textbf{0,1576} & \textbf{0,1597} & \textbf{0,1618} & \textbf{0,4603}\\
     \bottomrule
-  \end{tabular}\\[8pt]
-  \footnotesize Người mới trên Goodreads chỉ hơn khoảng $1{,}6\%$. Nếu chỉ tính truyện được chấm từ $70$ điểm, EASE hơn ($0{,}111$ so với $0{,}099$).\\
+  \end{tabular}}\\[6pt]
+  \raggedright\footnotesize
+  Đề xuất hơn đối thủ tốt nhất của từng nhóm: EASE khoảng $15\%$ (all) và $21\%$ (warm); RP3beta khoảng $8\%$ (sparse\_user, new\_user). Mọi hiệu có ý nghĩa sau Holm; nhóm sparse\_user chỉ $398$ người nên yếu hơn. HR@10: $55{,}6\%$ so với $46{,}4\%$ của EASE.
 \end{frame}
 
-\begin{frame}{Nói bằng người đọc (AniList)}
-  \centering
-  \bignum{56\%}{người đọc có ít nhất một gợi ý trúng trong 10 (EASE: 46\%)}\hfill
-  \bignum{91\%}{ở người mới, chỉ biết 3 truyện (phổ biến: 74\%)}\hfill
-  \bignum{7\%}{danh mục từng được gợi (ALS: 19\%): cái giá phải trả}
-  \vfill
-  \footnotesize Số đo offline: đoán đúng hành vi đã xảy ra, chưa phải tăng giữ chân.
-\end{frame}
-
-\begin{frame}{Núm khám phá: đổi một ít chính xác lấy đa dạng}
-  \centering
-  \begin{tabular}{ccccc}
+\begin{frame}[t]{Kết quả trên Goodreads}
+  \centering\scriptsize NDCG@10 (số người: $22.892$ / $11.492$ / $7.471$ / $4.441$)\\[3pt]\tb{
+  \begin{tabular}{lcccc}
     \toprule
-    $\lambda$ & NDCG@10 & Người có gợi ý trúng & Độ phủ & Truyện ít người biết\\
+    \textbf{Phương pháp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
     \midrule
-    0 & 0,158 & 55,6\% & 7,2\% & 15\%\\
-    \textbf{0,2} & 0,149 & \textbf{54,5\%} & 10,1\% & \textbf{24\%}\\
-    0,4 & 0,129 & 51,3\% & 14,3\% & 35\%\\
-    0,8 & 0,096 & 42,0\% & 24,3\% & 53\%\\
+    Phổ biến & 0,0443 & 0,0325 & 0,0444 & 0,1069\\
+    ALS & 0,0706 & 0,0573 & 0,0882 & 0,2559\\
+    Item-KNN & 0,0852 & 0,0774 & 0,1023 & 0,3471\\
+    Session-KNN ($L=10$) & 0,1017 & 0,1093 & 0,1055 & 0,3519\\
+    EASE & 0,0889 & 0,0870 & 0,0999 & 0,2959\\
+    RP3beta & 0,0873 & 0,0800 & 0,1048 & 0,3407\\
+    Hai tháp & 0,0839 & 0,0731 & 0,1034 & 0,3228\\
+    \midrule
+    \textbf{Xếp hạng nhiều nguồn (đề xuất)} & \textbf{0,1412} & \textbf{0,1718} & \textbf{0,1354} & \textbf{0,3576}\\
     \bottomrule
-  \end{tabular}\\[10pt]
-  Goodreads: ở $\lambda=0{,}2$ NDCG không giảm. Nền tảng chọn mức, không cần học lại mô hình.
+  \end{tabular}}\\[6pt]
+  \raggedright\footnotesize
+  Đề xuất hơn Session-KNN, đối thủ tốt nhất của bộ này, khoảng $39\%$ (all), $57\%$ (warm), $28\%$ (sparse\_user); người mới chỉ hơn khoảng $1{,}6\%$ (nhỏ nhưng có ý nghĩa). Thứ hạng giữa các đối thủ đổi theo bộ dữ liệu.
 \end{frame}
 
-\begin{frame}{Truyện mới: chỉ nội dung xếp được}
-  \centering NDCG@10, AniList ($572$ truyện mới, không dùng bìa)\\[8pt]
-  \begin{tabular}{lr}
+\begin{frame}[t]{Định nghĩa truyện đích}
+  \centering\scriptsize AniList, giữ nguyên danh sách gợi ý, chỉ đổi tập truyện đích\\[3pt]\tb{
+  \begin{tabular}{lrccc}
     \toprule
-    Mới ra trước & 0,019\\
-    Tag TF-IDF & 0,080\\
-    Hồi quy nội dung sang ALS & 0,094\\
-    Học trộn các tín hiệu nội dung & \textbf{0,106}\\
-    Học trộn, bỏ nhãn và chủ đề & 0,079\\
+    \textbf{Truyện đích} & \textbf{Người} & \textbf{EASE} & \textbf{Đề xuất} & \textbf{KTC 95\% của hiệu}\\
+    \midrule
+    Mọi truyện thêm sau mốc & 7.510 & 0,1372 & 0,1576 & $[+0{,}0168;+0{,}0239]$\\
+    Bỏ các đợt thêm hàng loạt & 7.426 & 0,1025 & 0,1232 & $[+0{,}0172;+0{,}0242]$\\
+    Có ngày bắt đầu đọc sau mốc & 7.090 & 0,0647 & 0,1004 & $[+0{,}0328;+0{,}0388]$\\
+    Chấm từ 70 điểm & 2.739 & 0,1106 & 0,0992 & $[-0{,}0175;-0{,}0050]$\\
     \bottomrule
-  \end{tabular}\\[10pt]
-  Nhãn chủ đề là tín hiệu quyết định. Trên Goodreads, bìa thật không hơn bìa xáo ngẫu nhiên.
+  \end{tabular}}\\[8pt]
+  \raggedright\footnotesize
+  \begin{itemize}\itemsep3pt
+    \item Khi truyện đích chỉ gồm truyện được chấm cao, kết luận đảo chiều: nhãn huấn luyện là ``được thêm vào danh sách'', không phải mức thích; trong nhóm chấm cao, đề xuất hơn ở truyện đang đọc nhưng kém ở truyện đã đọc xong.
+    \item \textbf{Truyện cùng bộ} (Goodreads): chiếm $15{,}5\%$ truyện đích nhưng $48{,}3\%$ lượt trúng. Bỏ chúng, điểm all giảm từ $0{,}1412$ xuống $0{,}0975$, vẫn hơn Session-KNN ($0{,}0587$). Chưa đo trên AniList.
+  \end{itemize}
 \end{frame}
 
-\begin{frame}{Đóng góp của nội dung}
-  \begin{itemize}\itemsep8pt
-    \item Truyện mới: nội dung là nguồn \textbf{duy nhất}.
-    \item Truyện đã có người đọc: AniList không thêm gì; Goodreads chỉ thêm khoảng $1\%$.
-    \item Riêng nét vẽ bìa ở truyện đã có người đọc: bỏ đi điểm không đổi.
-    \item Có hành vi đọc thì nội dung gần như không còn cần.
+\begin{frame}[t]{Phân tích thành phần}
+  \centering\scriptsize NDCG@10, cùng bảy nguồn ứng viên; RRF: gộp thứ hạng đối ứng, không học\\[3pt]\tb{
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Dữ liệu} & \textbf{Cách xếp} & \textbf{all} & \textbf{warm} & \textbf{sparse\_user} & \textbf{new\_user}\\
+    \midrule
+    AniList & Phương pháp đơn tốt nhất của nhóm & 0,1372 & 0,1324 & 0,1500 & 0,4275\\
+     & Gộp RRF & 0,1334 & 0,1257 & 0,1467 & 0,4322\\
+     & \textbf{Tầng xếp hạng đề xuất} & \textbf{0,1576} & \textbf{0,1597} & \textbf{0,1618} & \textbf{0,4603}\\
+    \midrule
+    Goodreads & Phương pháp đơn tốt nhất của nhóm & 0,1017 & 0,1093 & 0,1055 & 0,3519\\
+     & Gộp RRF & 0,0922 & 0,0904 & 0,1042 & 0,2972\\
+     & \textbf{Tầng xếp hạng đề xuất} & \textbf{0,1412} & \textbf{0,1718} & \textbf{0,1354} & \textbf{0,3576}\\
+    \bottomrule
+  \end{tabular}}\\[6pt]
+  \raggedright\footnotesize
+  \begin{itemize}\itemsep3pt
+    \item RRF thấp hơn phương pháp đơn tốt nhất ở $7$ trong $8$ ô; tầng xếp hạng cao hơn RRF ở mọi ô: phần hơn đến từ việc học nên tin nguồn nào.
+    \item Nhóm đặc trưng lịch sử gần được mô hình dùng nhiều nhất ($48{,}0\%$ độ lợi trên AniList, $41{,}5\%$ trên Goodreads); nhóm so nội dung chỉ khoảng $3\%$.
+    \item Bỏ đặc trưng nội dung: AniList không đổi điểm; Goodreads khoảng $1\%$ ở all và warm; riêng nét vẽ bìa không đóng góp.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Người mới và truyện mới}
+  \centering\scriptsize NDCG@10 ở nhóm new\_item (truyện mới); AniList $572$ truyện, không dùng bìa; Goodreads $2.872$ truyện\\[3pt]\tb{
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Phương pháp} & \textbf{AniList} & \textbf{Goodreads}\\
+    \midrule
+    Mới ra trước & 0,0190 & 0,0022\\
+    Nhãn TF-IDF & 0,0801 & \textbf{0,1147}\\
+    Hồi quy nội dung sang ALS & 0,0941 & 0,0742\\
+    \textbf{Học trộn các tín hiệu nội dung (đề xuất)} & \textbf{0,1056} & 0,1092\\
+    Học trộn, bỏ nhãn và chủ đề & 0,0795 & 0,0682\\
+    Học trộn, bìa xáo ngẫu nhiên & --- & 0,1094\\
+    \bottomrule
+  \end{tabular}}\\[8pt]
+  \raggedright\footnotesize
+  \begin{itemize}\itemsep3pt
+    \item \textbf{Truyện mới:} chỉ nội dung xếp được; nhãn chủ đề là tín hiệu quyết định. Trên Goodreads, học trộn chưa vượt TF-IDF (chênh lệch chưa có ý nghĩa) và bìa thật cho điểm như bìa xáo ngẫu nhiên.
+    \item \textbf{Người mới} (chỉ ba truyện): đề xuất đạt $0{,}4603$ trên AniList (RP3beta: $0{,}4275$, phổ biến: $0{,}3167$) và $0{,}3576$ trên Goodreads (Session-KNN: $0{,}3519$). Nhóm này điểm cao vì tập truyện đích lớn, không so với warm.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Tỉ lệ trúng và hệ số khám phá}
+  \centering\scriptsize HR@10, nhóm all: tỉ lệ người có ít nhất một gợi ý trúng trong mười\\[3pt]\tb{
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Dữ liệu} & \textbf{Phổ biến} & \textbf{EASE} & \textbf{Đề xuất}\\
+    \midrule
+    AniList & 31,0\% & 46,4\% & \textbf{55,6\%}\\
+    Goodreads & 20,6\% & 32,9\% & \textbf{42,8\%}\\
+    \bottomrule
+  \end{tabular}}\\[8pt]
+  \tb{
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Dữ liệu} & $\boldsymbol\lambda$ & \textbf{NDCG@10} & \textbf{HR@10} & \textbf{Độ phủ} & \textbf{Đuôi dài}\\
+    \midrule
+    AniList & 0 & 0,1576 & 55,6\% & 7,2\% & 15,1\%\\
+     & 0,2 & 0,1487 & 54,5\% & 10,1\% & 24,3\%\\
+     & 0,4 & 0,1294 & 51,3\% & 14,3\% & 35,0\%\\
+     & 0,8 & 0,0956 & 42,0\% & 24,3\% & 53,1\%\\
+    \midrule
+    Goodreads & 0 & 0,1412 & 42,8\% & 25,3\% & 19,0\%\\
+     & 0,2 & 0,1410 & 42,3\% & 31,9\% & 27,3\%\\
+     & 0,4 & 0,1360 & 40,9\% & 38,2\% & 37,3\%\\
+     & 0,8 & 0,1159 & 36,5\% & 49,0\% & 60,4\%\\
+    \bottomrule
+  \end{tabular}}\\[4pt]
+  \raggedright\scriptsize Độ phủ trên AniList của đề xuất ($7{,}2\%$) ngang EASE và thấp hơn ALS ($18{,}7\%$). $\lambda$ của mọi bảng kết quả khác bằng $0$.
+\end{frame}
+
+%==================================================================
+\section{Hệ thống và demo}
+
+\begin{frame}[t]{Kiến trúc hệ thống}
+  \centering
+  \setlength{\unitlength}{1mm}
+  \begin{picture}(140,34)
+    \put(0,20){\framebox(30,12){\footnotesize\shortstack{AniList,\\Goodreads}}}
+    \put(30,26){\vector(1,0){6}}
+    \put(36,20){\framebox(30,12){\footnotesize\shortstack{Tiền xử lý,\\bốn khía cạnh}}}
+    \put(66,26){\vector(1,0){6}}
+    \put(72,20){\framebox(30,12){\footnotesize\shortstack{Bảy nguồn,\\LambdaRank}}}
+    \put(102,26){\vector(1,0){6}}
+    \put(108,20){\framebox(30,12){\footnotesize\shortstack{Trọng số,\\đặc trưng}}}
+    \put(123,20){\vector(0,-1){8}}
+    \put(108,0){\framebox(30,12){\footnotesize API FastAPI}}
+    \put(108,6){\vector(-1,0){6}}
+    \put(72,0){\framebox(30,12){\footnotesize\shortstack{Lọc 18+, nước;\\giải thích}}}
+    \put(72,6){\vector(-1,0){6}}
+    \put(36,0){\framebox(30,12){\footnotesize Demo Streamlit}}
+  \end{picture}\\[4pt]
+  \raggedright\footnotesize
+  \begin{itemize}\itemsep3pt
+    \item API: \texttt{GET /onboarding} (lưới bìa), \texttt{POST /recommend} (danh sách, lý do, tham số \texttt{discovery}), \texttt{GET /health}.
+    \item Thiếu tệp mô hình thì rơi về hệ hai tầng ALS và nội dung; mô hình cây xuất thành mảng và chấm bằng numpy.
+    \item Tính trước: vector, ma trận láng giềng, EASE, RP3beta, mô hình cây. Tính khi có yêu cầu: vector người từ lịch sử, bảy nguồn, $41$ đặc trưng, hệ số khám phá, lý do.
   \end{itemize}
 \end{frame}
 
@@ -166,25 +439,73 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Demo: làn truyện mới}
-  \centering\shot{../latex/assets/demo-truyen-moi.png}
+\begin{frame}{Demo: người đọc có lịch sử và hệ số khám phá}
+  \centering
+  \begin{columns}[c]
+    \column{0.36\textwidth}\centering\shot[0.8\textheight]{../latex/assets/demo-nguoi-mau.png}
+    \column{0.62\textwidth}\centering\shot[0.7\textheight]{../latex/assets/demo-kham-pha.png}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Phân tích thành phần}
-  \begin{itemize}\itemsep8pt
-    \item Chỉ gộp bảy nguồn, không học: $0{,}133$ trên AniList, thấp hơn EASE; tầng học đạt $0{,}158$.
-    \item Mô hình dùng nhiều nhất \textbf{lịch sử đọc gần đây} ($48\%$ độ lợi trên AniList).
-    \item Tầng ứng viên giữ được $42\%$ đáp án; trần NDCG@10 vẫn là $0{,}76$.
-    \item Bỏ truyện cùng bộ (Goodreads): $0{,}098$, vẫn hơn Session-KNN ($0{,}059$).
-    \item Giới hạn: đo ngoại tuyến, chưa so mô hình chuỗi.
+\begin{frame}{Demo: nhánh truyện mới và lọc theo xuất xứ}
+  \centering
+  \begin{columns}[c]
+    \column{0.49\textwidth}\centering\shot[0.62\textheight]{../latex/assets/demo-truyen-moi.png}
+    \column{0.49\textwidth}\centering\shot[0.62\textheight]{../latex/assets/demo-loc-nuoc.png}
+  \end{columns}\par\vspace{4pt}
+  \footnotesize Nhánh truyện mới dùng hồi quy nội dung sang ALS (NDCG@10 $0{,}094$), loại thêm thể loại Ecchi; chưa có bước làm đa dạng.
+\end{frame}
+
+\begin{frame}[t]{Độ trễ}
+  \centering\small Máy phát triển: $8$ nhân, $8$~GB RAM, chỉ CPU, lúc không huấn luyện\\[6pt]\footnotesize\tb{
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Phép đo} & \textbf{Số yêu cầu} & \textbf{Trung vị (ms)} & \textbf{p95 (ms)}\\
+    \midrule
+    Danh sách chính, lớp dịch vụ & 25 & 110 & 128\\
+    Nhánh truyện mới, lớp dịch vụ & 25 & 12 & 19\\
+    \texttt{POST /recommend}, qua HTTP & 60 & 91 & 106\\
+    \bottomrule
+  \end{tabular}}\\[8pt]
+  \raggedright\small
+  \begin{itemize}\itemsep3pt
+    \item Danh sách chính tốn nhất vì tính $41$ đặc trưng cho vài trăm ứng viên rồi cộng điểm ba mô hình cây.
+    \item Nạp dịch vụ mất khoảng $6$ giây; phép đo nhỏ, tuần tự, không phải kiểm thử tải.
+    \item $141$ kiểm thử tự động chạy trên CI cùng kiểm tra phong cách mã.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Kết luận và việc tiếp theo}
-  \begin{itemize}\itemsep8pt
-    \item Dùng được ngay: bộ xếp hạng nhiều nguồn, làn truyện mới, núm khám phá.
-    \item Chưa biết: tác động lên người đọc thật.
-    \item Tiếp: dữ liệu sau mốc test để xác nhận; tải bìa đủ danh mục; đặc trưng ảnh học sẵn; thử nghiệm người dùng.
-  \end{itemize}
+%==================================================================
+\section{Kết luận}
+
+\begin{frame}[t]{Hạn chế}
+  \begin{enumerate}\itemsep5pt\small
+    \item Đánh giá chỉ ngoại tuyến; tập test đã được xem trong quá trình phát triển nên kết quả mang tính thăm dò.
+    \item Dữ liệu lọc k-core trước khi chia; trạng thái đọc chụp lúc thu thập quyết định truyện nào vào lịch sử và truyện đích: có thể lọt một phần thông tin tương lai.
+    \item Truyện đích là truyện được thêm vào danh sách, chưa phải truyện được thích; truyện cùng bộ chỉ được đo trên Goodreads.
+    \item Chưa so với mô hình chuỗi trên cách chia chính; các baseline được tinh chỉnh ít hơn phương pháp đề xuất.
+    \item Đặc trưng ảnh chỉ là thống kê thủ công, không dùng được trên AniList; manhua thưa.
+    \item Lời giải thích chỉ phản ánh một phần phép xếp hạng và chưa khảo sát với người dùng.
+    \item Chưa nối được NDCG với hành vi đọc tiếp hay giữ chân.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[t]{Hướng phát triển}
+  \begin{enumerate}\itemsep5pt\small
+    \item Thu dữ liệu sau mốc kiểm tra để có một tập chưa ai xem, rồi thử nghiệm với người dùng.
+    \item Ghi lại trạng thái đọc theo thời gian; lọc k-core chỉ trên tập train.
+    \item Thử mục tiêu học có tính điểm chấm; đo khả năng gợi truyện ngoài các bộ đã đọc trên cả AniList.
+    \item So với mô hình chuỗi như SASRec.
+    \item Tải bìa cho toàn danh mục; dùng bộ mã hóa ảnh học sẵn như CLIP hoặc DINOv2.
+    \item Tách điểm theo từng tín hiệu để lời giải thích đi thẳng từ phép tính.
+    \item Đo bài toán đọc tiếp và tác động lên giữ chân.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Cảm ơn}
+  \centering\vfill
+  {\Large\color{acc} Xin chân thành cảm ơn}\\[12pt]
+  Kính mong nhận được câu hỏi và góp ý.
+  \vfill
 \end{frame}
 \end{document}

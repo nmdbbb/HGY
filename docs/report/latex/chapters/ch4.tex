@@ -5,16 +5,16 @@
 \label{chap:setup}
 
 \section*{Tổng quan}
-\noindent Chương~\ref{chap:method} đã trình bày phương pháp đề xuất. Chương này mô tả thiết lập để đánh giá phương pháp đó, gồm cách chia dữ liệu, các lát đánh giá, các độ đo và cách kiểm định, các phương pháp đối chiếu, và danh sách thí nghiệm.
+\noindent Chương~\ref{chap:method} đã trình bày phương pháp đề xuất. Chương này mô tả thiết lập để đánh giá phương pháp đó, gồm cách chia dữ liệu, các nhóm đánh giá, các độ đo và cách kiểm định, các baseline, và danh sách thí nghiệm.
 
 \section{Chia dữ liệu}
 \label{sec:split}
 \subsection{Cách chia theo mốc thời gian chung}
 \noindent Cách chia chính dùng một mốc thời gian chung cho mọi người đọc. Mô hình chỉ được biết những tương tác xảy ra trước mốc và phải dự đoán những gì xảy ra sau đó, đúng với điều kiện khi triển khai. Chia ngẫu nhiên hoặc chia theo mốc riêng của từng người cho phép thông tin tương lai lọt vào quá trình học và có thể làm thay đổi thứ hạng giữa các mô hình~\cite{sun2023,timetosplit}.
 
-\noindent Việc chia được thực hiện theo ba bước. Bước một, dữ liệu được lọc lõi như ở Chương~\ref{chap:data}. Bước hai, $10\%$ người đọc, chọn ngẫu nhiên trong số có từ sáu tương tác trở lên, được tách hoàn toàn khỏi quá trình học để đóng vai người mới. Bước ba, mốc chung được đặt tại phân vị $80$ của thời điểm tương tác ở những người còn lại.
+\noindent Việc chia được thực hiện theo ba bước. Bước một, dữ liệu được lọc k-core như ở Chương~\ref{chap:data}. Bước hai, $10\%$ người đọc, chọn ngẫu nhiên trong số có từ sáu tương tác trở lên, được tách hoàn toàn khỏi quá trình học để đóng vai người mới. Bước ba, mốc chung được đặt tại phân vị $80$ của thời điểm tương tác ở những người còn lại.
 
-\noindent Các tương tác trước mốc tạo thành \textit{phần học} (train), dùng để huấn luyện mọi mô hình. Các tương tác sau mốc tạo thành \textit{phần kiểm tra} (test), và những truyện một người thêm vào danh sách trong phần này là \textit{đáp án} của người đó. Bảng~\ref{tab:splitstats} cho quy mô của từng phần.
+\noindent Các tương tác trước mốc tạo thành \textit{tập train}, dùng để huấn luyện mọi mô hình. Các tương tác sau mốc tạo thành \textit{tập test}, và những truyện một người thêm vào danh sách trong phần này là \textit{truyện đích} của người đó. Bảng~\ref{tab:splitstats} cho quy mô của từng phần.
 \begin{table}[H]
   \centering\small
   \caption{Thống kê cách chia theo mốc thời gian chung}
@@ -24,59 +24,59 @@
     \textbf{Thành phần} & \textbf{AniList} & \textbf{Goodreads}\\
     \midrule
     Mốc chia & 26/08/2026 & 20/06/2016\\
-    Thời điểm cuối của phần kiểm tra & 06/11/2026 & 03/11/2017\\
+    Thời điểm cuối của tập test & 06/11/2026 & 03/11/2017\\
     \midrule
-    Phần học: số tương tác & $1.520.121$ & $1.462.766$\\
-    Phần học: số người đọc & $6.535$ & $40.855$\\
-    Phần học: số truyện & $34.036$ & $33.527$\\
+    Tập train: số tương tác & $1.520.121$ & $1.462.766$\\
+    Tập train: số người đọc & $6.535$ & $40.855$\\
+    Tập train: số truyện & $34.036$ & $33.527$\\
     \midrule
-    Phần kiểm tra: số tương tác & $380.031$ & $365.692$\\
-    Phần kiểm tra: số người đọc & $7.510$ & $22.892$\\
+    Tập test: số tương tác & $380.031$ & $365.692$\\
+    Tập test: số người đọc & $7.510$ & $22.892$\\
     \midrule
     Người được tách riêng làm người mới & $893$ & $4.441$\\
     Tương tác của nhóm này & $205.554$ & $192.197$\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Số người trong phần kiểm tra của AniList lớn hơn trong phần học vì có những người chỉ bắt đầu ghi danh sách sau mốc.
+\noindent Số người trong tập test của AniList lớn hơn trong tập train vì có những người chỉ bắt đầu ghi danh sách sau mốc.
 
-\subsection{Tập kiểm định}
-\noindent Siêu tham số và cấu hình của phương pháp đề xuất được chọn trên một \textit{tập kiểm định} (validation) cắt từ phần học, nên phần kiểm tra không tham gia vào việc chọn. Mốc kiểm định đặt tại phân vị $80$ của thời điểm trong phần học, ứng với ngày 12/03/2026 trên AniList và 15/07/2015 trên Goodreads. Dữ liệu huấn luyện của tầng xếp hạng (Mục~\ref{sec:training}) lấy thêm hai mốc ở phân vị $70$ và $60$; $700$ người được tách ra để đóng vai người mới, và trên Goodreads mỗi mốc dùng tối đa $3.000$ người đã có lịch sử.
+\subsection{Tập validation}
+\noindent Siêu tham số và cấu hình của phương pháp đề xuất được chọn trên một \textit{tập validation} cắt từ tập train, nên tập test không tham gia vào việc chọn. Mốc kiểm định đặt tại phân vị $80$ của thời điểm trong tập train, ứng với ngày 12/03/2026 trên AniList và 15/07/2015 trên Goodreads. Dữ liệu huấn luyện của tầng xếp hạng (Mục~\ref{sec:training}) lấy thêm hai mốc ở phân vị $70$ và $60$; $700$ người được tách ra để đóng vai người mới, và trên Goodreads mỗi mốc dùng tối đa $3.000$ người đã có lịch sử.
 
-\noindent Để đo đóng góp của từng thành phần, một nhóm cố định (trên AniList gồm $1.108$ người đã có lịch sử và $300$ người mới) được giữ riêng khỏi việc học. Sau khi chọn cấu hình, mô hình cuối được học trên toàn bộ người của tập kiểm định, các nguồn được học lại trên toàn bộ phần học rồi mới chấm trên phần kiểm tra. Bộ xếp hạng cho truyện mới được học theo cùng nguyên tắc, trong đó truyện chỉ xuất hiện sau mốc kiểm định đóng vai truyện mới.
+\noindent Để đo đóng góp của từng thành phần, một nhóm cố định (trên AniList gồm $1.108$ người đã có lịch sử và $300$ người mới) được giữ riêng khỏi việc học. Sau khi chọn cấu hình, mô hình cuối được học trên toàn bộ người của tập validation, các nguồn được học lại trên toàn bộ tập train rồi mới chấm trên tập test. Bộ xếp hạng cho truyện mới được học theo cùng nguyên tắc, trong đó truyện chỉ xuất hiện sau mốc kiểm định đóng vai truyện mới.
 
-\section{Lát đánh giá}
+\section{Nhóm đánh giá}
 \label{sec:slices}
-\noindent Một giá trị trung bình trên mọi người đọc dễ che mất những nhóm khó. Do đó kết quả được báo cáo riêng theo từng \textit{lát đánh giá} (evaluation slice), định nghĩa ở Bảng~\ref{tab:slices}.
+\noindent Một giá trị trung bình trên mọi người đọc dễ che mất những nhóm khó. Do đó kết quả được báo cáo riêng theo từng \textit{nhóm đánh giá} (evaluation slice), định nghĩa ở Bảng~\ref{tab:slices}.
 \begin{table}[H]
   \centering\small
-  \caption{Định nghĩa các lát đánh giá}
+  \caption{Định nghĩa các nhóm đánh giá}
   \label{tab:slices}
   \begin{tabularx}{\textwidth}{L{2.5cm} Y Y}
     \toprule
-    \textbf{Lát} & \textbf{Người được chấm} & \textbf{Đáp án}\\
+    \textbf{Nhóm} & \textbf{Người được chấm} & \textbf{Truyện đích}\\
     \midrule
-    all & Mọi người có tương tác trong phần kiểm tra & Các truyện trong phần kiểm tra\\
+    all & Mọi người có tương tác trong tập test & Các truyện trong tập test\\
     \addlinespace
-    warm & Người có từ $10$ tương tác trong phần học & Như all, chỉ giữ truyện đã có trong phần học\\
+    warm & Người có từ $10$ tương tác trong tập train & Như all, chỉ giữ truyện đã có trong tập train\\
     \addlinespace
-    sparse\_user & Người có từ $1$ đến $9$ tương tác trong phần học & Như all\\
+    sparse\_user & Người có từ $1$ đến $9$ tương tác trong tập train & Như all\\
     \addlinespace
     new\_user & Người được tách riêng; chỉ ba truyện đầu tiên (\textit{truyện mồi}) được dùng làm lịch sử & Mọi truyện còn lại của người đó\\
     \addlinespace
-    new\_item & Người có đáp án là truyện mới & Truyện không có trong phần học\\
+    new\_item & Người có truyện đích là truyện mới & Truyện không có trong tập train\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Quy mô của các lát được cho ở Bảng~\ref{tab:slicesize}.
+\noindent Quy mô của các nhóm được cho ở Bảng~\ref{tab:slicesize}.
 \begin{table}[H]
   \centering\small
-  \caption{Số người được chấm và số đáp án trung vị mỗi người theo lát}
+  \caption{Số người được chấm và số truyện đích trung vị mỗi người theo nhóm}
   \label{tab:slicesize}
   \begin{tabularx}{\textwidth}{Y R{2.3cm} R{2.3cm} R{2.3cm} R{2.3cm}}
     \toprule
-    & \multicolumn{2}{c}{\textbf{Số người}} & \multicolumn{2}{c}{\textbf{Đáp án trung vị}}\\
-    \textbf{Lát} & \textbf{AniList} & \textbf{Goodreads} & \textbf{AniList} & \textbf{Goodreads}\\
+    & \multicolumn{2}{c}{\textbf{Số người}} & \multicolumn{2}{c}{\textbf{Truyện đích trung vị}}\\
+    \textbf{Nhóm} & \textbf{AniList} & \textbf{Goodreads} & \textbf{AniList} & \textbf{Goodreads}\\
     \midrule
     all & $7.510$ & $22.892$ & $18$ & $6$\\
     warm & $5.518$ & $11.492$ & $12$ & $6$\\
@@ -86,16 +86,16 @@
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Số đáp án khác nhau rất nhiều giữa các lát, nên mức điểm của hai lát không so được với nhau. Chẳng hạn, người ở lát new\_user có đáp án trải trên toàn bộ thời gian chứ không chỉ sau mốc, vì vậy nhiều đáp án hơn và dễ đạt điểm cao hơn. Các so sánh trong báo cáo luôn là so giữa các phương pháp trên cùng một lát.
+\noindent Số truyện đích khác nhau rất nhiều giữa các nhóm, nên mức điểm của hai nhóm không so được với nhau. Chẳng hạn, người ở nhóm new\_user có truyện đích trải trên toàn bộ thời gian chứ không chỉ sau mốc, vì vậy nhiều truyện đích hơn và dễ đạt điểm cao hơn. Các so sánh trong báo cáo luôn là so giữa các phương pháp trên cùng một nhóm.
 
-\noindent Lát all còn bao gồm $1.549$ người trên AniList và $3.700$ người trên Goodreads không có tương tác nào trước mốc. Với lịch sử rỗng, các phương pháp cá nhân hóa trả về danh sách phổ biến, còn mô hình hai tháp chỉ còn số hạng theo thời điểm.
+\noindent Nhóm all còn bao gồm $1.549$ người trên AniList và $3.700$ người trên Goodreads không có tương tác nào trước mốc. Với lịch sử rỗng, các phương pháp cá nhân hóa trả về danh sách phổ biến, còn mô hình hai tháp chỉ còn số hạng theo thời điểm.
 
-\noindent Goodreads có tỉ trọng người lịch sử ngắn cao hơn AniList nhiều, nên hai bộ dữ liệu kiểm tra phương pháp trong hai điều kiện khác nhau. Riêng lát new\_item, các phương pháp chỉ xếp hạng trong số truyện mới, gồm $572$ truyện trên AniList và $2.872$ truyện trên Goodreads.
+\noindent Goodreads có tỉ trọng người lịch sử ngắn cao hơn AniList nhiều, nên hai bộ dữ liệu kiểm tra phương pháp trong hai điều kiện khác nhau. Riêng nhóm new\_item, các phương pháp chỉ xếp hạng trong số truyện mới, gồm $572$ truyện trên AniList và $2.872$ truyện trên Goodreads.
 
 \section{Độ đo và kiểm định}
 \label{sec:metrics}
 \subsection{Độ đo}
-\noindent Bảng~\ref{tab:metrics} định nghĩa các độ đo và ý nghĩa của chúng. Ký hiệu $L_u$ là danh sách $k$ truyện gợi ý cho người $u$, $T_u$ là tập đáp án, $G$ là nhóm truyện đứng đầu chiếm một nửa tổng lượt đọc và $D_u$ là các truyện người đó đã bỏ dở trước mốc.
+\noindent Bảng~\ref{tab:metrics} định nghĩa các độ đo và ý nghĩa của chúng. Ký hiệu $L_u$ là danh sách $k$ truyện gợi ý cho người $u$, $T_u$ là tập truyện đích, $G$ là nhóm truyện đứng đầu chiếm một nửa tổng lượt đọc và $D_u$ là các truyện người đó đã bỏ dở trước mốc.
 \begin{table}[H]
   \centering\small\renewcommand{\arraystretch}{1.4}
   \caption{Định nghĩa và ý nghĩa của các độ đo}
@@ -104,8 +104,8 @@
     \toprule
     \textbf{Độ đo} & \textbf{Công thức} & \textbf{Ý nghĩa}\\
     \midrule
-    NDCG@$k$ & $\dfrac{\sum_{r=1}^{k} \mathbb{1}[L_u^{(r)} \in T_u]/\log_2(r+1)}{\sum_{r=1}^{\min(k,|T_u|)} 1/\log_2(r+1)}$ & Đáp án được tìm thấy càng nhiều và càng gần đầu danh sách thì càng cao\\
-    Recall@$k$ & $\dfrac{|L_u \cap T_u|}{|T_u|}$ & Tỉ lệ đáp án được danh sách bao phủ\\
+    NDCG@$k$ & $\dfrac{\sum_{r=1}^{k} \mathbb{1}[L_u^{(r)} \in T_u]/\log_2(r+1)}{\sum_{r=1}^{\min(k,|T_u|)} 1/\log_2(r+1)}$ & Truyện đích được tìm thấy càng nhiều và càng gần đầu danh sách thì càng cao\\
+    Recall@$k$ & $\dfrac{|L_u \cap T_u|}{|T_u|}$ & Tỉ lệ truyện đích được danh sách bao phủ\\
     HR@$k$ & $\mathbb{1}[L_u \cap T_u \neq \emptyset]$ & Người đọc có nhận được ít nhất một gợi ý trúng hay không\\
     Độ phủ danh mục & $\dfrac{\left|\bigcup_{u} L_u\right|}{|I|}$ & Phần danh mục có cơ hội được hiển thị\\
     Tỉ lệ đuôi dài & $\dfrac{|L_u \setminus G|}{k}$ & Mức đưa truyện ít người biết vào danh sách\\
@@ -114,21 +114,21 @@
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Trừ độ phủ danh mục, mỗi độ đo được tính cho từng người rồi lấy trung bình trong lát. Độ đo chính là NDCG@10, vì nó phản ánh cả số đáp án tìm được và vị trí của chúng trong một danh sách mười truyện như sản phẩm hiển thị. Các độ đo còn lại dùng để phát hiện những đánh đổi mà NDCG không thể hiện.
+\noindent Trừ độ phủ danh mục, mỗi độ đo được tính cho từng người rồi lấy trung bình trong nhóm. Độ đo chính là NDCG@10, vì nó phản ánh cả số truyện đích tìm được và vị trí của chúng trong một danh sách mười truyện như sản phẩm hiển thị. Các độ đo còn lại dùng để phát hiện những đánh đổi mà NDCG không thể hiện.
 
 \noindent Mọi phương pháp xếp hạng toàn bộ danh mục sau khi loại các truyện đã có trong lịch sử; bộ lọc 18+ và xuất xứ của sản phẩm không được áp khi đánh giá. Nhóm không chấm trên một tập ứng viên lấy ngẫu nhiên, vì cách đó cho giá trị lớn hơn nhưng có thể đảo thứ hạng giữa các mô hình~\cite{krichene2020}.
 
-\subsection{Định nghĩa đáp án}
-\noindent Mặc định, đáp án gồm mọi truyện được thêm vào danh sách đọc sau mốc. Theo định nghĩa này, một truyện hợp sở thích nhưng người đọc chưa từng biết tới vẫn bị tính là sai. Vì vậy giá trị NDCG@10 được dùng để so các phương pháp trong cùng điều kiện, không được hiểu là tỉ lệ gợi ý đúng.
+\subsection{Định nghĩa truyện đích}
+\noindent Mặc định, truyện đích gồm mọi truyện được thêm vào danh sách đọc sau mốc. Theo định nghĩa này, một truyện hợp sở thích nhưng người đọc chưa từng biết tới vẫn bị tính là sai. Vì vậy giá trị NDCG@10 được dùng để so các phương pháp trong cùng điều kiện, không được hiểu là tỉ lệ gợi ý đúng.
 
 \noindent Để kiểm tra kết luận có phụ thuộc định nghĩa này hay không, các danh sách gợi ý được giữ nguyên và chấm lại theo ba định nghĩa chặt hơn ở Bảng~\ref{tab:answers}.
 \begin{table}[H]
   \centering\small
-  \caption{Các định nghĩa đáp án thay thế}
+  \caption{Các định nghĩa truyện đích thay thế}
   \label{tab:answers}
   \begin{tabularx}{\textwidth}{L{3.8cm} Y Y}
     \toprule
-    \textbf{Định nghĩa} & \textbf{Quy tắc giữ đáp án} & \textbf{Mục đích}\\
+    \textbf{Định nghĩa} & \textbf{Quy tắc giữ truyện đích} & \textbf{Mục đích}\\
     \midrule
     Bỏ đợt thêm hàng loạt & Loại các truyện thuộc đợt từ $10$ truyện trở lên được thêm trong cùng một giờ & Loại việc nhập danh sách cũ\\
     \addlinespace
@@ -142,46 +142,46 @@
 \subsection{Kiểm định thống kê}
 \noindent Chênh lệch giữa hai phương pháp được kiểm định bằng bootstrap ghép cặp theo người đọc. Tập người được lấy mẫu lại có hoàn lại $10.000$ lần; mỗi lần tính hiệu trung bình NDCG@10 của hai phương pháp trên cùng những người được chọn. Khoảng tin cậy $95\%$ lấy theo phân vị của các hiệu này, còn giá trị $p$ hai phía được ước lượng từ tỉ lệ hiệu đổi dấu, có cộng một vào tử và mẫu để không bao giờ bằng $0$.
 
-\noindent Do một lần so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ họ phép so cùng loại, gồm mọi đối thủ và mọi lát được xét trong lần đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ.
+\noindent Do một lần so sánh gồm nhiều phép kiểm định, giá trị $p$ được hiệu chỉnh theo phương pháp Holm trên toàn bộ họ phép so cùng loại, gồm mọi đối thủ và mọi nhóm được xét trong lần đó. Báo cáo chỉ kết luận một phương pháp hơn hoặc kém khi $p$ sau hiệu chỉnh nhỏ hơn $0{,}05$; những bảng chỉ cho khoảng tin cậy chưa hiệu chỉnh được ghi rõ tại chỗ.
 
-\section{Phương pháp đối chiếu}
+\section{Baseline}
 \label{sec:baselines}
 \subsection{Phương pháp đơn lẻ}
-\noindent Các nghiên cứu đánh giá lại cho thấy phương pháp đơn giản được chỉnh cẩn thận thường cạnh tranh được với mô hình nơ-ron~\cite{ludewig2018,dacrema2019}, nên chúng là đối tượng đối chiếu bắt buộc. Bảng~\ref{tab:baselines} liệt kê các phương pháp này. Công thức của phần lớn trong số đó đã được trình bày ở Mục~\ref{sec:candidates}; ở đây mỗi phương pháp tự tạo ra danh sách thay vì chỉ đề cử ứng viên.
+\noindent Các nghiên cứu đánh giá lại cho thấy phương pháp đơn giản được chỉnh cẩn thận thường cạnh tranh được với mô hình nơ-ron~\cite{ludewig2018,dacrema2019}, nên chúng là đối tượng so sánh bắt buộc. Bảng~\ref{tab:baselines} liệt kê các phương pháp này. Công thức của phần lớn trong số đó đã được trình bày ở Mục~\ref{sec:candidates}; ở đây mỗi phương pháp tự tạo ra danh sách thay vì chỉ đề cử ứng viên.
 \begin{table}[H]
   \centering\small
-  \caption{Các phương pháp đơn lẻ dùng để đối chiếu}
+  \caption{Các phương pháp đơn lẻ làm baseline}
   \label{tab:baselines}
   \begin{tabularx}{\textwidth}{L{2.7cm} Y L{4.3cm} C{1.7cm}}
     \toprule
-    \textbf{Phương pháp} & \textbf{Nguyên lý} & \textbf{Cấu hình khi đối chiếu} & \textbf{Cá nhân hóa}\\
+    \textbf{Phương pháp} & \textbf{Nguyên lý} & \textbf{Cấu hình khi so sánh} & \textbf{Cá nhân hóa}\\
     \midrule
     \multicolumn{4}{l}{\textit{Không phụ thuộc người đọc}}\\
-    Phổ biến & Xếp theo số lượt đọc & Đếm trên phần học & Không\\
-    Đang nổi & Xếp theo lượt đọc gần đây & $60$ ngày cuối của phần học & Không\\
+    Phổ biến & Xếp theo số lượt đọc & Đếm trên tập train & Không\\
+    Đang nổi & Xếp theo lượt đọc gần đây & $60$ ngày cuối của tập train & Không\\
     \midrule
     \multicolumn{4}{l}{\textit{Phân rã ma trận và mô hình tuyến tính}}\\
     ALS~\cite{hu2008} & Vector người và truyện & $64$ chiều; vector người tính từ lịch sử & Có\\
-    EASE~\cite{steck2019} & Trọng số truyện sang truyện & $6.000$ truyện; $\rho$ chọn trên tập kiểm định & Có\\
+    EASE~\cite{steck2019} & Trọng số truyện sang truyện & $6.000$ truyện; $\rho$ chọn trên tập validation & Có\\
     \midrule
     \multicolumn{4}{l}{\textit{Láng giềng và đồ thị}}\\
     Item-KNN~\cite{sarwar2001} & Cosine theo người đọc chung & $500$ láng giềng, toàn bộ lịch sử & Có\\
     Session-KNN~\cite{ludewig2018} & Item-KNN trên các truyện gần nhất & $10$ truyện, hệ số giảm $0{,}7$ & Có\\
-    RP3beta~\cite{paudel2017} & Bước đi ngẫu nhiên & $\gamma$, $\beta$ chọn trên tập kiểm định & Có\\
+    RP3beta~\cite{paudel2017} & Bước đi ngẫu nhiên & $\gamma$, $\beta$ chọn trên tập validation & Có\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Tất cả các phương pháp ở Bảng~\ref{tab:baselines} đều dựa trên hành vi nên không xếp được truyện mới. Session-KNN dùng đúng công thức của nguồn ``đọc gần đây''; số truyện $10$ là giá trị cho điểm cao nhất trên phần kiểm tra trong ba giá trị thử $\{2, 5, 10\}$, một lựa chọn có lợi cho phương pháp đối chiếu.
+\noindent Tất cả các phương pháp ở Bảng~\ref{tab:baselines} đều dựa trên hành vi nên không xếp được truyện mới. Session-KNN dùng đúng công thức của nguồn ``đọc gần đây''; số truyện $10$ là giá trị cho điểm cao nhất trên tập test trong ba giá trị thử $\{2, 5, 10\}$, một lựa chọn có lợi cho baseline.
 
 \subsection{Mô hình hai tháp}
 \label{sec:twotower}
 \noindent Mô hình hai tháp là đại diện cho hướng học sâu lai ghép giữa hành vi và nội dung. Nó chấm được toàn danh mục: một tháp mã hóa người đọc và một tháp mã hóa truyện thành hai vector $64$ chiều.
 
-\noindent Vector truyện là tổng của vector định danh $\mathbf{e}_i$ và phép chiếu của vector nội dung $\mathbf{f}_i \in \mathbb{R}^{218}$, ghép từ bốn mặt ở Mục~\ref{sec:facets} (trên AniList, khối nét vẽ bằng không):
+\noindent Vector truyện là tổng của vector định danh $\mathbf{e}_i$ và phép chiếu của vector nội dung $\mathbf{f}_i \in \mathbb{R}^{218}$, ghép từ bốn khía cạnh ở Mục~\ref{sec:facets} (trên AniList, khối nét vẽ bằng không):
 \begin{equation}
   \mathbf{v}_i = o_i\,\mathbf{e}_i + A\,\mathbf{f}_i ,
 \end{equation}
-\noindent trong đó $o_i$ là mặt nạ bỏ ngẫu nhiên, bằng $0$ với truyện không có trong phần học. Vector người được tính từ trung bình $\mathbf{h}_u$ của tối đa $200$ truyện gần nhất:
+\noindent trong đó $o_i$ là mặt nạ bỏ ngẫu nhiên, bằng $0$ với truyện không có trong tập train. Vector người được tính từ trung bình $\mathbf{h}_u$ của tối đa $200$ truyện gần nhất:
 \begin{equation}
   \mathbf{q}_u = \operatorname{norm}\!\left(R\,\mathbf{h}_u + o_u\,\mathbf{e}_u\right).
 \end{equation}
@@ -200,11 +200,11 @@
 
 \noindent Hai phiên bản được huấn luyện: bản không có cổng, tức $g_u = 1$, và bản có cổng theo người. Khi chấm, người chưa có lịch sử dùng bản thứ nhất, người đã có lịch sử dùng bản thứ hai; trong các bảng kết quả, hệ ghép này được gọi là ``Hai tháp''.
 
-\subsection{Phương pháp đối chiếu cho truyện mới}
+\subsection{Baseline cho truyện mới}
 \noindent Lọc cộng tác thuần cho mọi truyện mới điểm $0$, nên việc vượt nó không mang thông tin. Bộ xếp hạng cho truyện mới được so với năm phương pháp ở Bảng~\ref{tab:newbaselines}, đều có khả năng xếp truyện chưa có lượt đọc.
 \begin{table}[H]
   \centering\small
-  \caption{Các phương pháp đối chiếu trên truyện mới}
+  \caption{Các baseline trên truyện mới}
   \label{tab:newbaselines}
   \begin{tabularx}{\textwidth}{L{4.6cm} Y}
     \toprule
@@ -214,11 +214,11 @@
     Mới ra trước & Năm phát hành\\
     Cùng người sáng tác & Số lần trùng người sáng tác với lịch sử\\
     Nhãn TF-IDF & Cosine giữa nhãn của truyện và nhãn trung bình của lịch sử\\
-    Hồi quy nội dung sang ALS & Tích của vector người với vector ALS đoán từ nội dung; hệ số ridge chọn trong $\{0{,}1;\ 1;\ 10;\ 100\}$ trên $20\%$ truyện giữ lại từ phần học\\
+    Hồi quy nội dung sang ALS & Tích của vector người với vector ALS đoán từ nội dung; hệ số ridge chọn trong $\{0{,}1;\ 1;\ 10;\ 100\}$ trên $20\%$ truyện giữ lại từ tập train\\
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Khi nhiều truyện bằng điểm, thứ tự giữa chúng được xáo ngẫu nhiên và cố định theo từng người. Trên AniList, mặt nét vẽ được bỏ khỏi mọi phương pháp ở lát này vì lý do đã nêu ở Mục~\ref{sec:coldstart}.
+\noindent Khi nhiều truyện bằng điểm, thứ tự giữa chúng được xáo ngẫu nhiên và cố định theo từng người. Trên AniList, khía cạnh nét vẽ được bỏ khỏi mọi phương pháp ở nhóm này vì lý do đã nêu ở Mục~\ref{sec:coldstart}.
 
 \section{Danh sách thí nghiệm}
 \label{sec:experiments}
@@ -232,7 +232,7 @@
     \textbf{TN} & \textbf{Câu hỏi} & \textbf{Dữ liệu} & \textbf{Mục trình bày}\\
     \midrule
     1 & Với người đã có lịch sử, phương pháp đề xuất đứng ở đâu và kết quả có lặp lại không & AniList, Goodreads & \ref{sec:res-history}\\
-    2 & Kết luận có đổi khi đổi độ đo, định nghĩa đáp án hoặc bỏ truyện cùng bộ không & AniList, Goodreads & \ref{sec:measure}\\
+    2 & Kết luận có đổi khi đổi độ đo, định nghĩa truyện đích hoặc bỏ truyện cùng bộ không & AniList, Goodreads & \ref{sec:measure}\\
     3 & Thành phần nào của phương pháp tạo ra kết quả & AniList, Goodreads & \ref{sec:ablation}\\
     4 & Người mới được lợi bao nhiêu & AniList, Goodreads & \ref{sec:res-newuser}\\
     5 & Nội dung giúp được gì ở truyện mới & AniList, Goodreads & \ref{sec:res-newitem}\\
@@ -240,7 +240,7 @@
     \bottomrule
   \end{tabularx}
 \end{table}
-\noindent Cấu hình của phương pháp đề xuất được chọn hoàn toàn trên tập kiểm định. Tuy vậy, phần kiểm tra đã được xem trong quá trình phát triển hệ thống, nên các kết quả trên nó mang tính thăm dò; muốn xác nhận cần dữ liệu mới chưa được dùng. Riêng hai lựa chọn của phương pháp đối chiếu, gồm số truyện của Session-KNN và quy tắc ghép hai bản hai tháp, được quyết theo điểm trên phần kiểm tra; cả hai đều có lợi cho phương pháp đối chiếu.
+\noindent Cấu hình của phương pháp đề xuất được chọn hoàn toàn trên tập validation. Tuy vậy, tập test đã được xem trong quá trình phát triển hệ thống, nên các kết quả trên nó mang tính thăm dò; muốn xác nhận cần dữ liệu mới chưa được dùng. Riêng hai lựa chọn của baseline, gồm số truyện của Session-KNN và quy tắc ghép hai bản hai tháp, được quyết theo điểm trên tập test; cả hai đều có lợi cho baseline.
 
 \section*{Kết chương}
-\noindent Chương này đã mô tả cách chia dữ liệu, các lát đánh giá, độ đo, cách kiểm định và các phương pháp đối chiếu. Chương tiếp theo trình bày kết quả theo đúng danh sách thí nghiệm ở Bảng~\ref{tab:experiments}.
+\noindent Chương này đã mô tả cách chia dữ liệu, các nhóm đánh giá, độ đo, cách kiểm định và các baseline. Chương tiếp theo trình bày kết quả theo đúng danh sách thí nghiệm ở Bảng~\ref{tab:experiments}.

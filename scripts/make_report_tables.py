@@ -168,7 +168,7 @@ def discovery_table():
                          num(r["ndcg"]), pct(r["hit_rate"]),
                          pct(r["coverage"]), pct(r["tail_share"])])
     table("kham_pha", "Đánh đổi giữa độ chính xác và khám phá khi tăng mức ưu "
-          r"tiên truyện ít người đọc $\lambda$ (lát all)", "tab:discovery",
+          r"tiên truyện ít người đọc $\lambda$ (nhóm all)", "tab:discovery",
           "L{2.2cm} C{1.1cm} Y Y Y C{2.6cm}",
           ["Dữ liệu", r"$\lambda$", "NDCG@10", "HR@10", "Độ phủ",
            "Tỉ lệ đuôi dài"], rows)
@@ -241,7 +241,7 @@ def fusion_table():
                     if not name.startswith("rerank") and s in m) for s in slices]
         if rows:
             rows.append(None)
-        rows.append([title, "Phương pháp đơn tốt nhất của lát"]
+        rows.append([title, "Phương pháp đơn tốt nhất của nhóm"]
                     + [num(v) for v in best])
         rows.append(["", "Gộp RRF, không học"]
                     + [num(fused[s]["rrf"]) for s in slices])
@@ -269,9 +269,9 @@ def series_table():
                      num(got["recent"]["ndcg_without"])])
     table("cung_bo",
           "Ảnh hưởng của truyện cùng bộ trên Goodreads. Hai cột cuối bỏ truyện "
-          "cùng bộ khỏi cả danh sách và đáp án, chỉ tính người còn đáp án",
+          "cùng bộ khỏi cả danh sách và truyện đích, chỉ tính người còn truyện đích",
           "tab:series", "L{2.3cm} Y Y C{1.8cm} C{2.1cm} C{2.1cm}",
-          ["Lát", "Đáp án cùng bộ", "Lượt trúng cùng bộ", "Đề xuất",
+          ["Nhóm", "Truyện đích cùng bộ", "Lượt trúng cùng bộ", "Đề xuất",
            "Đề xuất, bỏ cùng bộ", "Session-KNN, bỏ cùng bộ"], rows)
 
 
@@ -295,7 +295,7 @@ def beyond_table():
         rows.append([label] + [rf"\textbf{{{c}}}" if v == top else c
                                for c, v in zip(cells, values)])
     table("chi_so_bo_sung",
-          "Các chỉ số bổ sung trên AniList, lát all", "tab:beyond",
+          "Các chỉ số bổ sung trên AniList, nhóm all", "tab:beyond",
           "Y C{1.9cm} C{1.7cm} C{1.7cm} C{1.8cm} C{2.1cm}",
           ["Chỉ số", "Phổ biến", "ALS", "EASE", "RP3beta", "Đề xuất"], rows)
 
@@ -328,9 +328,9 @@ def relevance_table():
         rows.append(row(label, got["n_users"], got["rerank"], got["ease"],
                         *got["ci"]))
     table("doi_dap_an",
-          "NDCG@10 khi đổi định nghĩa đáp án (AniList)",
+          "NDCG@10 khi đổi định nghĩa truyện đích (AniList)",
           "tab:relevance", "Y C{1.4cm} C{1.5cm} C{1.8cm} C{3.6cm}",
-          ["Đáp án", "Người", "EASE", "Đề xuất", "KTC 95\\% của hiệu"], rows)
+          ["Truyện đích", "Người", "EASE", "Đề xuất", "KTC 95\\% của hiệu"], rows)
 
 
 def ceiling_table():
@@ -373,7 +373,7 @@ def lever_table():
     table("cai_tien",
           "Thay đổi NDCG@10 khi thêm từng thành phần vào cấu hình cơ sở "
           "($22$ đặc trưng, một mốc, một mô hình), kèm KTC 95\\% "
-          "(AniList, tập kiểm định)", "tab:levers",
+          "(AniList, tập validation)", "tab:levers",
           "Y C{4.6cm} C{4.6cm}",
           ["Thành phần", "Người đã có lịch sử", "Người mới"], rows)
 
@@ -400,7 +400,7 @@ def figure():
                          rf"{value / 0.16 * 8:.2f}cm}}{{7pt}}}}~{num(value, 3)}\\")
         lines.append(r"    \addlinespace")
     lines += [r"  \end{tabular}",
-              r"  \caption{NDCG@10 trên lát all của hai bộ dữ liệu}",
+              r"  \caption{NDCG@10 trên nhóm all của hai bộ dữ liệu}",
               r"  \label{fig:ndcg-all}", r"\end{figure}", ""]
     (OUT / "hinh_ndcg.tex").write_text("\n".join(lines), encoding="utf-8")
 

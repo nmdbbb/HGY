@@ -12,7 +12,7 @@ Mô hình hai tháp của đồ án thua các phương pháp đơn giản. Thay 
 | Đối thủ đơn lẻ tốt nhất | 0,137 (EASE) | 0,102 (Session-KNN) |
 | **Hệ nhiều nguồn** | **0,150** | **0,137** |
 
-Nói theo người đọc (AniList): tỉ lệ người có ít nhất một gợi ý trúng trong 10 tăng từ 41,9% (ALS) lên 53,7%. Cái giá là độ phủ danh mục giảm từ 18,6% xuống 7,4%; núm `discovery` = 0,2 kéo truyện ít người biết từ 12% lên 21% danh sách mà gần như không mất người có gợi ý trúng. Trên Goodreads mức này còn không làm giảm NDCG.
+Nói theo người đọc (AniList): tỉ lệ người có ít nhất một gợi ý trúng trong 10 tăng từ 41,9% (ALS) lên 53,7%. Cái giá là độ phủ danh mục giảm từ 18,6% xuống 7,4%; hệ số `discovery` = 0,2 kéo truyện ít người biết từ 12% lên 21% danh sách mà gần như không mất người có gợi ý trúng. Trên Goodreads mức này còn không làm giảm NDCG.
 
 ## Phán quyết theo tiêu chí đã chốt
 
@@ -43,7 +43,7 @@ Báo cáo đã đổi bố cục thành 7 chương (Giới thiệu, Dữ liệu,
 |---|---|
 | Mô hình | Hệ nhiều nguồn (EASE, RP3beta, LambdaRank), chọn tham số trên validation theo thời gian; bộ xếp truyện mới; sửa tiếp M1; huấn luyện lại `feed`, `gated` trên cả hai bộ (1 seed) và `discover` trên AniList (3 seed) |
 | Đánh giá | Chạy cả hai bộ dữ liệu, bootstrap ghép cặp + Holm, 3 seed cho hệ mới, các phép bỏ từng mặt và xáo bìa, đo đánh đổi chính xác – khám phá |
-| Sản phẩm | API và demo dùng hệ mới; lý do "nhiều người đọc X cũng đọc bộ này"; làn truyện mới; núm khám phá; lọc 18+ và nước |
+| Sản phẩm | API và demo dùng hệ mới; lý do "nhiều người đọc X cũng đọc bộ này"; làn truyện mới; hệ số khám phá; lọc 18+ và nước |
 | Tài liệu | Viết lại Chương 4 và 6, sửa Chương 1, 2, 3, 5, tóm tắt, phụ lục; bảng sinh tự động từ JSON; slide 14 trang; README |
 
 ## Việc bạn cần làm (tôi không làm thay được)

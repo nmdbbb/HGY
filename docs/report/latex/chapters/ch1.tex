@@ -18,7 +18,7 @@ Cách sắp xếp đơn giản nhất là theo độ phổ biến, và cách nà
 \begin{figure}[H]
   \centering
   \input{figures/fig_duoi_dai}
-  \caption{Mức tập trung lượt đọc trên dữ liệu AniList (tập huấn luyện, $1{,}52$ triệu lượt)}
+  \caption{Mức tập trung lượt đọc trên dữ liệu AniList (tập train, $1{,}52$ triệu lượt)}
   \label{fig:longtail}
 \end{figure}
 
@@ -92,18 +92,18 @@ Từ khảo sát trên, đồ án rút ra ba hạn chế cần xử lý. Thứ n
 
 Mục tiêu của đồ án là xây dựng và đánh giá một hệ gợi ý lai ghép cho manga, manhwa và manhua. Hệ thống cần có các chức năng chính sau: (i) gợi ý cho người đã có lịch sử đọc, (ii) gợi ý cho người mới từ vài ảnh bìa được chọn, (iii) đưa ra được truyện chưa có lượt đọc, (iv) giải thích lý do của từng gợi ý và (v) lọc theo xuất xứ và độ tuổi.
 
-Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi độ đo và định nghĩa đáp án thì kết luận có còn đứng không.
+Việc đánh giá hướng tới trả lời ba câu hỏi nghiên cứu: (RQ1) đặc trưng nội dung đóng góp gì so với lọc cộng tác và ở nhóm người đọc nào; (RQ2) kết luận có lặp lại trên bộ dữ liệu thứ hai không; (RQ3) đổi độ đo và định nghĩa truyện đích thì kết luận có còn đứng không.
 
 Phạm vi của đồ án là gợi ý ở mức đầu truyện, tức giúp khám phá một bộ truyện mới. Việc gợi ý đọc tiếp chương hay tập kế tiếp không thuộc phạm vi. Mô hình được huấn luyện theo lô và chỉ đánh giá ngoại tuyến, nên đồ án không kết luận về tỷ lệ giữ chân hay doanh thu.
 
 \section{Định hướng giải pháp}
 \label{sec:approach}
 
-Đồ án đi theo hướng gợi ý lai ghép, tức kết hợp hành vi đọc với thông tin nội dung. Giải pháp được tổ chức thành hai tầng: nhiều phương pháp đơn giản cùng đề cử truyện, sau đó một mô hình học xếp hạng quyết định thứ tự. Truyện chưa ai đọc có một làn riêng chỉ dựa vào nội dung.
+Đồ án đi theo hướng gợi ý lai ghép, tức kết hợp hành vi đọc với thông tin nội dung. Giải pháp được tổ chức thành hai tầng: nhiều phương pháp đơn giản cùng đề cử truyện, sau đó một mô hình học xếp hạng quyết định thứ tự. Truyện chưa ai đọc có một nhánh riêng chỉ dựa vào nội dung.
 
-Mỗi truyện được mô tả bằng bốn mặt tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một lý do mà người đọc hiểu được.
+Mỗi truyện được mô tả bằng bốn khía cạnh tách riêng gồm chủ đề, người sáng tác, nhịp truyện và nét vẽ bìa. Hệ thống được cung cấp qua một API và một ứng dụng thử nghiệm, trong đó mỗi gợi ý kèm một lý do mà người đọc hiểu được.
 
-Đồ án có ba đóng góp chính. (i) Một quy trình thu thập và bộ dữ liệu AniList dùng trong đồ án, gồm cả manga, manhwa và manhua, có trạng thái đọc và tiến độ theo chương. (ii) Một hệ gợi ý chạy được trên máy tính cá nhân, gợi ý được cho người đã đọc nhiều, người mới và cả truyện chưa ai đọc. (iii) Một cách đánh giá chặt chẽ: dữ liệu được chia theo mốc thời gian chung, phương pháp đề xuất được so với các cách làm đơn giản nhưng mạnh, kết quả được kiểm định thống kê trên hai bộ dữ liệu và kiểm tra lại với nhiều định nghĩa đáp án.
+Đồ án có ba đóng góp chính. (i) Một quy trình thu thập và bộ dữ liệu AniList dùng trong đồ án, gồm cả manga, manhwa và manhua, có trạng thái đọc và tiến độ theo chương. (ii) Một hệ gợi ý chạy được trên máy tính cá nhân, gợi ý được cho người đã đọc nhiều, người mới và cả truyện chưa ai đọc. (iii) Một cách đánh giá chặt chẽ: dữ liệu được chia theo mốc thời gian chung, phương pháp đề xuất được so với các cách làm đơn giản nhưng mạnh, kết quả được kiểm định thống kê trên hai bộ dữ liệu và kiểm tra lại với nhiều định nghĩa truyện đích.
 
 \section{Bố cục đồ án}
 \label{sec:outline}
@@ -114,7 +114,7 @@ Chương~\ref{chap:data} giới thiệu hai nguồn dữ liệu, lý do chọn c
 
 Chương~\ref{chap:method} đề xuất phương pháp, bắt đầu từ luồng xử lý tổng quan rồi đi vào từng khối.
 
-Chương~\ref{chap:setup} trình bày cách chia dữ liệu, độ đo, các phương pháp đối chiếu và danh sách thí nghiệm.
+Chương~\ref{chap:setup} trình bày cách chia dữ liệu, độ đo, các baseline và danh sách thí nghiệm.
 
 Chương~\ref{chap:eval} trình bày kết quả của các thí nghiệm cùng phân tích và thảo luận.
 
